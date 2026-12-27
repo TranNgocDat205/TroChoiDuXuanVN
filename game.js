@@ -237,17 +237,17 @@ let timer=0,ctl=null;
 const stop=()=>{clearInterval(timer);ctl=null};
 const quit=()=>{stop();arc.style.display='none';open=false;save()};
 const pay=n=>{money+=n;hud();save()};
-function screen(title){stop();arc.innerHTML='';const h=el('div','font-weight:700;margin:6px',title),info=el('div','min-height:22px;margin-bottom:6px');arc.append(h,info);return info}
-function menu(){screen(' Chọn trò chơi');[[' Rắn săn mồi',snake],[' Xếp gạch bánh chưng',blocks],[' Lật hình Tết',memory],['Tắt máy',quit]].forEach(([n,f])=>{arc.append(btn(n,f),el('div',''))})}
+function arcScreen(title){stop();arc.innerHTML='';const h=el('div','font-weight:700;margin:6px',title),info=el('div','min-height:22px;margin-bottom:6px');arc.append(h,info);return info}
+function menu(){arcScreen(' Chọn trò chơi');[[' Rắn săn mồi',snake],[' Xếp gạch bánh chưng',blocks],[' Lật hình Tết',memory],['Tắt máy',quit]].forEach(([n,f])=>{arc.append(btn(n,f),el('div',''))})}
 function board(w,h,cell){const c=document.createElement('canvas');c.width=w*cell;c.height=h*cell;c.style.cssText='position:static;width:auto;height:auto;max-width:100%;max-height:52vh;background:#0e0a1c;border:3px solid #ffc83d;border-radius:8px;touch-action:none';arc.append(c);const q=c.getContext('2d');return{clear:()=>q.clearRect(0,0,c.width,c.height),dot:(a,b,col)=>{q.fillStyle=col;q.beginPath();q.roundRect(a*cell+1,b*cell+1,cell-2,cell-2,4);q.fill()}}}
 function pad(extra,again){const d=el('div','margin-top:6px');d.className='pad';['◀','▲','▼','▶'].forEach((l,i)=>d.append(btn(l,()=>ctl&&ctl(['L','U','D','R'][i]))));arc.append(d,el('div','',extra),btn('Chơi lại',again),btn('Đổi trò',menu))}
-function snake(){const info=screen(' Rắn săn mồi'),b=board(16,16,20);let body=[[5,8],[4,8]],dir=[1,0],nx=dir,food=[11,8],n=0;pad('Mỗi quả: +1.000đ',snake);
+function snake(){const info=arcScreen(' Rắn săn mồi'),b=board(16,16,20);let body=[[5,8],[4,8]],dir=[1,0],nx=dir,food=[11,8],n=0;pad('Mỗi quả: +1.000đ',snake);
  const draw=()=>{b.clear();body.forEach((p,i)=>b.dot(...p,i?'#4cbb5a':'#b8f27a'));b.dot(...food,'#ff9500');info.textContent='Điểm: '+n};
  ctl=k=>{const d={L:[-1,0],R:[1,0],U:[0,-1],D:[0,1]}[k];if(d&&(d[0]!=-dir[0]||d[1]!=-dir[1]))nx=d};draw();
  timer=setInterval(()=>{dir=nx;const h=[body[0][0]+dir[0],body[0][1]+dir[1]],eat=h+''==food+'';if(!eat)body.pop();
   if(h.some(v=>v<0||v>15)||body.some(p=>p+''==h+'')){info.textContent=`Hết lượt! Điểm: ${n}`;return stop()}
   body.unshift(h);if(eat){n++;pay(1000);do food=[Math.random()*16|0,Math.random()*16|0];while(body.some(p=>p+''==food+''))}draw()},150)}
-function blocks(){const info=screen(' Xếp gạch bánh chưng'),W=8,H=14,b=board(W,H,22);pad('▲ xoay, ▼ thả nhanh. Mỗi hàng: +5.000đ',blocks);
+function blocks(){const info=arcScreen(' Xếp gạch bánh chưng'),W=8,H=14,b=board(W,H,22);pad('▲ xoay, ▼ thả nhanh. Mỗi hàng: +5.000đ',blocks);
  const S=[[[0,0]],[[0,0],[1,0]],[[0,0],[1,0],[2,0]],[[0,0],[1,0],[0,1]],[[0,0],[1,0],[0,1],[1,1]]],grid=Array.from({length:H},()=>Array(W).fill(0));let cur,px,py,n=0;
  const fits=(s,a,c)=>s.every(([i,j])=>a+i>=0&&a+i<W&&c+j<H&&!grid[c+j]?.[a+i]);
  const draw=()=>{b.clear();grid.forEach((r,j)=>r.forEach((v,i)=>v&&b.dot(i,j,'#3f8f2c')));cur.forEach(([i,j])=>b.dot(px+i,py+j,'#f0c850'));info.textContent='Số hàng: '+n};
@@ -255,7 +255,7 @@ function blocks(){const info=screen(' Xếp gạch bánh chưng'),W=8,H=14,b=boa
  const fall=()=>{if(fits(cur,px,py+1))py++;else{cur.forEach(([i,j])=>grid[py+j][px+i]=1);for(let j=0;j<H;j++)if(grid[j].every(v=>v)){grid.splice(j,1);grid.unshift(Array(W).fill(0));n++;pay(5000)}spawn()}if(ctl)draw()};
  ctl=k=>{if(k=='L'&&fits(cur,px-1,py))px--;if(k=='R'&&fits(cur,px+1,py))px++;if(k=='U'){const h=Math.max(...cur.map(p=>p[1])),r=cur.map(([i,j])=>[h-j,i]);if(fits(r,px,py))cur=r}if(k=='D'){while(fits(cur,px,py+1))py++;return fall()}draw()};
  spawn();draw();timer=setInterval(fall,600)}
-function memory(){const info=screen(' Lật hình Tết'),g4=el('div','display:grid;grid-template-columns:repeat(4,64px);gap:8px;justify-content:center');let first=null,lock=false,left=8,turns=0;
+function memory(){const info=arcScreen(' Lật hình Tết'),g4=el('div','display:grid;grid-template-columns:repeat(4,64px);gap:8px;justify-content:center');let first=null,lock=false,left=8,turns=0;
  info.textContent='Tìm 8 cặp giống nhau (+20.000đ)';
  ['dao','mai','quat','banh','den','phao','meo','tho'].flatMap(v=>[v,v]).map(v=>[Math.random(),v]).sort((a,b)=>a[0]-b[0]).forEach(([,v])=>{const c=btn('?',()=>{if(lock||c.dataset.v)return;c.dataset.v=v;c.innerHTML=art(v);if(!first)return first=c;turns++;const a=first;first=null;
   if(a.dataset.v==v){if(!--left){pay(20000);info.textContent=`Thắng sau ${turns} lượt! +20.000đ`}}else{lock=true;setTimeout(()=>{a.textContent=c.textContent='?';delete a.dataset.v;delete c.dataset.v;lock=false},700)}});c.style.cssText='height:64px;font-size:28px;padding:8px';g4.append(c)});
@@ -619,7 +619,7 @@ function bgLoop(t){requestAnimationFrame(bgLoop);if(login.style.display=='none')
 requestAnimationFrame(bgLoop);
 const INFO=`<h3>Giới thiệu</h3><p><b>Du xuân Việt Nam</b> là trò chơi dạo Tết qua Hà Nội, Huế, Hội An, Sài Gòn và một làng quê, với bánh chưng, lì xì, đào mai, múa lân và pháo hoa.</p>
 <p>Dự án do <b>TranNgocDat</b> tạo, <b>chỉ nhằm mục đích giải trí</b>. Tiền, vé xe và cá cược trong game đều là ảo, không đổi được thành tiền thật. Game không khuyến khích cờ bạc; ngoài đời, cá cược đá gà ăn tiền là trái luật.</p>`;
-const HOW=[['Điều khiển',['Máy tính: phím mũi tên hoặc WASD để đi, phím E (hoặc nhấp nút góc phải) để tương tác.','Điện thoại: kéo cần tròn bên trái để đi, bấm nút tròn bên phải để tương tác.']],
+const HOW=[['Điều khiển',['Máy tính: phím mũi tên hoặc WASD để đi, phím E (hoặc nhấp nút góc phải) để tương tác.','Điện thoại: chơi ở màn hình ngang. Kéo cần tròn bên trái để đi, bấm nút tròn bên phải để tương tác.']],
 ['Kiếm lì xì',['Trò chuyện với người có dấu “!” và trả lời đúng.','Đứng trước cửa 5 ngôi nhà để vào: thắp hương, ăn bánh chưng, chúc Tết.','Nhà Lộc và nhà An có máy game: rắn săn mồi, xếp gạch, lật hình.']],
 ['Nhà và cửa hàng',['Bấm nút ở thanh trên để mua đồ, sơn tường và kéo thả bày trí.']],
 ['Khám phá',['Đi thẳng lên phía bắc để tới Bến xe Miền Đông, mua vé rồi lên xe đỏ về quê.','Ở quê: chúc ông bà, vỗ về trâu, vào sới chọi gà.','Đi hết đường ngang sang phải để tới khu văn nghệ. Sau 18h chọn tiết mục để xem.','Bấm đồng hồ để tua 2 giờ. Đúng 12 giờ đêm có pháo hoa, nhớ đứng ngoài trời.']],
@@ -633,6 +633,18 @@ const shut=btn('Đã hiểu',hideHelp);shut.style.cssText+='margin:10px';sheet.a
 addEventListener('keydown',e=>{if(help.style.display!='none'){e.stopPropagation();if(e.key=='Escape')hideHelp()}},true);
 const onLogin=btn('Hướng dẫn và giới thiệu',showHelp);onLogin.style.cssText+='width:100%;margin:8px 0 0;background:#fff;border:2px solid #c9984a';card.append(onLogin);
 who2.before(btn('Hướng dẫn',showHelp));
+const isPhone=matchMedia('(pointer: coarse)').matches&&Math.min(screen.width,screen.height)<600,framed=window.self!==window.top,portrait=matchMedia('(orientation: portrait)');
+card.id='card9';pc.id='cock';
+document.head.append(el('style','',`@keyframes turn{0%,20%{transform:rotate(0)}70%,100%{transform:rotate(-90deg)}}
+@media (orientation:landscape) and (max-height:500px){#card9{width:min(100%,660px)!important;display:grid;grid-template-columns:1.1fr 1fr;column-gap:14px;align-content:center;padding:10px 14px!important}#card9>*{grid-column:2}#card9>:nth-child(4){grid-column:1;grid-row:1/span 6;align-items:center}#card9 svg{max-height:52vh}#card9 input{margin:5px 0!important;padding:7px!important}#card9 button{padding-top:6px;padding-bottom:6px}#cock{width:min(100%,95vh)!important}}`));
+async function goLandscape(){if(!isPhone)return;try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen();await screen.orientation.lock('landscape')}catch(e){}}
+const rot=el('div','position:fixed;inset:0;z-index:40;background:#5c0f18;color:#fff3d1;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center');
+rot.append(el('div','width:64px;height:112px;border:6px solid #ffc83d;border-radius:14px;margin:20px;animation:turn 2s infinite ease-in-out'),el('b','font-size:20px','Xoay ngang điện thoại để chơi'),el('div','font-size:14px;line-height:1.5','Nếu màn hình không xoay, hãy tắt khoá xoay trong cài đặt của điện thoại.'),btn('Xoay ngang toàn màn hình',goLandscape));
+let skip=false,held=false,before=false;
+if(framed)rot.append(btn('Vẫn chơi dọc (bản xem trước)',()=>{skip=true;checkTurn()}));
+document.body.append(rot);
+function checkTurn(){const need=isPhone&&portrait.matches&&!skip;if(need&&!held){held=true;before=open;open=true;keys.l=keys.r=keys.u=keys.d=0;rot.style.display='flex'}else if(!need&&held){held=false;open=before;rot.style.display='none'}}
+portrait.addEventListener('change',checkTurn);addEventListener('resize',checkTurn);go2.addEventListener('click',goLandscape);checkTurn();
 
 hud();show('Chào bạn, Tết đến rồi!',`Hãy dạo bốn phương: Hà Nội, Huế, Hội An, Sài Gòn. Gặp người có dấu “!” để trò chuyện và nhận lì xì. ${matchMedia('(pointer: coarse)').matches?'Kéo cần tròn bên trái để đi, bấm nút tròn bên phải để trò chuyện.':'Đi bằng phím mũi tên hoặc WASD, bấm E để trò chuyện.'} Đứng trước cửa nhà để vào trong chúc Tết.`,[['Bắt đầu du xuân',close]]);
 document.fonts&&document.fonts.ready.then(()=>cache={});
