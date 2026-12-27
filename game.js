@@ -191,7 +191,7 @@ function render(){
  const top=el('div','display:flex;justify-content:space-between;align-items:center',`<b>Nhà của tôi ${money.toLocaleString('vi-VN')}đ</b>`);top.append(btn('Ra phố',hide));
  const room=el('div',`position:relative;aspect-ratio:4/3;overflow:hidden;border:4px solid #ffc83d;border-radius:12px;touch-action:none;background:linear-gradient(${WALLS[home.wall][1]} 68%,#6b3418 68%,#a8602f)`);
  home.at.forEach(it=>{const d=el('div',`position:absolute;width:${ITEMS[it.id][2]}%;transform:translate(-50%,-50%);cursor:grab;left:${it.x}%;top:${it.y}%;z-index:${Math.round(it.y)};${sel===it?'filter:drop-shadow(0 0 6px #fff)':''}`,art(it.id));
-  d.onpointerdown=e=>{e.preventDefault();sel=it;d.setPointerCapture(e.pointerId);d.onpointermove=m=>{const r=room.getBoundingClientRect();it.x=Math.max(3,Math.min(97,(m.clientX-r.left)/r.width*100));it.y=Math.max(5,Math.min(92,(m.clientY-r.top)/r.height*100));d.style.left=it.x+'%';d.style.top=it.y+'%'};d.onpointerup=()=>{render();save()}};room.append(d)});
+  d.onpointerdown=e=>{e.preventDefault();sel=it;d.setPointerCapture(e.pointerId);d.onpointermove=m=>{const r=room.getBoundingClientRect();const ux=turned?(m.clientY-r.top)/r.height:(m.clientX-r.left)/r.width,uy=turned?(r.right-m.clientX)/r.width:(m.clientY-r.top)/r.height;it.x=Math.max(3,Math.min(97,ux*100));it.y=Math.max(5,Math.min(92,uy*100));d.style.left=it.x+'%';d.style.top=it.y+'%'};d.onpointerup=()=>{render();save()}};room.append(d)});
  const bar=el('div','min-height:46px','<small>Kéo đồ để bày trí. Chạm vào một món để cất.</small> ');if(sel)bar.append(btn('Cất '+ITEMS[sel.id][0]+' vào kho',()=>{home.at=home.at.filter(a=>a!==sel);home.inv[sel.id]=(home.inv[sel.id]||0)+1;sel=null;render();save()}));
  const put=id=>{sel={id,x:50,y:60};home.at.push(sel);render();save()};
  const kho=el('div','','<b>Kho đồ</b><br>');Object.entries(home.inv).forEach(([id,n])=>{if(n)kho.append(btn(`Đặt ${ITEMS[id][0]} (${n})`,()=>{home.inv[id]--;put(id)}))});
@@ -239,7 +239,7 @@ const quit=()=>{stop();arc.style.display='none';open=false;save()};
 const pay=n=>{money+=n;hud();save()};
 function arcScreen(title){stop();arc.innerHTML='';const h=el('div','font-weight:700;margin:6px',title),info=el('div','min-height:22px;margin-bottom:6px');arc.append(h,info);return info}
 function menu(){arcScreen(' Chọn trò chơi');[[' Rắn săn mồi',snake],[' Xếp gạch bánh chưng',blocks],[' Lật hình Tết',memory],['Tắt máy',quit]].forEach(([n,f])=>{arc.append(btn(n,f),el('div',''))})}
-function board(w,h,cell){const c=document.createElement('canvas');c.width=w*cell;c.height=h*cell;c.style.cssText='position:static;width:auto;height:auto;max-width:100%;max-height:52vh;background:#0e0a1c;border:3px solid #ffc83d;border-radius:8px;touch-action:none';arc.append(c);const q=c.getContext('2d');return{clear:()=>q.clearRect(0,0,c.width,c.height),dot:(a,b,col)=>{q.fillStyle=col;q.beginPath();q.roundRect(a*cell+1,b*cell+1,cell-2,cell-2,4);q.fill()}}}
+function board(w,h,cell){const c=document.createElement('canvas');c.width=w*cell;c.height=h*cell;c.className='mg';c.style.cssText='position:static;width:auto;height:auto;max-width:100%;max-height:52vh;background:#0e0a1c;border:3px solid #ffc83d;border-radius:8px;touch-action:none';arc.append(c);const q=c.getContext('2d');return{clear:()=>q.clearRect(0,0,c.width,c.height),dot:(a,b,col)=>{q.fillStyle=col;q.beginPath();q.roundRect(a*cell+1,b*cell+1,cell-2,cell-2,4);q.fill()}}}
 function pad(extra,again){const d=el('div','margin-top:6px');d.className='pad';['◀','▲','▼','▶'].forEach((l,i)=>d.append(btn(l,()=>ctl&&ctl(['L','U','D','R'][i]))));arc.append(d,el('div','',extra),btn('Chơi lại',again),btn('Đổi trò',menu))}
 function snake(){const info=arcScreen(' Rắn săn mồi'),b=board(16,16,20);let body=[[5,8],[4,8]],dir=[1,0],nx=dir,food=[11,8],n=0;pad('Mỗi quả: +1.000đ',snake);
  const draw=()=>{b.clear();body.forEach((p,i)=>b.dot(...p,i?'#4cbb5a':'#b8f27a'));b.dot(...food,'#ff9500');info.textContent='Điểm: '+n};
@@ -348,7 +348,7 @@ function seats(type,price){if(money<price)return show('Cô bán vé','Chưa đ�
  show('Chọn chỗ',type=='nằm'?'Dãy A tầng dưới, dãy B tầng trên. Chỗ ✕ đã có người.':'Chỗ ✕ đã có người.',ids.map((id,i)=>[i%3==1?'✕':id,()=>{if(i%3==1)return;money-=price;ticket=`${type} ${id}`;hud();save();show('Cô bán vé',`Vé ${type}, chỗ ${id}. Chúc con thượng lộ bình an!`,[['Cảm ơn',close]])}]))}
 function ride(){const bed=ticket.startsWith('nằm');open=true;const o=el('div','position:fixed;inset:0;z-index:11;background:#000'),c=el('canvas','position:absolute;inset:0;width:100%;height:100%');o.append(c);document.body.append(o);const q=c.getContext('2d');let t0,done_=false;
  const end=()=>{if(done_)return;done_=true;o.remove();open=false;ticket=null;go('village')};const b=btn('Bỏ qua',end);b.style.cssText+='position:absolute;right:10px;bottom:20px';o.append(b);
- const step=t=>{if(done_)return;t0??=t;const k=(t-t0)/7000;if(k>1)return end();const w=c.width=innerWidth,h=c.height=innerHeight;g=q;const u=Math.min(w/480,h/360);g.setTransform(u,0,0,u,(w-480*u)/2,(h-360*u)/2);
+ const step=t=>{if(done_)return;t0??=t;const k=(t-t0)/7000;if(k>1)return end();const w=c.width=c.clientWidth,h=c.height=c.clientHeight;g=q;const u=Math.min(w/480,h/360);g.setTransform(u,0,0,u,(w-480*u)/2,(h-360*u)/2);
   R(-900,-900,2300,1180,k<.5?'#9fd8f0':'#ffb47a');C(400,60+k*90,28,'#ffe36e');R(-900,280,2300,900,'#8fc75a');for(let i=0;i<9;i++){const a=((i*90-(t-t0)*.2)%810+810)%810-150;if(k<.45){box(a,150+i%3*25,60,130,3,['#d98c6a','#8b93b8','#e0c070'][i%3])}else{R(a+28,210,7,70,'#6b3f22');C(a+32,200,30,'#2f8a3c')}}
   R(-900,285,2300,55,'#55555f');for(let i=-12;i<20;i++)R(i*70-((t-t0)*.45)%70,310,35,5,'#fff');const y=300+Math.sin(t/70)*2;g.save();g.translate(90,y);g.scale(1.5,1.5);bus(0,0,'#e0182d');g.restore();
   C(175,y-84,13,'#24130f');C(175,y-81,9,'#ffeadb');T(bed?'Z z z':'♪',210,y-130-(t%900)/60,20,'#333');T(k<.45?'Rời Sài Gòn…':k<.8?'Qua những cánh đồng…':'Sắp tới quê rồi!',240,40,26,'#7d1420');g=main;requestAnimationFrame(step)};requestAnimationFrame(step)}
@@ -512,7 +512,7 @@ const coarse=matchMedia('(pointer: coarse)');document.body.classList.toggle('tou
 addEventListener('pointerdown',e=>{if(e.pointerType=='touch')document.body.classList.add('touch')},true);
 const joy=el('div',''),knob=el('div','');joy.id='joy';knob.id='knob';joy.setAttribute('aria-label','Cần di chuyển');joy.append(knob);document.querySelector('nav').prepend(joy);
 let jid=null;
-const steer=e=>{const r=joy.getBoundingClientRect();let dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2;const d=Math.hypot(dx,dy),m=Math.min(1,40/(d||1));knob.style.transform=`translate(${dx*m}px,${dy*m}px)`;
+const steer=e=>{const r=joy.getBoundingClientRect();let dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2;if(turned)[dx,dy]=[dy,-dx];const d=Math.hypot(dx,dy),m=Math.min(1,40/(d||1));knob.style.transform=`translate(${dx*m}px,${dy*m}px)`;
  const far=d>12,ux=dx/(d||1),uy=dy/(d||1);keys.l=far&&ux<-.38?1:0;keys.r=far&&ux>.38?1:0;keys.u=far&&uy<-.38?1:0;keys.d=far&&uy>.38?1:0};
 const release=()=>{jid=null;knob.style.transform='';keys.l=keys.r=keys.u=keys.d=0};
 joy.onpointerdown=e=>{e.preventDefault();jid=e.pointerId;joy.setPointerCapture(jid);steer(e)};
@@ -619,7 +619,7 @@ function bgLoop(t){requestAnimationFrame(bgLoop);if(login.style.display=='none')
 requestAnimationFrame(bgLoop);
 const INFO=`<h3>Giới thiệu</h3><p><b>Du xuân Việt Nam</b> là trò chơi dạo Tết qua Hà Nội, Huế, Hội An, Sài Gòn và một làng quê, với bánh chưng, lì xì, đào mai, múa lân và pháo hoa.</p>
 <p>Dự án do <b>TranNgocDat</b> tạo, <b>chỉ nhằm mục đích giải trí</b>. Tiền, vé xe và cá cược trong game đều là ảo, không đổi được thành tiền thật. Game không khuyến khích cờ bạc; ngoài đời, cá cược đá gà ăn tiền là trái luật.</p>`;
-const HOW=[['Điều khiển',['Máy tính: phím mũi tên hoặc WASD để đi, phím E (hoặc nhấp nút góc phải) để tương tác.','Điện thoại: chơi ở màn hình ngang. Kéo cần tròn bên trái để đi, bấm nút tròn bên phải để tương tác.']],
+const HOW=[['Điều khiển',['Máy tính: phím mũi tên hoặc WASD để đi, phím E (hoặc nhấp nút góc phải) để tương tác.','Điện thoại: game tự xoay ngang. Kéo cần tròn bên trái để đi, bấm nút tròn bên phải để tương tác.']],
 ['Kiếm lì xì',['Trò chuyện với người có dấu “!” và trả lời đúng.','Đứng trước cửa 5 ngôi nhà để vào: thắp hương, ăn bánh chưng, chúc Tết.','Nhà Lộc và nhà An có máy game: rắn săn mồi, xếp gạch, lật hình.']],
 ['Nhà và cửa hàng',['Bấm nút ở thanh trên để mua đồ, sơn tường và kéo thả bày trí.']],
 ['Khám phá',['Đi thẳng lên phía bắc để tới Bến xe Miền Đông, mua vé rồi lên xe đỏ về quê.','Ở quê: chúc ông bà, vỗ về trâu, vào sới chọi gà.','Đi hết đường ngang sang phải để tới khu văn nghệ. Sau 18h chọn tiết mục để xem.','Bấm đồng hồ để tua 2 giờ. Đúng 12 giờ đêm có pháo hoa, nhớ đứng ngoài trời.']],
@@ -633,18 +633,19 @@ const shut=btn('Đã hiểu',hideHelp);shut.style.cssText+='margin:10px';sheet.a
 addEventListener('keydown',e=>{if(help.style.display!='none'){e.stopPropagation();if(e.key=='Escape')hideHelp()}},true);
 const onLogin=btn('Hướng dẫn và giới thiệu',showHelp);onLogin.style.cssText+='width:100%;margin:8px 0 0;background:#fff;border:2px solid #c9984a';card.append(onLogin);
 who2.before(btn('Hướng dẫn',showHelp));
-const isPhone=matchMedia('(pointer: coarse)').matches&&Math.min(screen.width,screen.height)<600,framed=window.self!==window.top,portrait=matchMedia('(orientation: portrait)');
-card.id='card9';pc.id='cock';
-document.head.append(el('style','',`@keyframes turn{0%,20%{transform:rotate(0)}70%,100%{transform:rotate(-90deg)}}
-@media (orientation:landscape) and (max-height:500px){#card9{width:min(100%,660px)!important;display:grid;grid-template-columns:1.1fr 1fr;column-gap:14px;align-content:center;padding:10px 14px!important}#card9>*{grid-column:2}#card9>:nth-child(4){grid-column:1;grid-row:1/span 6;align-items:center}#card9 svg{max-height:52vh}#card9 input{margin:5px 0!important;padding:7px!important}#card9 button{padding-top:6px;padding-bottom:6px}#cock{width:min(100%,95vh)!important}}`));
-async function goLandscape(){if(!isPhone)return;try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen();await screen.orientation.lock('landscape')}catch(e){}}
-const rot=el('div','position:fixed;inset:0;z-index:40;background:#5c0f18;color:#fff3d1;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center');
-rot.append(el('div','width:64px;height:112px;border:6px solid #ffc83d;border-radius:14px;margin:20px;animation:turn 2s infinite ease-in-out'),el('b','font-size:20px','Xoay ngang điện thoại để chơi'),el('div','font-size:14px;line-height:1.5','Nếu màn hình không xoay, hãy tắt khoá xoay trong cài đặt của điện thoại.'),btn('Xoay ngang toàn màn hình',goLandscape));
-let skip=false,held=false,before=false;
-if(framed)rot.append(btn('Vẫn chơi dọc (bản xem trước)',()=>{skip=true;checkTurn()}));
-document.body.append(rot);
-function checkTurn(){const need=isPhone&&portrait.matches&&!skip;if(need&&!held){held=true;before=open;open=true;keys.l=keys.r=keys.u=keys.d=0;rot.style.display='flex'}else if(!need&&held){held=false;open=before;rot.style.display='none'}}
-portrait.addEventListener('change',checkTurn);addEventListener('resize',checkTurn);go2.addEventListener('click',goLandscape);checkTurn();
+const isPhone=matchMedia('(pointer: coarse)').matches&&Math.min(screen.width,screen.height)<600;
+let turned=false,typing=false;
+card.id='card9';pc.id='cock';document.body.classList.toggle('phone',isPhone);
+document.head.append(el('style','',`.phone #card9{width:min(100%,660px)!important;display:grid;grid-template-columns:1.1fr 1fr;column-gap:14px;align-content:center;padding:10px 14px!important}.phone #card9>*{grid-column:2}.phone #card9>:nth-child(4){grid-column:1;grid-row:1/span 6;align-items:center}.phone #card9 button>div{width:100%!important}.phone #card9 svg{max-height:calc(var(--lh)*.5)}.phone #card9 input{margin:5px 0!important;padding:7px!important}.phone #card9 button{padding-top:6px;padding-bottom:6px}.phone #cock{width:min(100%,calc(var(--lh)*.95))!important}.phone canvas.mg{max-height:calc(var(--lh)*.52)!important}
+.phone.typing #card9{display:block}
+body.turned{position:fixed;left:0;top:0;margin:0;transform-origin:0 0;padding:0 env(safe-area-inset-bottom,0px) 0 env(safe-area-inset-top,0px)}`));
+function turn(){const w=innerWidth,h=innerHeight;turned=isPhone&&h>w&&!typing;const b=document.body;b.classList.toggle('turned',turned);b.classList.toggle('typing',typing&&h>w);
+ b.style.width=turned?h+'px':'';b.style.height=turned?w+'px':'';b.style.transform=turned?`translateX(${w}px) rotate(90deg)`:'';
+ document.documentElement.style.setProperty('--lh',Math.min(w,h)+'px');document.documentElement.style.overflow=turned?'hidden':''}
+addEventListener('resize',turn);addEventListener('orientationchange',turn);
+input.addEventListener('focus',()=>{typing=true;turn()});input.addEventListener('blur',()=>{typing=false;setTimeout(turn,150)});
+async function goLandscape(){if(!isPhone)return;try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen();await screen.orientation.lock('landscape')}catch(e){}turn()}
+go2.addEventListener('click',goLandscape);turn();
 
 hud();show('Chào bạn, Tết đến rồi!',`Hãy dạo bốn phương: Hà Nội, Huế, Hội An, Sài Gòn. Gặp người có dấu “!” để trò chuyện và nhận lì xì. ${matchMedia('(pointer: coarse)').matches?'Kéo cần tròn bên trái để đi, bấm nút tròn bên phải để trò chuyện.':'Đi bằng phím mũi tên hoặc WASD, bấm E để trò chuyện.'} Đứng trước cửa nhà để vào trong chúc Tết.`,[['Bắt đầu du xuân',close]]);
 document.fonts&&document.fonts.ready.then(()=>cache={});
