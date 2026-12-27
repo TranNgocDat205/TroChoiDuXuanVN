@@ -78,7 +78,7 @@ function deal(){
  const d=[...Array(52).keys()];for(let i=51;i;i--){const j=Math.random()*(i+1)|0;[d[i],d[j]]=[d[j],d[i]]}
  const hands=[0,1,2,3].map(i=>d.slice(i*13,i*13+13).sort((a,b)=>a-b));
  const first=lead==null,turn=first?hands.findIndex(h=>h.includes(0)):lead;
- ván={hands,turn,table:null,by:null,passed:new Set(),must:first?0:null,sel:new Set(),over:null,msg:'',quit:false};
+ ván={hands,turn,table:null,by:null,passed:new Set(),must:first?0:null,sel:new Set(),over:null,msg:''};
  step()}
 function step(){
  clearTimeout(timer9);draw();
@@ -101,14 +101,14 @@ function mine(){
  if(err){v.msg=err;return draw()}play(0,m)}
 function draw(){
  tl.innerHTML='';const v=ván,head=el('div','font-weight:700',`Chiếu Tiến Lên. Bạn có ${money.toLocaleString('vi-VN')}đ`);
- tl.append(head,el('div','font-size:.8em;opacity:.8','Tiền ảo trong game. Thua mất 5.000đ, thắng ăn 15.000đ.'));
- const row=el('div','');row.className='seats';
+ head.style.padding='0 7.5em';tl.append(head,el('div','font-size:.8em;opacity:.8','Tiền ảo trong game. Thua mất 5.000đ, thắng ăn 15.000đ.'));
+ tl.append(exitBtn('Rời chiếu',ask9));const row=el('div','');row.className='seats';
  const mid=el('div','');mid.className='mid';
  const say9=el('div','');say9.className='say';say9.setAttribute('aria-live','polite');
  const bar=el('div','');bar.className='bar';
  if(!v){
   say9.textContent=money<TL_STAKE?'Bạn cần ít nhất 5.000đ để vào chiếu.':'Mỗi người 13 lá, ai hết bài trước thì thắng.';
-  bar.append(btn('Chia bài (cửa 5.000đ)',deal,money<TL_STAKE),btn('Rời chiếu',leave9));
+  bar.append(btn('Chia bài (cửa 5.000đ)',deal,money<TL_STAKE));
   return tl.append(say9,bar)}
  [1,2,3].forEach(i=>{const s=el('div','',`<b>${NAMES[i]}</b><br>${v.over!=null?v.hands[i].map(cardName).join(' ')||'Hết bài':`Còn ${v.hands[i].length} lá${v.passed.has(i)?', bỏ lượt':''}`}`);s.className='seat'+(v.turn==i&&v.over==null?' on':'');row.append(s)});
  (v.table?v.table.cards:[]).forEach(c=>{const d=el('div','',face(c));d.className='bai'+red(c);mid.append(d)});
@@ -116,14 +116,14 @@ function draw(){
  say9.textContent=v.over!=null?(v.over==0?'Bạn thắng, ăn 15.000đ!':`${NAMES[v.over]} hết bài trước. Bạn thua, mất 5.000đ.`):v.msg||(v.turn==0?'Tới lượt bạn':'');
  const hand=el('div','');hand.className='hand';
  v.hands[0].forEach(c=>{const b=btn(face(c),()=>{v.sel.has(c)?v.sel.delete(c):v.sel.add(c);draw()});b.className='bai'+red(c)+(v.sel.has(c)?' up':'');b.setAttribute('aria-label',cardName(c));b.setAttribute('aria-pressed',v.sel.has(c));hand.append(b)});
- if(v.over!=null)bar.append(btn('Ván mới (cửa 5.000đ)',deal,money<TL_STAKE),btn('Rời chiếu',leave9));
- else{const my=v.turn==0;bar.append(btn('Đánh',mine,!my||!v.sel.size),btn('Bỏ lượt',()=>pass(0),!my||!v.table),
-  btn(v.quit?'Bấm lần nữa để bỏ ván (mất 5.000đ)':'Rời chiếu',()=>{if(v.quit){lead=null;return leave9()}v.quit=true;draw()}))}
+ if(v.over!=null)bar.append(btn('Ván mới (cửa 5.000đ)',deal,money<TL_STAKE));
+ else{const my=v.turn==0;bar.append(btn('Đánh',mine,!my||!v.sel.size),btn('Bỏ lượt',()=>pass(0),!my||!v.table))}
  tl.append(row,mid,say9,hand,bar)}
 function enterMat(){open=true;keys.l=keys.r=keys.u=keys.d=0;ván=null;tl.style.display='flex';draw()}
+function ask9(){const busy=ván&&ván.over==null;askLeave(busy?'Ván chưa xong. Rời bây giờ là thua, mất 5.000đ đã đặt.':'Bạn sẽ đứng dậy khỏi chiếu Tiến Lên.',()=>{if(ván&&ván.over==null)lead=null;leave9()})}
 function leave9(){clearTimeout(timer9);ván=null;tl.style.display='none';open=false;save()}
 addEventListener('keydown',e=>{if(tl.style.display!='none'){if(e.key!='Tab'&&e.key!='Enter'&&e.key!=' ')e.preventDefault();e.stopPropagation();
- if(e.key=='Escape'&&(!ván||ván.over!=null))leave9()}},true);
+ if(e.key=='Escape')ask9()}},true);
 
 // Vẽ chiếu bài ngoài sân quê và nút tương tác
 const villageTL=village;village=t=>{villageTL(t);if(place!='village')return;const[a,b]=MAT;
