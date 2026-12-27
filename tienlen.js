@@ -54,17 +54,21 @@ if(typeof document!='undefined'){
 const MAT=[635,385],NAMES=['Bạn','Chú Tư','Cô Sáu','Anh Tí'];
 const tl=el('div','position:fixed;inset:0;z-index:13;overflow:auto;display:none;text-align:center;padding:calc(8px + env(safe-area-inset-top,0px)) 8px 14px');tl.id='tienlen';
 document.head.append(el('style','',`
-#tienlen{background:repeating-linear-gradient(90deg,#0000 0 6px,#00000018 6px 8px),#8a2a22;color:#fff3d1}
-#tienlen .seats{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:6px 0}
-#tienlen .seat{min-width:96px;padding:5px 8px;border:2px solid #0000;border-radius:10px;background:#0004;line-height:1.35}
+#tienlen{container-type:size;flex-direction:column;align-items:center;background:repeating-linear-gradient(90deg,#0000 0 6px,#00000018 6px 8px),#8a2a22;color:#fff3d1}
+#tienlen>*{flex:none;--w:clamp(44px,min(6.9cqw,17cqh),112px);--fs:clamp(13px,min(2cqw,3.6cqh),22px);font-size:var(--fs)}
+#tienlen .seats{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:1cqh 0}
+#tienlen .seat{min-width:6.5em;padding:.3em .6em;border:2px solid #0000;border-radius:10px;background:#0004;line-height:1.3}
 #tienlen .seat.on{border-color:#ffc83d;background:#0008}
-#tienlen .mid{min-height:84px;display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:3px}
-#tienlen .hand{display:flex;justify-content:center;flex-wrap:wrap;gap:3px;max-width:640px;margin:4px auto;padding-top:10px}
-#tienlen .bai{width:42px;height:62px;margin:0;padding:3px;border-radius:6px;background:#fffaf0;color:#1c1210;border:1px solid #7a5a3a;display:flex;flex-direction:column;align-items:center;justify-content:center;font:700 16px/1.15 'Be Vietnam Pro',sans-serif}
+#tienlen .mid{flex:1 0 auto;display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:3px}
+#tienlen .say{min-height:1.6em;margin-top:auto}
+#tienlen .hand{display:flex;justify-content:center;flex-wrap:wrap;gap:min(.4cqw,6px);width:100%;padding-top:calc(var(--w)*.25)}
+#tienlen .bai{width:var(--w);height:calc(var(--w)*1.45);flex:none;margin:0;padding:0;border-radius:calc(var(--w)*.12);background:#fffaf0;color:#1c1210;border:1px solid #7a5a3a;box-shadow:0 2px 6px #0006;display:flex;flex-direction:column;align-items:center;justify-content:center;font:700 calc(var(--w)*.42)/1.1 'Be Vietnam Pro',sans-serif;touch-action:manipulation}
 #tienlen .bai.do{color:#c4101f}
-#tienlen .bai.up{transform:translateY(-10px);outline:3px solid #ffc83d}
-#tienlen .bai i{font-style:normal;font-size:22px}
-.phone #tienlen .bai{width:36px;height:50px;font-size:14px}.phone #tienlen .bai i{font-size:17px}.phone #tienlen .mid{min-height:54px}.phone #tienlen .seats{margin:2px 0}`));
+#tienlen .bai.up{transform:translateY(calc(var(--w)*-.22));outline:3px solid #ffc83d}
+#tienlen .bai i{font-style:normal;font-size:1.3em}
+#tienlen .mid .bai{--w:clamp(36px,min(5.5cqw,13cqh),88px)}
+#tienlen .bar{display:flex;justify-content:center;flex-wrap:wrap;gap:12px;margin-top:1.5cqh}
+#tienlen .bar button{margin:0;min-width:7em;min-height:44px;font-size:var(--fs)}`));
 document.body.append(tl);
 let ván=null,timer9=0,lead=null;
 const face=c=>`${TL_R[rankOf(c)]}<i>${TL_S[c&3]}</i>`,red=c=>(c&3)>1?' do':'';
@@ -97,11 +101,11 @@ function mine(){
  if(err){v.msg=err;return draw()}play(0,m)}
 function draw(){
  tl.innerHTML='';const v=ván,head=el('div','font-weight:700',`Chiếu Tiến Lên. Bạn có ${money.toLocaleString('vi-VN')}đ`);
- tl.append(head,el('div','font-size:12px;opacity:.8','Tiền ảo trong game. Thua mất 5.000đ, thắng ăn 15.000đ.'));
+ tl.append(head,el('div','font-size:.8em;opacity:.8','Tiền ảo trong game. Thua mất 5.000đ, thắng ăn 15.000đ.'));
  const row=el('div','');row.className='seats';
  const mid=el('div','');mid.className='mid';
- const say9=el('div','min-height:22px');say9.setAttribute('aria-live','polite');
- const bar=el('div','');
+ const say9=el('div','');say9.className='say';say9.setAttribute('aria-live','polite');
+ const bar=el('div','');bar.className='bar';
  if(!v){
   say9.textContent=money<TL_STAKE?'Bạn cần ít nhất 5.000đ để vào chiếu.':'Mỗi người 13 lá, ai hết bài trước thì thắng.';
   bar.append(btn('Chia bài (cửa 5.000đ)',deal,money<TL_STAKE),btn('Rời chiếu',leave9));
@@ -116,7 +120,7 @@ function draw(){
  else{const my=v.turn==0;bar.append(btn('Đánh',mine,!my||!v.sel.size),btn('Bỏ lượt',()=>pass(0),!my||!v.table),
   btn(v.quit?'Bấm lần nữa để bỏ ván (mất 5.000đ)':'Rời chiếu',()=>{if(v.quit){lead=null;return leave9()}v.quit=true;draw()}))}
  tl.append(row,mid,say9,hand,bar)}
-function enterMat(){open=true;keys.l=keys.r=keys.u=keys.d=0;ván=null;tl.style.display='block';draw()}
+function enterMat(){open=true;keys.l=keys.r=keys.u=keys.d=0;ván=null;tl.style.display='flex';draw()}
 function leave9(){clearTimeout(timer9);ván=null;tl.style.display='none';open=false;save()}
 addEventListener('keydown',e=>{if(tl.style.display!='none'){if(e.key!='Tab'&&e.key!='Enter'&&e.key!=' ')e.preventDefault();e.stopPropagation();
  if(e.key=='Escape'&&(!ván||ván.over!=null))leave9()}},true);
