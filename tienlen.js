@@ -54,21 +54,21 @@ if(typeof document!='undefined'){
 const MAT=[635,385],NAMES=['Bạn','Chú Tư','Cô Sáu','Anh Tí'];
 const tl=el('div','position:fixed;inset:0;z-index:13;overflow:auto;display:none;text-align:center;padding:calc(8px + env(safe-area-inset-top,0px)) 8px 14px');tl.id='tienlen';
 document.head.append(el('style','',`
-#tienlen{container-type:size;flex-direction:column;align-items:center;background:repeating-linear-gradient(90deg,#0000 0 6px,#00000018 6px 8px),#8a2a22;color:#fff3d1}
-#tienlen>*{flex:none;--w:clamp(44px,min(6.9cqw,17cqh),112px);--fs:clamp(13px,min(2cqw,3.6cqh),22px);font-size:var(--fs)}
-#tienlen .seats{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:1cqh 0}
-#tienlen .seat{min-width:6.5em;padding:.3em .6em;border:2px solid #0000;border-radius:10px;background:#0004;line-height:1.3}
-#tienlen .seat.on{border-color:#ffc83d;background:#0008}
-#tienlen .mid{flex:1 0 auto;display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:3px}
-#tienlen .say{min-height:1.6em;margin-top:auto}
-#tienlen .hand{display:flex;justify-content:center;flex-wrap:wrap;gap:min(.4cqw,6px);width:100%;padding-top:calc(var(--w)*.25)}
-#tienlen .bai{width:var(--w);height:calc(var(--w)*1.45);flex:none;margin:0;padding:0;border-radius:calc(var(--w)*.12);background:#fffaf0;color:#1c1210;border:1px solid #7a5a3a;box-shadow:0 2px 6px #0006;display:flex;flex-direction:column;align-items:center;justify-content:center;font:700 calc(var(--w)*.42)/1.1 'Be Vietnam Pro',sans-serif;touch-action:manipulation}
-#tienlen .bai.do{color:#c4101f}
-#tienlen .bai.up{transform:translateY(calc(var(--w)*-.22));outline:3px solid #ffc83d}
-#tienlen .bai i{font-style:normal;font-size:1.3em}
-#tienlen .mid .bai{--w:clamp(36px,min(5.5cqw,13cqh),88px)}
-#tienlen .bar{display:flex;justify-content:center;flex-wrap:wrap;gap:12px;margin-top:1.5cqh}
-#tienlen .bar button{margin:0;min-width:7em;min-height:44px;font-size:var(--fs)}`));
+:is(#tienlen,#online){container-type:size;flex-direction:column;align-items:center;background:repeating-linear-gradient(90deg,#0000 0 6px,#00000018 6px 8px),#8a2a22;color:#fff3d1}
+:is(#tienlen,#online)>*{flex:none;--w:clamp(44px,min(6.9cqw,17cqh),112px);--fs:clamp(13px,min(2cqw,3.6cqh),22px);font-size:var(--fs)}
+:is(#tienlen,#online) .seats{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:1cqh 0}
+:is(#tienlen,#online) .seat{min-width:6.5em;padding:.3em .6em;border:2px solid #0000;border-radius:10px;background:#0004;line-height:1.3}
+:is(#tienlen,#online) .seat.on{border-color:#ffc83d;background:#0008}
+:is(#tienlen,#online) .mid{flex:1 0 auto;display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:3px}
+:is(#tienlen,#online) .say{min-height:1.6em;margin-top:auto}
+:is(#tienlen,#online) .hand{display:flex;justify-content:center;flex-wrap:wrap;gap:min(.4cqw,6px);width:100%;padding-top:calc(var(--w)*.25)}
+:is(#tienlen,#online) .bai{width:var(--w);height:calc(var(--w)*1.45);flex:none;margin:0;padding:0;border-radius:calc(var(--w)*.12);background:#fffaf0;color:#1c1210;border:1px solid #7a5a3a;box-shadow:0 2px 6px #0006;display:flex;flex-direction:column;align-items:center;justify-content:center;font:700 calc(var(--w)*.42)/1.1 'Be Vietnam Pro',sans-serif;touch-action:manipulation}
+:is(#tienlen,#online) .bai.do{color:#c4101f}
+:is(#tienlen,#online) .bai.up{transform:translateY(calc(var(--w)*-.22));outline:3px solid #ffc83d}
+:is(#tienlen,#online) .bai i{font-style:normal;font-size:1.3em}
+:is(#tienlen,#online) .mid .bai{--w:clamp(36px,min(5.5cqw,13cqh),88px)}
+:is(#tienlen,#online) .bar{display:flex;justify-content:center;flex-wrap:wrap;gap:12px;margin-top:1.5cqh}
+:is(#tienlen,#online) .bar button{margin:0;min-width:7em;min-height:44px;font-size:var(--fs)}`));
 document.body.append(tl);
 let ván=null,timer9=0,lead=null;
 const face=c=>`${TL_R[rankOf(c)]}<i>${TL_S[c&3]}</i>`,red=c=>(c&3)>1?' do':'';
