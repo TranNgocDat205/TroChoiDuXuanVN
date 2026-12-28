@@ -3,13 +3,13 @@ const W=4800,keys={};let x=120,dir=1,walk=0,money=0,done=new Set(),open=false,fx
 const zones=[['Hà Nội','#f6b7a8'],['Huế','#e9c7e8'],['Hội An','#3d2f66'],['Sài Gòn','#9fdcf0']];
 // Mỗi nhân vật: vị trí, tên, màu áo, lời thoại, câu hỏi, đáp án (đúng ở vị trí ok), lời đáp
 const N=[
-{x:420,n:'Bà Năm gói bánh chưng',c:'#7a4a2b',i:'',q:'Cháu ơi, Tết đến rồi! Đố cháu biết bánh chưng gói bằng lá gì?',a:['Lá chuối khô','Lá dong','Lá sen'],ok:1,y:'Giỏi quá! Lá dong, gạo nếp, đỗ xanh, thịt lợn. Bà lì xì cháu nhé.'},
-{x:950,n:'Bé Bông',c:'#e4356b',i:'',q:'Anh chị ơi, mùng Một gặp ông bà thì mình nói gì ạ?',a:['Chúc ông bà sức khoẻ, sống lâu','Ông bà cho con xin tiền','Con đi ngủ đây'],ok:0,y:'Đúng rồi! Bé chia cho bạn một bao lì xì nè.'},
-{x:1550,n:'Ông đồ',c:'#1f2a44',i:'',chu:1,q:'Đầu năm xin chữ lấy may. Con muốn ông viết chữ gì?'},
-{x:2150,n:'Cô gái áo dài tím',c:'#7b3fa0',i:'',q:'Trước Ngọ Môn, đố bạn: ngày 23 tháng Chạp người Việt tiễn ai về trời?',a:['Chú Cuội','Ông Công, ông Táo','Thánh Gióng'],ok:1,y:'Chính xác! Các Táo cưỡi cá chép lên chầu trời. Tặng bạn lộc đầu xuân.'},
-{x:2850,n:'Chú bán đèn lồng',c:'#b8621b',i:'',lan:1,q:'Phố Hội đêm xuân đẹp lắm. Muốn thả đèn hoa đăng cầu may không?',a:['Thả một chiếc đèn'],ok:0,y:'Đèn trôi theo sông Hoài, mang điều ước của bạn đi xa.'},
-{x:3650,n:'Đội múa lân',c:'#e8890c',i:'',lion:1,q:'Tùng cắc tùng! Đánh trống cho lân nhảy nào! Lân hay được thưởng gì treo trên cao?',a:['Rau xanh kèm bao lì xì','Bánh mì','Cục đá'],ok:0,y:'Hay! Đó là tục “hái lộc”. Lân nhảy mừng và chia lộc cho bạn!'},
-{x:4400,n:'Anh bán hoa chợ Tết',c:'#1d7a5f',i:'',q:'Hoa Tết đây! Người miền Nam hay chưng hoa gì?',a:['Hoa đào','Hoa mai vàng','Hoa phượng'],ok:1,y:'Chuẩn! Mai vàng phương Nam, đào hồng phương Bắc. Gửi bạn chút lộc.'}];
+{x:420,n:'Cô Mỳ gói bánh chưng',c:'#7a4a2b',i:'',q:'Cả năm cô bán bánh mì, Tết đến cô nghỉ tay gói bánh chưng! Đố cháu biết bánh chưng gói bằng lá gì?',a:['Lá chuối khô','Lá dong','Lá sen'],ok:1,y:'Giỏi quá! Lá dong, gạo nếp, đỗ xanh, thịt lợn. Cô lì xì cháu nhé.'},
+{x:950,n:'Bé Dê Đinh Mùi',c:'#e4356b',i:'',q:'Anh chị ơi, mùng Một gặp ông bà thì mình nói gì ạ?',a:['Chúc ông bà sức khoẻ, sống lâu','Ông bà cho con xin tiền','Con đi ngủ đây'],ok:0,y:'Đúng rồi! Bé chia cho bạn một bao lì xì nè.'},
+{x:1550,n:'Nữ sinh cho chữ',c:'#1f2a44',i:'',chu:1,q:'Mình mới học viết thư pháp, đầu năm tặng chữ lấy may. Bạn muốn mình viết chữ gì?'},
+{x:2150,n:'Công chúa Nhật Bình',c:'#7b3fa0',i:'',q:'Trước Ngọ Môn, đố bạn: ngày 23 tháng Chạp người Việt tiễn ai về trời?',a:['Chú Cuội','Ông Công, ông Táo','Thánh Gióng'],ok:1,y:'Chính xác! Các Táo cưỡi cá chép lên chầu trời. Tặng bạn lộc đầu xuân.'},
+{x:2850,n:'Anh phượt thủ',c:'#b8621b',i:'',lan:1,q:'Phố Hội đêm xuân đẹp lắm, anh chụp mãi không chán. Muốn thả đèn hoa đăng cầu may không?',a:['Thả một chiếc đèn'],ok:0,y:'Đèn trôi theo sông Hoài, mang điều ước của bạn đi xa.'},
+{x:3650,n:'Cu Tèo múa lân',c:'#e8890c',i:'',lion:1,q:'Tùng cắc tùng! Đánh trống cho lân nhảy nào! Lân hay được thưởng gì treo trên cao?',a:['Rau xanh kèm bao lì xì','Bánh mì','Cục đá'],ok:0,y:'Hay! Đó là tục “hái lộc”. Lân nhảy mừng và chia lộc cho bạn!'},
+{x:4400,n:'Út bán hoa miền Tây',c:'#1d7a5f',i:'',q:'Hoa Tết đây! Người miền Nam hay chưng hoa gì?',a:['Hoa đào','Hoa mai vàng','Hoa phượng'],ok:1,y:'Chuẩn! Mai vàng phương Nam, đào hồng phương Bắc. Gửi bạn chút lộc.'}];
 const R=(a,b,w,h,c)=>{g.fillStyle=c;g.fillRect(a,b,w,h)};
 const E=(a,b,rx,ry,c,rot=0)=>{g.fillStyle=c;g.beginPath();g.ellipse(a,b,rx,ry,rot,0,7);g.fill()};
 const C=(a,b,r,c)=>E(a,b,r,r,c);
@@ -36,13 +36,13 @@ try{effectsMode=localStorage.getItem('tet-effects')==='lite'||(localStorage.getI
 const richFX=()=>effectsMode==='full';
 function sprite(o,f,b){
  const r=Math.max(1,Math.min(3,Math.ceil(s*Math.min(devicePixelRatio||1,1.5)))),mat=o.face||(f<0?'d':'s');
- const look=o.me?(o.look??gear.equip):null,task=o.me?(o.task??hold):'',sex=o.gender||gender;
- const k=[o.me?sex:o.n,look?.hand,look?.outfit,look?.hat,task,f,mat,b,r].join('|');let m=sprites[k];
+ const look=o.me?(o.look??gear.equip):null,tay0=o.tay0||0,task=o.me?(o.task??hold):'',sex=o.gender||gender;
+ const k=[o.me?sex:o.n,look?.hand,look?.outfit,look?.hat,task,tay0,f,mat,b,r].join('|');let m=sprites[k];
  if(!m){
   if(Object.keys(sprites).length>420){for(const key of Object.keys(sprites).slice(0,80))delete sprites[key]}
   m=sprites[k]={complete:false};const i=new Image();
   i.onload=()=>{const c=document.createElement('canvas');c.width=105*r;c.height=135*r;c.getContext('2d').drawImage(i,0,0,c.width,c.height);c.complete=true;if(sprites[k]===m)sprites[k]=c};
-  i.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(veChibi(o.me?avatarAppearance(NHAN_VAT[sex],look,task):NHAN_VAT.npc[o.n],f,mat,b));
+  i.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(veChibi(o.me?{...avatarAppearance(NHAN_VAT[sex],look,task),tay0}:NHAN_VAT.npc[o.n],f,mat,b));
  }return m
 }
 function person(a,c,d,st,o,t){const f=st?Math.floor(st*1.27)%8:-1,b=f<0&&(t+a*7)%3500<130?1:0;let m=sprite(o,f,b);if(!m.complete)m=sprite(o,-1,0);if(!m.complete)return;
@@ -127,7 +127,7 @@ const mungLiXi=n=>globalThis.tiengLiXi?.(n); // tiếng vui khi nhận lì xì, 
 function win(i,text,chu){const first=!done.has(i);let got='';if(first){done.add(i);const v=[10,20,50][Math.random()*3|0]*1000;money+=v;got=` +${v.toLocaleString('vi-VN')}đ`;boom();hud();mungLiXi(v);save()}
  show(N[i].n,text+got,[[done.size==N.length&&first?'Xem tổng kết':'Đi tiếp',()=>done.size==N.length&&first?(boom(),show('Chúc mừng năm mới!',`Bạn đã du xuân trọn Bắc, Trung, Nam và gom được ${money.toLocaleString('vi-VN')}đ lì xì. An khang thịnh vượng!`,[['Dạo tiếp',close],['Chơi lại',()=>restart()]])):close()]],chu)}
 function talk(){const i=near();if(i<0||open)return;const n=N[i];
- if(n.chu)return show(n.n,n.q,['Phúc','Lộc','Thọ','An','Tâm'].map(c=>[c,()=>win(i,`Chúc con một năm mới có chữ “${c}” bên mình.`,c)]));
+ if(n.chu)return show(n.n,n.q,['Phúc','Lộc','Thọ','An','Tâm'].map(c=>[c,()=>win(i,`Chúc bạn một năm mới có chữ “${c}” bên mình.`,c)]));
  show(n.n,n.q,[...n.a.map((a,j)=>[a,()=>j==n.ok?win(i,n.y):show(n.n,'Chưa đúng rồi, thử lại nhé!',[['Thử lại',()=>{close();talk()}]])]),['Để sau',close]])}
 const map={ArrowLeft:'l',ArrowRight:'r',a:'l',d:'r'};
 onkeydown=e=>{const k=map[e.key];if(k){keys[k]=1;e.preventDefault()}if(e.key.toLowerCase()=='e')talk();if(e.key=='Escape')close()};
@@ -326,10 +326,10 @@ function village(t){R(0,0,900,700,'#8fc75a');R(0,0,900,110,'#bfe9f7');P([[0,110]
  R(0,470,900,80,'#c99a62');g.save();g.translate(60,-20);house(0,'#f2d9a0','Quê nhà',t);g.restore();E(720,610,140,55,'#4aa7b5');for(let i=0;i<3;i++){const a=660+i*55+Math.sin(t/900+i)*20;E(a,600+i*9,14,9,'#fff');C(a+12,592+i*9,6,'#fff')}
  for(let i=0;i<5;i++){const a=20+i*22,s=Math.sin(t/800+i)*6;L([[a,470],[a+s,250+i*15]],6,'#5f8f2a');for(let j=0;j<5;j++)E(a+s+(j%2?14:-14),260+i*15+j*14,14,4,'#3f7d2c',j%2?.5:-.5)}
  const q=Math.sin(t/700)*3;[405,425,475,495].forEach(a=>R(a,420,10,32,'#4a4a55'));E(450,412,62,30,'#62626e');E(520,398+q,24,20,'#62626e');L([[510,382+q],[495,365+q],[475,372+q]],5,'#ddd');L([[532,382+q],[550,365+q],[568,372+q]],5,'#ddd');C(528,394+q,3,'#111');
- person(310,'#7a4a2b',1,0,{n:7},t);person(365,'#2f6b57',-1,0,{n:8},t);bus(660,520,'#e0182d');T('Xe lên phố',760,548,17,'#fff')}
+ person(310,'#7a4a2b',1,0,{n:7},t);person(365,'#2f6b57',-1,0,{n:0},t);bus(660,520,'#e0182d');T('Xe lên phố',760,548,17,'#fff')}
 function atSpot(){const near=(a,b,r=70)=>Math.hypot(x-a,Y-b)<r,say=(a,b)=>()=>show(a,b,[['Đóng',close]]);
  if(place=='station'){if(near(250,295))return['Mua vé',buy];if(near(640,440,90))return['Lên xe',()=>ticket?ride():say('Lơ xe','Chưa có vé con ơi, ra quầy mua trước nhé!')()]}
- else{if(near(335,340,80))return['Chào ông bà',()=>{if(!visited.has('quê')){visited.add('quê');money+=50000;hud();boom();mungLiXi(50000)}say('Ông bà','Cháu về là vui nhất! Ông bà lì xì cho 50.000đ lấy lộc. Vào ăn cơm thôi.')()}];if(near(760,540,90))return['Về lại phố',()=>next=()=>go('city')];if(near(450,450))return['Vỗ về trâu',say('Trâu','Nghé ọ…')]}
+ else{if(near(335,340,80))return['Chào cô chú',()=>{if(!visited.has('quê')){visited.add('quê');money+=50000;hud();boom();mungLiXi(50000)}say('Cô chú','Cháu về là vui nhất! Cô chú lì xì cho 50.000đ lấy lộc. Vào ăn cơm thôi.')()}];if(near(760,540,90))return['Về lại phố',()=>next=()=>go('city')];if(near(450,450))return['Vỗ về trâu',say('Trâu','Nghé ọ…')]}
  return['Đi dạo',()=>{}]}
 function buy(){if(ticket)return show('Cô bán vé',`Con đã có vé ${ticket} rồi, ra xe đỏ nhé!`,[['Đóng',close]]);
  show('Cô bán vé','Con về quê đi loại ghế nào?',[['Ghế ngồi 30.000đ',()=>seats('ngồi',30000)],['Giường nằm 60.000đ',()=>seats('nằm',60000)],['Để sau',close]])}
@@ -417,7 +417,7 @@ village=t=>{const k=Math.min(s*Math.min(devicePixelRatio||1,1.5),1.8);g.drawImag
  danVit(t);
  const q=Math.sin(t/700)*3,H='#5d5d6a';E(455,452,75,9,'#0003');[405,425,480,500].forEach(a=>{box(a,418,12,32,4,'#484852');box(a,443,13,8,2,'#222')});L([[392,400],[378,425],[383+q*2,440]],4,H);E(450,412,65,33,H);E(440,400,42,14,'#70707e');E(522,398+q,25,21,H);E(537,410+q,15,11,'#8a7f86');C(532,410+q,2,'#222');C(544,410+q,2,'#222');E(503,386+q,11,5,H,-.5);C(526,393+q,3.5,'#111');C(527,392+q,1,'#fff');
  [-1,1].forEach(d=>L([[515+d*9,382+q],[515+d*32,366+q],[515+d*28,348+q]],5,'#e8e0cc'));g.save();g.beginPath();g.rect(380,300,100,86);g.clip();tuong({n:11},432,394,.62,t);g.restore();
- person(310,'',1,0,{n:7},t);person(365,'',-1,0,{n:8},t);for(let i=0;i<14;i++){const a=(rnd(i)*VW+t*.03)%VW,b=250+rnd(i+4)*800+Math.sin(t/300+i)*20,w=2+Math.abs(Math.sin(t/70+i))*5;E(a-w,b,w,4,'#ffd60a');E(a+w,b,w,4,'#ff9dbf')}
+ person(310,'',1,0,{n:7},t);person(365,'',-1,0,{n:0},t);for(let i=0;i<14;i++){const a=(rnd(i)*VW+t*.03)%VW,b=250+rnd(i+4)*800+Math.sin(t/300+i)*20,w=2+Math.abs(Math.sin(t/70+i))*5;E(a-w,b,w,4,'#ffd60a');E(a+w,b,w,4,'#ff9dbf')}
  newBus(655,525,'#e0182d');T('Xe lên phố',760,552,17,'#fff')};
 bus=newBus;
 function bridge(){box(-100,-42,200,42,[50,50,0,0],'#8a6a58');[-58,0,58].forEach(a=>box(a-20,-22,40,22,[20,20,0,0],'#1f3f70'));box(-78,-92,156,50,3,'#a8432c');bricks(-78,-92,156,50);for(let a=-64;a<70;a+=32)box(a-9,-82,18,34,[9,9,0,0],'#3b1408');roof(-92,-88,184,34,'#7a4a3a');box(-30,-108,60,17,3,'#8c0f18');T('CHÙA CẦU',0,-95,11,'#ffd45c')}
@@ -509,7 +509,7 @@ setInterval(()=>{if(open&&jid!=null)release();document.body.classList.toggle('bu
 station=()=>{const k=Math.min(s*Math.min(devicePixelRatio||1,1.5),1.8),t=last;g.drawImage(cached('st'+k,0,0,900,700,k,stationBg),0,0,900,700);
  box(150,104,200,166,8,'#1f6f68');box(164,126,172,96,4,G(0,126,0,222,'#ffe9b8','#d9a868'));
  [180,296].forEach(a=>{box(a,138,26,34,3,'#fff7e0');for(let j=0;j<3;j++)R(a+4,144+j*9,18,4,['#c4101f','#2f6fb0','#2f8a3c'][j])});
- g.save();g.beginPath();g.rect(164,122,172,100);g.clip();g.translate(250,268+Math.sin(t/600));g.scale(1.15,1.15);g.translate(-250,-322);person(250,'',1,0,{n:10},t);
+ g.save();g.beginPath();g.rect(164,122,172,100);g.clip();g.translate(250,248+Math.sin(t/600));g.scale(1.15,1.15);g.translate(-250,-322);person(250,'',1,0,{n:10},t);
  box(262,263,22,13,2,'#fff7e0');T('VÉ',273,273,9,'#c4101f');g.restore();
  L([[164,126],[164,222]],5,'#c9984a');L([[336,126],[336,222]],5,'#c9984a');L([[176,200],[196,136]],4,'#fff6');
  box(144,218,212,14,5,'#d9a066');box(152,232,196,44,4,G(0,232,0,276,'#8a4a24','#5a2a12'));box(232,218,36,6,3,'#3b1408');T('QUẦY VÉ',250,262,21,'#ffd45c');
@@ -558,7 +558,7 @@ card.append(el('div','font-weight:700;font-size:14px;letter-spacing:1px;color:#8
 card.append(el('div',"font:700 34px 'Dancing Script',cursive;color:#b3121f",'Du xuân Việt Nam'),el('div','margin:4px 0 10px','Chọn nhân vật của bạn'));
 const row=el('div','display:flex;gap:10px;justify-content:center'),picks={};card.append(row);
 const mark=()=>Object.entries(picks).forEach(([k,b])=>{b.style.borderColor=k==gender?'#d0142a':'#e8d3a8';b.style.background=k==gender?'#ffe9b0':'#fff';b.setAttribute('aria-pressed',k==gender)});
-[['nu','Bé gái'],['nam','Bé trai']].forEach(([k,label])=>{const b=btn('',()=>{gender=k;mark()});b.style.cssText='flex:1;max-width:170px;border:4px solid;padding:6px;margin:0';b.innerHTML=`<div style="width:min(100%,22vh);margin:auto">${veChibi(avatarAppearance(NHAN_VAT[k],gear.equip)).replace('width="560" height="720"','width="100%"')}</div>${label}`;picks[k]=b;row.append(b)});
+[['nu','Bé Mai'],['nam','Bé Lộc']].forEach(([k,label])=>{const b=btn('',()=>{gender=k;mark()});b.style.cssText='flex:1;max-width:170px;border:4px solid;padding:6px;margin:0';b.innerHTML=`<div style="width:min(100%,22vh);margin:auto">${veChibi(avatarAppearance(NHAN_VAT[k],gear.equip)).replace('width="560" height="720"','width="100%"')}</div>${label}`;picks[k]=b;row.append(b)});
 const input=el('input',"display:block;width:100%;margin:12px 0 8px;padding:11px;font:700 16px 'Be Vietnam Pro',sans-serif;text-align:center;border:2px solid #c9984a;border-radius:10px;user-select:text;-webkit-user-select:text");input.maxLength=14;input.placeholder='Đặt tên cho nhân vật';input.setAttribute('aria-label','Tên nhân vật');input.value=pname;card.append(input);
 const preload=()=>{for(const k in sprites)delete sprites[k];for(let f=-1;f<8;f++)['d','u','s'].forEach(face=>sprite({me:1,face},f,0))};
 function enter(){pname=input.value.trim()||'Bạn';try{localStorage.setItem(PROFILE_KEY,JSON.stringify({name:pname,gender}))}catch(e){}
@@ -595,7 +595,7 @@ const HOW=[['Điều khiển',['Máy tính: phím mũi tên hoặc WASD để đ
 ['Nhà và cửa hàng',['Trong Menu → Nhà và cửa hàng, mua đồ, sơn tường và kéo thả bày trí. Mua vật phẩm mặc/cầm ở chợ Bến Thành; bấm Túi đồ để trang bị hoặc cất.']],
 ['Trò chuyện online',['Bấm Chat hoặc Enter để nhắn với người chơi khác. Chọn Toàn server, Cùng bản đồ hoặc Phòng bài khi đang chơi chung. Cần mở game qua server Node.js. Mic ở thanh trên dùng khi đi dạo hoặc ngồi cùng bàn.']],
 ['Hội xuân',['Đi hết đường ngang sang bên trái thành phố để vào hội. Có năm trò: đập niêu, ném còn, nhảy sạp, kéo co, gói bánh chưng.','Chơi giỏi được lì xì, mỗi trò thưởng đầy đủ 3 lượt rồi giảm, vài phút sau đủ lại. Thắng cả năm trò thì gặp Trùm hội nhận quà lớn.','Đang chơi trò nào cũng bật, tắt được mic bằng nút Mic cạnh nút rời.','Bấm Bản đồ (phím M) để thấy mọi người chơi đang ở đâu, mỗi người một chấm màu.']],
-['Khám phá',['Đến trước cửa Ngọ Môn ở Huế hoặc Chợ Bến Thành ở Sài Gòn, bấm E để vào. Bên trong có các khu tham quan, quầy hàng và lối ra ở cuối bản đồ.','Đi thẳng lên phía bắc để tới Bến xe Miền Đông, mua vé rồi lên xe đỏ về quê.','Ở quê: chúc ông bà, vỗ về trâu, vào sới chọi gà, ngồi chiếu đánh Tiến Lên (thua mất 5.000đ, thắng ăn 15.000đ tiền ảo).','Đi tiếp sang phải và xuống dưới làng để gặp đình làng, chợ quê, chiếu Bầu Cua, cây đa và bến đò.','Từ làng, đi hết đường ngang sang trái để ra quốc lộ xem xe máy chở đồ về quê, bé Vy đứng bên đường.','Trong làng có Cafe Quê (bên phải dãy sạp): có 6 bàn, vào ngồi, mời bạn đang online, gọi nước và tán gẫu, mỗi bàn tối đa 4 người.','Đi hết đường ngang sang phải để tới khu văn nghệ. Sau 18h chọn video để xem.','Bấm đồng hồ để tua 2 giờ. Đúng 12 giờ đêm có pháo hoa, nhớ đứng ngoài trời.']],
+['Khám phá',['Đến trước cửa Ngọ Môn ở Huế hoặc Chợ Bến Thành ở Sài Gòn, bấm E để vào. Bên trong có các khu tham quan, quầy hàng và lối ra ở cuối bản đồ.','Đi thẳng lên phía bắc để tới Bến xe Miền Đông, mua vé rồi lên xe đỏ về quê.','Ở quê: chúc Tết cô chú, vỗ về trâu, vào sới chọi gà, ngồi chiếu đánh Tiến Lên (thua mất 5.000đ, thắng ăn 15.000đ tiền ảo).','Đi tiếp sang phải và xuống dưới làng để gặp đình làng, chợ quê, chiếu Bầu Cua, cây đa và bến đò.','Từ làng, đi hết đường ngang sang trái để ra quốc lộ xem xe máy chở đồ về quê, bé Vy đứng bên đường.','Trong làng có Cafe Quê (bên phải dãy sạp): có 6 bàn, vào ngồi, mời bạn đang online, gọi nước và tán gẫu, mỗi bàn tối đa 4 người.','Đi hết đường ngang sang phải để tới khu văn nghệ. Sau 18h chọn video để xem.','Bấm đồng hồ để tua 2 giờ. Đúng 12 giờ đêm có pháo hoa, nhớ đứng ngoài trời.']],
 ['Trò vui',['Hội An: hái trộm xoài lúc chó ngủ, chọc chó thì nhớ chạy.','Hà Nội: múc nước giếng rồi tưới cây đào héo.','Huế: lấy củi nấu bánh chưng, rồi đem bánh cho chó. Gà thấy người là chạy.','Sài Gòn: đốt dây pháo.']]];
 const help=el('div','position:fixed;inset:0;z-index:30;background:#000a;display:none;padding:calc(12px + env(safe-area-inset-top,0px)) 12px calc(12px + env(safe-area-inset-bottom,0px))');
 const sheet=el('div','max-width:560px;height:100%;margin:auto;display:flex;flex-direction:column;background:#fffaf0;color:#3a1710;border:4px solid #ffc83d;border-radius:16px;overflow:hidden');

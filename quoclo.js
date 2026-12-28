@@ -1,6 +1,6 @@
 // Quốc lộ ngày giáp Tết: xe máy chở đồ về quê, bé Vy đứng bên đường xem. Vào từ mép trái làng quê.
 const QW=1600,VY=[1250,590];
-NHAN_VAT.npc.vy={nu:1,cuoi:1,ao:'#ffcf33',kieu:'ba',quan:'#e8566f',toc:'#33201f',kt:'bim',cam:'chongchong'};
+NHAN_VAT.npc.vy={ve:'vy',bong:32};
 
 function hanhLy(n){ // đồ buộc sau yên, gốc toạ độ ở giữa xe, mặt đường y=0
  const day=()=>L([[-52,-72],[-30,-38]],1.5,'#333');
@@ -20,7 +20,7 @@ function xeMay(q,t){
 
 // ba làn cùng chạy về một hướng, mỗi làn một tốc độ nên xe không đè lên nhau
 const XE=[];[[372,.09,5],[440,.12,5],[510,.16,4]].forEach(([y,v,n],lan)=>{for(let j=0;j<n;j++){const i=XE.length;
- XE.push({i,y,v,x:j*(QW+300)/n+rnd(i+4)*90,do:(j+lan)%4,lai:[5,1,3,4,6,0,9][i%7],sau:i%3==1?null:[8,7,2,10,11][i%5],mau:['#d0142a','#2456b8','#222a35','#2f8a3c','#e8890c'][i%5]})}});
+ XE.push({i,y,v,x:j*(QW+300)/n+rnd(i+4)*90,do:(j+lan)%4,lai:[4,9,3,8,6,0,10][i%7],sau:i%3==1?null:[1,7,2,5,11][i%5],mau:['#d0142a','#2456b8','#222a35','#2f8a3c','#e8890c'][i%5]})}});
 
 function quocLo(t){
  R(-1500,-900,4600,1140,'#bfe9f7');C(1400,90,36,'#ffe36e');

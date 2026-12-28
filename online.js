@@ -49,10 +49,10 @@ person=(a,c,d,st,o,t)=>{
   for(const p of visible){p.sx+=(p.x-p.sx)*.25;p.sy+=(p.y-p.sy)*.25}
   visible.sort((a,b)=>a.sy-b.sy);
   const drawRemote=p=>{const moving=Math.abs(p.x-p.sx)+Math.abs(p.y-p.sy)>2;g.save();g.translate(p.sx-me.x,p.sy-me.y);
-   solo(a,c,p.f==='s'?p.d:1,moving?t/110:0,{me:1,khac:1,face:p.f,gender:p.gender,look:p.look||EMPTY_LOOK(),task:p.task||''},t);namePlate(p.name+(p.mic?' · mic':''),a,186,false);speech(p.id,a,164);g.restore()
+   solo(a,c,p.f==='s'?p.d:1,moving?t/110:0,{me:1,khac:1,face:p.f,gender:p.gender,look:p.look||EMPTY_LOOK(),task:p.task||''},t);namePlate(p.name+(p.mic?' · mic':''),a,p.look?.hat=='non-la'?186:198,false);speech(p.id,a,164);g.restore()
   };
   visible.filter(p=>p.sy<=me.y).forEach(drawRemote);
-  solo(a,c,d,st,o,t);namePlate(pname||'Bạn',a,186,true);speech(myId,a,164);
+  solo(a,c,d,st,o,t);namePlate(pname||'Bạn',a,gear.equip.hat=='non-la'?186:198,true);speech(myId,a,164);
   visible.filter(p=>p.sy>me.y).forEach(drawRemote);
  }finally{drawing=false}
 };

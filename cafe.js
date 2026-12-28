@@ -23,7 +23,7 @@ const ANH=MON.map((_,i)=>{const a=new Image();a.src=hinhMon(i);return a});
 const CUA=[1680,560],BAN=[[250,400],[600,400],[950,400],[250,610],[600,610],[950,610]],QUAY=[1070,300];
 // vị trí ghế và ly tính từ tâm bàn
 const GHE=[[-108,34,1],[108,34,-1],[-46,-34,1],[46,-34,-1]],LY=[[-50,4],[50,4],[-24,-12],[24,-12]];
-NHAN_VAT.npc.phucvu={nu:1,cuoi:1,ao:'#ffffff',kieu:'ba',quan:'#2b2b33',toc:'#33201f',kt:'duoi',cam:''};
+NHAN_VAT.npc.phucvu={ve:'phucVu',bong:32};
 let tb=null,hoiAt=0,ban_={},ds=null,msg='',veGhe=false,menu=false,thieu=false,xem=[],hoiXem=0,T0=0; // xem: người đang ngồi ở từng bàn; tb: bàn đang ngồi, ban_[id]: lúc nhân viên bắt đầu bưng ly ra
 const net=()=>globalThis.NET,now=()=>performance.now();
 
@@ -96,7 +96,7 @@ function loi(s){if(tb){msg=s;ve()}else talkBox('Quán cafe',s)}
 // Vẽ cảnh
 function ly([a,b],i){box(a-8,b-22,16,22,3,'#ffffffcc');box(a-6,b-18,12,16,2,MAU[i]);L([[a+2,b-18],[a+8,b-32]],2,'#d0142a')}
 function banGo(a,b){R(a-7,b,14,52,'#6b3f22');E(a,b+52,32,7,'#6b3f22');E(a,b+7,82,28,'#8c0f18');E(a,b,82,28,'#d0142a');E(a,b,66,21,'#e8b06a');E(a,b+2,17,8,'#c4101f');for(let i=0;i<5;i++)C(a-10+i*5,b-1+i%2*4,3,['#ffd60a','#ff7fae','#8fc75a'][i%3])}
-function phucVu(a,b,t,bung){tuong({n:'phucvu'},a,b,.85,t);if(bung!=null){box(a+8,b-52,34,5,2,'#8a5a2a');ly([a+25,b-52],bung)}}
+function phucVu(a,b,t,bung){tuong({n:'phucvu'},a,b,.85,t);if(bung!=null){box(a+8,b-36,34,5,2,'#8a5a2a');ly([a+25,b-36],bung)}}
 function nguoi(p,a,b,d,t){
  const cu=gender;gender=p.gender;veGhe=true;box(a-22,b-22,44,8,3,'#c4101f');R(a-18,b-14,6,26,'#8a4a24');R(a+12,b-14,6,26,'#8a4a24');
  tuong({me:1,face:'s'},a,b,.72,t,d);gender=cu;veGhe=false}
@@ -165,7 +165,7 @@ function canh(t){
  for(let a=-20,i=0;a<1220;a+=42,i++)P([[a,14],[a+34,14],[a+17,44]],['#d0142a','#ffc83d','#2f8a3c','#ff7fae'][i%4]);
  [60,330,500,700,870,1140].forEach(a=>lantern(a,52,t));crackers(28,60,t);crackers(1172,60,t);
  // quầy, nhân viên, mứt Tết và bánh chưng
- tuong({n:'phucvu'},1060,262,.8,t);box(980,230,190,70,8,'#a2391f');box(970,220,210,16,4,'#ffc83d');T('Mứt · Trà · Cafe',1075,275,17,'#ffe9a8');
+ tuong({n:'phucvu'},1052,240,.8,t);box(980,230,190,70,8,'#a2391f');box(970,220,210,16,4,'#ffc83d');T('Mứt · Trà · Cafe',1075,275,17,'#ffe9a8');
  [0,1].forEach(i=>{box(990+i*34,198,28,24,3,'#3f8f2a');L([[1004+i*34,198],[1004+i*34,222]],3,'#e8c630')});[1125,1150].forEach((a,i)=>ly([a,220],[0,3][i]));
  cay(55,300,'#ff7fae',t);cay(205,270,'#ffd60a',t);cay(945,286,'#ff7fae',t);cay(1185,500,'#ffd60a',t);
  T('Đi xuống để về làng',600,812,17,'#8c1420');

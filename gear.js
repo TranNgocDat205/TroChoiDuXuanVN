@@ -12,8 +12,8 @@ const iconSvg=id=>{const item=GEAR_ITEMS[id];const k=id+'|'+gender;if(previewCac
  if(item.slot==='hand'){const icon=veVatPham(item.cam);if(icon){previewCache.set(k,icon);return icon}}
  const look=EMPTY_LOOK();look[item.slot]=id;
  // Dùng chính sprite của nhân vật để xem trước; vật phẩm thật cũng có đúng màu/hình này.
- const crop=item.slot==='hat'?'-66 -177 132 105':'-38 -82 76 84';
- const val=veChibi(avatarAppearance(NHAN_VAT[gender],look),-1,'d').replace('viewBox="-70 -175 140 180"','viewBox="'+crop+'"').replace('width="560" height="720"','width="100%" height="100%" style="display:block"');previewCache.set(k,val);return val
+ const crop=item.slot==='hat'?'-66 -165 132 122':'-36 -43 72 49';
+ const val=veChibi({...avatarAppearance(NHAN_VAT[gender],look),tay0:1},-1,'d').replace('viewBox="-70 -175 140 180"','viewBox="'+crop+'"').replace('width="560" height="720"','width="100%" height="100%" style="display:block"');previewCache.set(k,val);return val
 };
 function message(s,kind=''){hint.textContent=s;hint.dataset.kind=kind}
 function preview(){

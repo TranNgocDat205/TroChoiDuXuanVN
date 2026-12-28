@@ -7,17 +7,17 @@ const MAPS={
  'ben-thanh':{name:'Chợ Bến Thành',city:[1260,1005],label:'Vào Chợ Bến Thành'}
 };
 const palace=[
- {x:185,y:360,n:3,name:'Hướng dẫn viên',action:'Tìm hiểu Ngọ Môn',msg:'Chào mừng bạn đến Ngọ Môn! Đây là cổng chính phía nam của Hoàng thành Huế. Cùng ngắm màu son, mái ngói và những họa tiết cung đình ngày xuân nhé.'},
- {x:600,y:365,n:9,name:'Người giữ di tích',action:'Xem khu trưng bày',msg:'Những mô hình mái ngói, cột son và đèn cung đình gợi nhắc vẻ đẹp kiến trúc Huế. Hãy giữ gìn di tích và không chạm vào hiện vật.'},
- {x:1015,y:360,n:10,name:'Cô áo dài',action:'Chúc Tết ở Ngọ Môn',msg:'Chúc bạn năm mới bình an! Dạo một vòng ngắm hoa, ngắm khung cảnh trong sân xuân rồi ghé thăm Đại Nội nhé.'}
+ {x:185,y:360,n:3,name:'Công chúa Nhật Bình',action:'Tìm hiểu Ngọ Môn',msg:'Chào mừng bạn đến Ngọ Môn! Đây là cổng chính phía nam của Hoàng thành Huế. Cùng ngắm màu son, mái ngói và những họa tiết cung đình ngày xuân nhé.'},
+ {x:600,y:365,n:7,name:'Chú bộ đội canh gác',action:'Xem khu trưng bày',msg:'Những mô hình mái ngói, cột son và đèn cung đình gợi nhắc vẻ đẹp kiến trúc Huế. Hãy giữ gìn di tích và không chạm vào hiện vật.'},
+ {x:1015,y:360,n:2,name:'Nữ sinh áo dài',action:'Chúc Tết ở Ngọ Môn',msg:'Chúc bạn năm mới bình an! Dạo một vòng ngắm hoa, ngắm khung cảnh trong sân xuân rồi ghé thăm Đại Nội nhé.'}
 ];
 const shops=[
  {x:260,y:360,n:0,name:'Bánh & mứt',action:'Xem bánh mứt',msg:'Mứt dừa, mứt gừng và bánh truyền thống đây! Ngày Tết nhà nào cũng muốn có một khay mứt đãi khách.',type:0,color:'#b62735'},
  {x:940,y:360,n:6,name:'Trái cây',action:'Xem trái cây',msg:'Cam, quýt, xoài, mãng cầu đủ màu! Bạn dạo chợ chọn một mâm trái cây đón xuân nhé.',type:1,color:'#34734c'},
- {x:260,y:550,n:7,name:'Vải & áo dài',action:'Xem áo dài',msg:'Vải hoa, áo dài đỏ và lụa mềm đủ màu, mặc đi du xuân rất đẹp.',type:2,color:'#26637a'},
+ {x:260,y:550,n:2,name:'Vải & áo dài',action:'Xem áo dài',msg:'Vải hoa, áo dài đỏ và lụa mềm đủ màu, mặc đi du xuân rất đẹp.',type:2,color:'#26637a'},
  {x:940,y:550,n:1,name:'Quà lưu niệm',action:'Xem quà lưu niệm',msg:'Có nón lá, quạt tay và những món quà nhỏ để nhớ về Sài Gòn.',type:3,color:'#ba7721'},
- {x:260,y:740,n:8,name:'Hoa Tết',action:'Xem hoa Tết',msg:'Mai vàng, cúc và đào khoe sắc. Chúc bạn năm mới rực rỡ như hoa!',type:4,color:'#a43b73'},
- {x:940,y:740,n:4,name:'Ẩm thực',action:'Ghé quầy ẩm thực',msg:'Mời bạn ghé ngắm các món ngon Việt Nam. Chúc bạn một chuyến du xuân thật vui!',type:5,color:'#b64c29'}
+ {x:260,y:740,n:11,name:'Hoa Tết',action:'Xem hoa Tết',msg:'Mai vàng, cúc và đào khoe sắc. Chúc bạn năm mới rực rỡ như hoa!',type:4,color:'#a43b73'},
+ {x:940,y:740,n:9,name:'Ẩm thực',action:'Ghé quầy ẩm thực',msg:'Mời bạn ghé ngắm các món ngon Việt Nam. Chúc bạn một chuyến du xuân thật vui!',type:5,color:'#b64c29'}
 ];
 const pillars=[[110,270],[390,270],[810,270],[1090,270],[110,650],[1090,650]];
 const benches=[[440,610],[760,610]];

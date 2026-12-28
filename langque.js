@@ -37,7 +37,7 @@ const LANG=[['dinh',1180,404,-215,-190,430,195,dinh,176,62],['neu',1420,452,-30,
  ...[1060,1200,1340,1480].map((a,i)=>['sap'+i,a,640,-60,-100,120,106,()=>stall(['#e0182d','#2f8a3c','#e8890c','#1f6fb0'][i],i),54,26]),
  ['da',1610,800,-165,-245,330,255,cayDa,42,16],['rom1',1060,860,-55,-110,110,115,dongRom,44,20],['rom2',1450,870,-55,-110,110,115,dongRom,44,20],
  ['bunhin',455,1085,-35,-112,70,116,buNhin,0,0],['do',937,1180,-40,-20,80,72,benDo,0,0]];
-const NGUOI=[[1060,612,0],[1200,612,3],[1340,612,6],[1480,612,9]]; // người bán đứng sau sạp
+const NGUOI=[[1060,612,0],[1200,612,11],[1340,612,9],[1480,612,6]]; // người bán đứng sau sạp
 const DAO=[[1300,515,260,1],[600,935,300,8],[1350,935,220,3],[1120,700,70,9]]; // người đi dạo: x, y, biên độ, kiểu
 function dynamicThings(t){const k=Math.min(s*Math.min(devicePixelRatio||1,1.5),1.8);
  const a=LANG.map(([id,px,py,ox,oy,w,h,fn])=>[py,()=>g.drawImage(cached('q'+id+k,ox,oy,w,h,k,fn),px+ox,py+oy,w,h)]);

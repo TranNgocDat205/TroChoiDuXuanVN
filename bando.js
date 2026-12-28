@@ -7,7 +7,7 @@ const KHU={
  city:{ten:'Thành phố',o:[350,232,260],diem:[[1200,250,'Ngọ Môn'],[1260,950,'Chợ Bến Thành'],[200,1165,'Chùa Cầu'],[800,60,'Bến xe'],[1530,665,'Sân khấu'],[70,665,'Hội xuân']],mo:['Gặp người có dấu “!” để trò chuyện và nhận lì xì.','Lên bắc ra bến xe, sang đông tới sân khấu, sang tây vào Hội xuân.','Huế có Ngọ Môn, Sài Gòn có chợ Bến Thành để mua đồ.']},
  station:{ten:'Bến xe Miền Đông',o:[398,42,166],diem:[[250,255,'Quầy vé'],[640,425,'Xe về quê']],mo:['Mua vé ở quầy rồi ra xe đỏ để về quê.','Lối về phố ở giữa mép dưới.']},
  highway:{ten:'Quốc lộ',o:[600,62,128],diem:[[1250,560,'Bé Vy']],mo:['Gặp bé Vy đứng xem xe bên đường.','Đi về mép phải để vào làng.']},
- village:{ten:'Làng quê',o:[752,38,180],diem:[[1180,380,'Đình làng'],[1250,770,'Bầu Cua'],[430,600,'Sới gà'],[335,330,'Ông bà'],[1610,770,'Cây đa'],[937,1150,'Bến đò']],mo:['Chào ông bà, thắp hương ở đình để nhận lì xì.','Cafe Quê ở bên phải dãy sạp.','Đường dưới đi hết sang trái là ra quốc lộ.']},
+ village:{ten:'Làng quê',o:[752,38,180],diem:[[1180,380,'Đình làng'],[1250,770,'Bầu Cua'],[430,600,'Sới gà'],[335,330,'Cô chú'],[1610,770,'Cây đa'],[937,1150,'Bến đò']],mo:['Chào cô chú, thắp hương ở đình để nhận lì xì.','Cafe Quê ở bên phải dãy sạp.','Đường dưới đi hết sang trái là ra quốc lộ.']},
  cafe:{ten:'Cafe Quê',o:[806,216,126],diem:[],mo:['Lại gần một trong sáu bàn để ngồi.','Mời bạn đang online, gọi nước và tán gẫu.']},
  stage:{ten:'Sân khấu',o:[742,350,166],diem:[[450,240,'Màn chiếu']],mo:['Sau 18 giờ có chương trình văn nghệ.','Đi hết sang trái để về phố.']},
  'ngo-mon':{ten:'Ngọ Môn',o:[634,206,112],diem:[[600,300,'Khu trưng bày'],[600,835,'Lối ra']],mo:['Tham quan sảnh cung đình và trò chuyện với ba người ở đây.']},
