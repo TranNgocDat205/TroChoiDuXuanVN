@@ -17,7 +17,7 @@ Mic: bấm "Bật mic" trong phòng. Trình duyệt chỉ cho dùng mic ở `htt
 
 Để trễ thấp, đặt server (và TURN) ở gần người chơi, ví dụ Singapore cho người chơi ở Việt Nam. Nên đeo tai nghe để tiếng không vọng lại.
 
-Quán cafe: vào "Cafe Quê" trong làng, bấm "Ngồi vào bàn", bấm "Mời bạn" để mời người đang online (tối đa 4 người một bàn). Ai vào quán cũng thấy người đang ngồi và "Ngồi vào bàn" sẽ ngồi chung bàn còn chỗ; đủ 4 thì mở bàn mới. Gọi món xong khoảng 10 giây nhân viên bưng nước ra. Nước uống miễn phí. Mic dùng như ở phòng Tiến Lên. Mỗi lúc chỉ ngồi bàn cafe hoặc phòng Tiến Lên.
+Quán cafe: vào "Cafe Quê" trong làng, lại gần một trong 6 bàn rồi bấm "Ngồi bàn". Ai trong quán cũng thấy bàn nào đang có ai ngồi. Bấm "Mời bạn" để mời người đang online vào bàn mình (tối đa 4 người một bàn). Gọi món xong khoảng 10 giây nhân viên bưng nước ra. Nước uống miễn phí. Mic chỉ truyền giữa những người cùng bàn. Mỗi lúc chỉ ngồi bàn cafe hoặc phòng Tiến Lên.
 
 Database là file `server/data.db` (tự tạo): bảng `players` (tên, ví online, số ván thắng) và `games` (lịch sử ván).
 

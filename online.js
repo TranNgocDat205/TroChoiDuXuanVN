@@ -14,7 +14,7 @@ function connect(){
   if(m.t=='room'){if(!ban?.game||!m.game||String(m.game.hand)!=String(ban.game.hand))sel.clear();ban=m;ban.at=Date.now();myMoney=m.money;note='';syncVoice()}
   if(m.t=='rtc')return signal(m);
   if(m.t=='cafe'){CAFE.state(m);return syncVoice()}
-  if(m.t=='cafe_look')return CAFE.look(m.members);
+  if(m.t=='cafe_look')return CAFE.look(m.tables);
   if(m.t=='cafe_online')return CAFE.list(m.list);
   if(m.t=='cafe_invite')return CAFE.invite(m);
   if(m.t=='cafe_err')return CAFE.err(m.msg);
@@ -26,15 +26,15 @@ function connect(){
 globalThis.NET={ping:id=>ping(id),ready:()=>ws?.readyState==1&&myId!=null,micOn:()=>!!mic,mic:toggleMic,
  send:m=>{send(m);if(m.t=='cafe_leave')endVoice()}};
 // Gửi vị trí của mình
-const here=()=>CAFE.seated()?{k:'cafe#'+myId,x:450,y:520}:room!=null?{k:place+'|'+JSON.stringify(room),x:rx,y:322}:{k:place,x,y:Y};
+const here=()=>CAFE.seated()?{k:'cafe#'+myId,x,y:Y}:room!=null?{k:place+'|'+JSON.stringify(room),x:rx,y:322}:{k:place,x,y:Y};
 let last='';setInterval(()=>{if(login.style.display!='none')return;const m={t:'pos',...here(),d:dir,f:face,w:walk?walk:0},s=JSON.stringify(m);if(s!=last||Math.random()<.05){send(m);last=s}},100);
 // Vẽ người khác ngay trước khi vẽ mình, lệch theo khoảng cách giữa hai người
 const solo=person;
 person=(a,c,d,st,o,t)=>{
- if(o.me&&!drawing&&g===main){drawing=true;const me=here(),mine=gender;
-  for(const p of others){if(p.k!=me.k)continue;p.sx+=(p.x-p.sx)*.25;p.sy+=(p.y-p.sy)*.25;
+ if(o.me&&!drawing&&!CAFE.dangVe()&&g===main){drawing=true;const me=here(),mine=gender,khu=place=='cafe'?'cafe':me.k;
+  for(const p of others){if(p.k!=khu)continue;p.sx+=(p.x-p.sx)*.25;p.sy+=(p.y-p.sy)*.25;
    const moving=Math.abs(p.x-p.sx)+Math.abs(p.y-p.sy)>2;
-   g.save();g.translate(p.sx-me.x,p.sy-me.y);gender=p.gender;solo(a,c,p.f=='s'?p.d:1,moving?t/110:0,{me:1,face:p.f},t);T(p.name,a,190,14,'#ffe27a');g.restore()}
+   g.save();g.translate(p.sx-me.x,p.sy-me.y);gender=p.gender;solo(a,c,p.f=='s'?p.d:1,moving?t/110:0,{me:1,khac:1,face:p.f},t);T(p.name,a,190,14,'#ffe27a');g.restore()}
   gender=mine;drawing=false}
  solo(a,c,d,st,o,t)};
 // Mic: thoại WebRTC giữa những người cùng phòng (chưa bật mic vẫn nghe được)

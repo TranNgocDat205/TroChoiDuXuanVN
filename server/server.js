@@ -11,26 +11,23 @@ const q=s=>db.prepare(s),hash=t=>crypto.createHash('sha256').update(t).digest('h
 const money=id=>q('SELECT money FROM players WHERE id=?').get(id).money;
 const addMoney=(id,n)=>q('UPDATE players SET money=money+? WHERE id=?').run(n,id);
 
-// Quán cafe: mỗi bàn tối đa 4 người, ai vào quán cũng ngồi chung bàn còn chỗ
-const cafes=new Map(),SO_MON=8,PHA=+process.env.PHA_MS||10000;
-const cafeOf=id=>[...cafes.values()].find(t=>t.members.includes(id));
+// Quán cafe: 6 bàn cố định, mỗi bàn tối đa 4 người; ai trong quán cũng thấy bàn nào có ai ngồi
+const cafes=Array.from({length:6},(_,ban)=>({ban,members:[],orders:new Map(),asked:new Map()})),SO_MON=8,PHA=+process.env.PHA_MS||10000;
+const cafeOf=id=>cafes.find(t=>t.members.includes(id));
 const nguoiNgoi=t=>t.members.map(s=>{const c=clients.get(s);return{id:s,sid:c.sid,name:c.name,gender:c.gender,mic:c.mic,online:true,order:t.orders.get(s)||null}});
-function showCafe(t,msg=''){const members=nguoiNgoi(t);t.members.forEach(id=>send(clients.get(id),{t:'cafe',you:id,msg,members}))}
-const banMo=()=>[...cafes.values()].filter(t=>t.members.length<4).sort((a,b)=>b.members.length-a.members.length)[0]; // bàn đông nhất còn chỗ
+function showCafe(t,msg=''){const members=nguoiNgoi(t);t.members.forEach(id=>send(clients.get(id),{t:'cafe',you:id,ban:t.ban,msg,members}))}
 function cafeLeave(id){const t=cafeOf(id);if(!t)return;t.members=t.members.filter(s=>s!=id);t.orders.delete(id);
- if(!t.members.length)cafes.delete(t.code);else showCafe(t)}
+ if(!t.members.length)t.asked.clear();showCafe(t)}
 function cafe(c,m){
  const id=c.id,t=cafeOf(id),err=msg=>send(c,{t:'cafe_err',msg});
+ if(m.t=='cafe_look')return send(c,{t:'cafe_look',tables:cafes.map(nguoiNgoi)});
  if(m.t=='cafe_join'){
   if(roomOf(id))return err('Hãy rời phòng Tiến Lên trước rồi mới vào bàn cafe');
-  let to=m.code?cafes.get(String(m.code)):t||banMo();
-  if(m.code&&!to)return err('Bàn này không còn nữa');
-  if(to&&to==t)return showCafe(t);
-  if(to&&to.members.length>=4)return err('Bàn đã đủ 4 người');
+  const to=Number.isInteger(m.ban)?cafes[m.ban]:null;if(!to)return;
+  if(to==t)return showCafe(t);
+  if(to.members.length>=4)return err('Bàn đã đủ 4 người');
   if(t)cafeLeave(id);
-  if(!to){const code=crypto.randomUUID();cafes.set(code,to={code,members:[],orders:new Map(),asked:new Map()})}
   to.members.push(id);return showCafe(to)}
- if(m.t=='cafe_look'){const b=banMo();return send(c,{t:'cafe_look',members:b?nguoiNgoi(b):[]})} // người chưa ngồi xem ai đang ở bàn
  if(!t)return;
  if(m.t=='cafe_leave')return cafeLeave(id);
  if(m.t=='cafe_online')return send(c,{t:'cafe_online',list:[...clients.values()].filter(o=>!t.members.includes(o.id)).slice(0,30).map(o=>({id:o.id,name:o.name}))});
@@ -38,7 +35,7 @@ function cafe(c,m){
   if(!o||t.members.includes(o.id))return err('Người này không còn online');
   if(t.members.length>=4)return err('Bàn đã đủ 4 người');
   if(Date.now()-(t.asked.get(o.id)||0)<10000)return err('Vừa mời rồi, chờ một chút');
-  t.asked.set(o.id,Date.now());send(o,{t:'cafe_invite',from:c.name,code:t.code});return showCafe(t,'Đã mời '+o.name)}
+  t.asked.set(o.id,Date.now());send(o,{t:'cafe_invite',from:c.name,ban:t.ban});return showCafe(t,'Đã mời '+o.name)}
  if(m.t=='cafe_order'){
   if(!Number.isInteger(m.i)||m.i<0||m.i>=SO_MON)return;
   if(t.orders.get(id)?.done===false)return err('Món trước đang pha, chờ chút nhé');
@@ -142,5 +139,5 @@ new WebSocketServer({server,maxPayload:16384}).on('connection',ws=>{
  }catch(e){console.error(e.message)}});
  ws.on('close',()=>{clearInterval(reset);if(c&&clients.get(c.id)==c){clients.delete(c.id);const r=roomOf(c.id);cafeLeave(c.id);leave(c.id);if(r&&rooms.has(r.code))show(r)}})});
 setInterval(()=>{const all=[...clients.values()].filter(c=>c.pos);
- for(const c of all)send(c,{t:'world',list:all.filter(o=>o!=c&&o.pos.k==c.pos.k).slice(0,30).map(o=>({id:o.id,name:o.name,gender:o.gender,...o.pos}))})},100);
+ for(const c of all)send(c,{t:'world',list:all.filter(o=>o!=c&&o.pos.k==c.pos.k.split('#')[0]).slice(0,30).map(o=>({id:o.id,name:o.name,gender:o.gender,...o.pos}))})},100);
 server.listen(process.env.PORT||3000,()=>console.log('Mở http://localhost:'+(process.env.PORT||3000)));
