@@ -118,8 +118,7 @@ const nhan=(s,a,b)=>{g.font="700 15px 'Be Vietnam Pro',sans-serif";const w=g.mea
 function povNguoi(p,[a,b,k],t){const cu=gender;gender=p.gender;veGhe=true;tuong({me:1,face:'s'},a,b,k,t);gender=cu;veGhe=false}
 function gheTrong(a,b){box(a-55,b-175,110,150,[30,30,6,6],'#8a4a24');box(a-42,b-162,84,70,[20,20,6,6],'#b5713c');box(a-48,b-78,96,16,6,'#c4101f')}
 function gocNhin(t){
- const q=cv.width/cv.clientWidth,W=cv.clientWidth,H=cv.clientHeight,day=H-bang.offsetHeight,
-  dau=Math.min(H*.3,$('hud').offsetParent===null?8:$('hud').parentNode.offsetTop+$('hud').parentNode.offsetHeight+12); // chừa chỗ dưới thanh nút để bảng tên không bị che
+ const q=cv.width/cv.clientWidth,W=cv.clientWidth,H=cv.clientHeight,day=H-bang.offsetHeight,dau=cv.clientHeight<500?8:52;
  const k=Math.max(.2,Math.min(W/700,(day-dau)/430,1.6)),s0=s;
  g.save();g.setTransform(q,0,0,q,0,0);
  // tường, sàn

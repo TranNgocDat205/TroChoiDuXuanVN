@@ -106,23 +106,13 @@ function pass(r){r.game.passed.add(r.game.turn);r.msg=`${r.names[r.seats[r.game.
 function next(r){const g=r.game;do g.turn=(g.turn+1)%4;while(g.passed.has(g.turn));
  if(g.turn==g.by){g.table=null;g.passed.clear()}arm(r);show(r)}
 
-// Thoại khi đi dạo: ghép cặp những người đứng gần nhau, cùng một nơi, ít nhất một người bật mic.
-// Nối sớm hơn tầm nghe (480, xem online.js) để bước tới là nghe ngay; đi xa hơn GIU mới ngắt. Mỗi người tối đa 8 cặp gần nhất
-const NOI=560,GIU=680,CAP_MAX=8;let cap=new Set();
-const khoa=(a,b)=>a<b?a+'-'+b:b+'-'+a,coNhom=id=>!!(cafeOf(id)||roomOf(id));
-function ghepThoai(all){const ds=all.filter(c=>!c.nhom),ung=[],so=new Map(),moi=new Set();
- ds.forEach((a,i)=>{for(const b of ds.slice(i+1)){if(!(a.mic||b.mic)||a.pos.k!=b.pos.k)continue;
-  const cu=cap.has(khoa(a.id,b.id)),d=Math.hypot(a.pos.x-b.pos.x,a.pos.y-b.pos.y);if(d<(cu?GIU:NOI))ung.push([cu?d-120:d,a.id,b.id])}});
- for(const [,a,b] of ung.sort((p,q)=>p[0]-q[0])){const n=so.get(a)||0,k=so.get(b)||0;if(n<CAP_MAX&&k<CAP_MAX){so.set(a,n+1);so.set(b,k+1);moi.add(khoa(a,b))}}
- cap=moi}
-
 function handle(c,m){
  const id=c.id,r=roomOf(id),err=msg=>send(c,{t:'err',msg});
  if(m.t=='pos'){if(Number.isFinite(m.x)&&Number.isFinite(m.y))c.pos={k:String(m.k).slice(0,40),x:m.x,y:m.y,d:m.d<0?-1:1,f:['d','u','s'].includes(m.f)?m.f:'d',w:+m.w||0};return}
  if(String(m.t).startsWith('cafe_'))return cafe(c,m);
  if(m.t=='mic'){c.mic=!!m.on;const t=cafeOf(id);return t?showCafe(t):r&&show(r)}
- if(m.t=='rtc'){const g=cafeOf(id)?.members||r?.seats; // chỉ chuyển tín hiệu giữa người cùng bàn/phòng, hoặc đứng gần nhau khi đi dạo
-  if(Number.isInteger(m.to)&&m.to!=id&&(g?g.includes(m.to):cap.has(khoa(id,m.to))))send(clients.get(m.to),{t:'rtc',from:id,sid:c.sid,data:m.data});return}
+ if(m.t=='rtc'){const g=cafeOf(id)?.members||r?.seats; // chỉ chuyển tín hiệu giữa người cùng bàn/phòng
+  if(g&&g.includes(m.to)&&m.to!=id)send(clients.get(m.to),{t:'rtc',from:id,sid:c.sid,data:m.data});return}
  if(m.t=='join'){
   if(cafeOf(id))return err('Hãy rời bàn cafe trước');
   if(r)return show(r);
@@ -167,7 +157,5 @@ new WebSocketServer({server,maxPayload:16384}).on('connection',ws=>{
  }catch(e){console.error(e.message)}});
  ws.on('close',()=>{clearInterval(reset);if(c&&clients.get(c.id)==c){clients.delete(c.id);const r=roomOf(c.id);cafeLeave(c.id);leave(c.id);if(r&&rooms.has(r.code))show(r)}})});
 setInterval(()=>{const all=[...clients.values()].filter(c=>c.pos);
- for(const c of all)c.nhom=coNhom(c.id);ghepThoai(all);
- for(const c of all){const v=o=>cap.has(khoa(c.id,o.id)); // v: đang nối tiếng với mình
-  send(c,{t:'world',list:all.filter(o=>o!=c&&o.pos.k==c.pos.k.split('#')[0]).sort((a,b)=>v(b)-v(a)).slice(0,30).map(o=>({id:o.id,sid:o.sid,name:o.name,gender:o.gender,mic:o.mic&&!o.nhom,v:v(o),...o.pos}))})}},100);
+ for(const c of all)send(c,{t:'world',list:all.filter(o=>o!=c&&o.pos.k==c.pos.k.split('#')[0]).slice(0,30).map(o=>({id:o.id,name:o.name,gender:o.gender,...o.pos}))})},100);
 server.listen(process.env.PORT||3000,()=>console.log('Mở http://localhost:'+(process.env.PORT||3000)));
