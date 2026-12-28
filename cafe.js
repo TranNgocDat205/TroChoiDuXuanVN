@@ -4,7 +4,7 @@ const MON=['Cà phê đen đá','Cà phê sữa đá','Bạc xỉu','Trà đào'
 const MAU=['#3b1d0f','#9a6236','#d9b48a','#e8803a','#b9c93a','#a8c46a','#eef3e6','#c99a3a'];
 const CUA=[1680,560],GHE=[[318,452,1],[582,452,-1],[388,384,1],[512,384,-1]],LY=[[385,418],[515,418],[420,398],[480,398]];
 NHAN_VAT.npc.phucvu={nu:1,cuoi:1,ao:'#ffffff',kieu:'ba',quan:'#2b2b33',toc:'#33201f',kt:'duoi',cam:''};
-let tb=null,hoiAt=0,ban_={},ds=null,msg='',veGhe=false; // tb: bàn đang ngồi, ban_[id]: lúc nhân viên bắt đầu bưng ly ra
+let tb=null,hoiAt=0,ban_={},ds=null,msg='',veGhe=false,xem=[],hoiXem=0; // xem: người đang ngồi ở bàn mình sắp vào; tb: bàn đang ngồi, ban_[id]: lúc nhân viên bắt đầu bưng ly ra
 const net=()=>globalThis.NET,now=()=>performance.now();
 
 // Bảng điều khiển ở mép dưới
@@ -58,12 +58,12 @@ function canh(t){
  tuong({n:'phucvu'},760,258,.8,t);box(650,228,230,80,6,'#7a4626');box(640,218,250,16,4,'#b5793f');
  [690,735,830].forEach((a,i)=>ly([a,218],[0,3,4][i]));
  banGo(130,520,.8);banGo(790,540,.8);
- const ng=tb?tb.members:[];ng.forEach((p,i)=>i>1&&nguoi(p,GHE[i],t));
+ const ng=tb?tb.members:xem;ng.forEach((p,i)=>i>1&&nguoi(p,GHE[i],t));
  banGo(450,410);ng.forEach((p,i)=>i<2&&nguoi(p,GHE[i],t));
  ng.forEach((p,i)=>{const s=ban_[p.id],[a,b]=GHE[i];
-  if(s&&now()-s.t>1800)ly(LY[i],p.order.i);
-  T(p.name+(p.id==tb.you?' (bạn)':'')+(p.mic?' · mic':''),a,i>1?b-106:b+32,13,'#3a1710')});
- if(!tb){T('Bàn trống, mời ngồi',450,370,16,'#3a1710');T('Đi xuống để về làng',450,672,17,'#fff');return}
+  if(tb?s&&now()-s.t>1800:p.order?.done)ly(LY[i],p.order.i);
+  T(p.name+(p.id==tb?.you?' (bạn)':'')+(p.mic?' · mic':'')+(tb&&p.id!=tb.you&&net().ping(p.id)?' · '+net().ping(p.id):''),a,i>1?b-106:b+32,13,'#3a1710')});
+ if(!tb){T(xem.length?`Đang có ${xem.length} người, vào ngồi chung`:'Bàn trống, mời ngồi',450,590,16,'#3a1710');T('Đi xuống để về làng',450,672,17,'#fff');return}
  // nhân viên: ra hỏi món, rồi bưng từng ly
  const den=(k,a,b)=>[700+(a-700)*k,330+(b-330)*k],k=Math.min(1,1-(hoiAt-now())/2200);
  const i=ng.findIndex(p=>ban_[p.id]&&now()-ban_[p.id].t<3000);
@@ -80,7 +80,8 @@ const raLang=()=>{go('village');x=CUA[0];Y=CUA[1]+40;face='d'};
 const lang=village;village=t=>{
  if(place=='cafe'){
   if(tb){x=450;Y=innerHeight<500||cv.clientHeight<500?480:402;keys.l=keys.r=keys.u=keys.d=0;open=true;document.body.classList.add('busy')}
-  else if(Y>=679&&keys.d&&!next)next=raLang;
+  else{if(now()>hoiXem&&net()?.ready()){hoiXem=now()+1000;net().send({t:'cafe_look'})}
+   if(Y>=679&&keys.d&&!next)next=raLang}
   canh(t);
   if(tb&&tb.members.find(p=>p.id==tb.you)?.order==null&&hoiAt&&now()>hoiAt){hoiAt=0;ve()}
   return}
@@ -91,4 +92,4 @@ const nut=spot;spot=()=>{
  if(place=='cafe')return !tb&&Math.hypot(x-450,Y-470)<190?['Ngồi vào bàn',()=>ngoi()]:['Đi dạo',()=>{}];
  if(place=='village'&&Math.hypot(x-CUA[0],Y-CUA[1]-20)<80)return['Vào quán cafe',()=>next=()=>{go('cafe');face='u'}];
  return nut()};
-return{state,list:l=>{ds=l;ve()},invite:loiMoi,err:loi,left:dung,redraw:ve,seated:()=>!!tb,members:()=>tb&&tb.members,me:()=>tb?.you}})();
+return{state,look:l=>{xem=l},list:l=>{ds=l;ve()},invite:loiMoi,err:loi,left:dung,redraw:ve,seated:()=>!!tb,members:()=>tb&&tb.members,me:()=>tb?.you}})();

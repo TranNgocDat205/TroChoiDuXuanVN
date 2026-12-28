@@ -11,24 +11,26 @@ const q=s=>db.prepare(s),hash=t=>crypto.createHash('sha256').update(t).digest('h
 const money=id=>q('SELECT money FROM players WHERE id=?').get(id).money;
 const addMoney=(id,n)=>q('UPDATE players SET money=money+? WHERE id=?').run(n,id);
 
-// Quán cafe: mỗi bàn tối đa 4 người, vào bàn người khác phải được mời
+// Quán cafe: mỗi bàn tối đa 4 người, ai vào quán cũng ngồi chung bàn còn chỗ
 const cafes=new Map(),SO_MON=8,PHA=+process.env.PHA_MS||10000;
 const cafeOf=id=>[...cafes.values()].find(t=>t.members.includes(id));
-function showCafe(t,msg=''){t.members.forEach(id=>send(clients.get(id),{t:'cafe',you:id,msg,members:t.members.map(s=>{const c=clients.get(s);
- return{id:s,sid:c.sid,name:c.name,gender:c.gender,mic:c.mic,online:true,order:t.orders.get(s)||null}})}))}
+const nguoiNgoi=t=>t.members.map(s=>{const c=clients.get(s);return{id:s,sid:c.sid,name:c.name,gender:c.gender,mic:c.mic,online:true,order:t.orders.get(s)||null}});
+function showCafe(t,msg=''){const members=nguoiNgoi(t);t.members.forEach(id=>send(clients.get(id),{t:'cafe',you:id,msg,members}))}
+const banMo=()=>[...cafes.values()].filter(t=>t.members.length<4).sort((a,b)=>b.members.length-a.members.length)[0]; // bàn đông nhất còn chỗ
 function cafeLeave(id){const t=cafeOf(id);if(!t)return;t.members=t.members.filter(s=>s!=id);t.orders.delete(id);
  if(!t.members.length)cafes.delete(t.code);else showCafe(t)}
 function cafe(c,m){
  const id=c.id,t=cafeOf(id),err=msg=>send(c,{t:'cafe_err',msg});
  if(m.t=='cafe_join'){
   if(roomOf(id))return err('Hãy rời phòng Tiến Lên trước rồi mới vào bàn cafe');
-  let to=m.code?cafes.get(String(m.code)):null;
-  if(m.code&&(!to||!to.invited.has(id)))return err('Lời mời không còn hiệu lực');
+  let to=m.code?cafes.get(String(m.code)):t||banMo();
+  if(m.code&&!to)return err('Bàn này không còn nữa');
   if(to&&to==t)return showCafe(t);
   if(to&&to.members.length>=4)return err('Bàn đã đủ 4 người');
-  if(t){if(!to)return showCafe(t);cafeLeave(id)}
-  if(!to){const code=crypto.randomUUID();cafes.set(code,to={code,members:[],orders:new Map(),invited:new Set(),asked:new Map()})}
-  to.invited.delete(id);to.members.push(id);return showCafe(to)}
+  if(t)cafeLeave(id);
+  if(!to){const code=crypto.randomUUID();cafes.set(code,to={code,members:[],orders:new Map(),asked:new Map()})}
+  to.members.push(id);return showCafe(to)}
+ if(m.t=='cafe_look'){const b=banMo();return send(c,{t:'cafe_look',members:b?nguoiNgoi(b):[]})} // người chưa ngồi xem ai đang ở bàn
  if(!t)return;
  if(m.t=='cafe_leave')return cafeLeave(id);
  if(m.t=='cafe_online')return send(c,{t:'cafe_online',list:[...clients.values()].filter(o=>!t.members.includes(o.id)).slice(0,30).map(o=>({id:o.id,name:o.name}))});
@@ -36,12 +38,16 @@ function cafe(c,m){
   if(!o||t.members.includes(o.id))return err('Người này không còn online');
   if(t.members.length>=4)return err('Bàn đã đủ 4 người');
   if(Date.now()-(t.asked.get(o.id)||0)<10000)return err('Vừa mời rồi, chờ một chút');
-  t.asked.set(o.id,Date.now());t.invited.add(o.id);send(o,{t:'cafe_invite',from:c.name,code:t.code});return showCafe(t,'Đã mời '+o.name)}
+  t.asked.set(o.id,Date.now());send(o,{t:'cafe_invite',from:c.name,code:t.code});return showCafe(t,'Đã mời '+o.name)}
  if(m.t=='cafe_order'){
   if(!Number.isInteger(m.i)||m.i<0||m.i>=SO_MON)return;
   if(t.orders.get(id)?.done===false)return err('Món trước đang pha, chờ chút nhé');
   const order={i:m.i,done:false,n:crypto.randomUUID().slice(0,8)};t.orders.set(id,order);showCafe(t);
   setTimeout(()=>{if(t.orders.get(id)===order){order.done=true;showCafe(t)}},PHA)}}
+
+// Máy chủ kết nối mic: STUN công cộng, thêm TURN riêng qua biến môi trường cho mạng chặn nối thẳng
+const ICE=[{urls:['stun:stun.l.google.com:19302','stun:stun.cloudflare.com:3478']}];
+if(process.env.TURN_URL)ICE.push({urls:process.env.TURN_URL.split(','),username:process.env.TURN_USER,credential:process.env.TURN_PASS});
 
 const TYPES={'.html':'text/html','.js':'text/javascript','.css':'text/css'};
 const server=http.createServer((req,res)=>{
@@ -131,7 +137,7 @@ new WebSocketServer({server,maxPayload:16384}).on('connection',ws=>{
   else q('UPDATE players SET name=? WHERE id=?').run(name,p.id);
   clients.get(p.id)?.ws.close(4000);cafeLeave(p.id);
   clients.set(p.id,c={id:p.id,sid:crypto.randomUUID().slice(0,8),mic:false,ws,name,gender:m.gender=='nam'?'nam':'nu',pos:null});
-  send(c,{t:'me',id:p.id,token,money:p.money});
+  send(c,{t:'me',id:p.id,token,money:p.money,ice:ICE});
   const r=roomOf(p.id);if(r){r.names[p.id]=name;show(r)}
  }catch(e){console.error(e.message)}});
  ws.on('close',()=>{clearInterval(reset);if(c&&clients.get(c.id)==c){clients.delete(c.id);const r=roomOf(c.id);cafeLeave(c.id);leave(c.id);if(r&&rooms.has(r.code))show(r)}})});

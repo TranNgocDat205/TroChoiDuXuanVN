@@ -11,9 +11,13 @@ Thử 4 người trên một máy: mở 4 cửa sổ với địa chỉ /?1, /?2
 
 Mức cược: người đứng đầu phòng (ghi "Chủ phòng") được chọn từ 1.000đ đến 1.000.000đ (chẵn nghìn) giữa các ván. Đổi mức cược thì mọi người phải bấm Sẵn sàng lại. Chủ phòng rời đi thì người kế tiếp lên thay.
 
-Mic: bấm "Bật mic" trong phòng. Trình duyệt chỉ cho dùng mic ở `https://` hoặc `localhost`, nên máy khác mở `http://<IP>:3000` sẽ nghe được nhưng không nói được; muốn nói phải chạy qua HTTPS (host như Render, Railway đã có sẵn). Server chỉ chuyển tín hiệu, âm thanh đi thẳng giữa các máy (WebRTC, STUN của Google). Một số mạng di động hoặc mạng công ty chặn kết nối thẳng, khi đó cần thêm máy chủ TURN vào `ICE` trong `online.js`.
+Mic: bấm "Bật mic" trong phòng. Trình duyệt chỉ cho dùng mic ở `https://` hoặc `localhost`, nên máy khác mở `http://<IP>:3000` sẽ nghe được nhưng không nói được; muốn nói phải chạy qua HTTPS (host như Render, Railway đã có sẵn). Server chỉ chuyển tín hiệu, âm thanh đi thẳng giữa các máy (WebRTC, STUN của Google). Một số mạng di động hoặc mạng công ty chặn kết nối thẳng, khi đó cần máy chủ TURN, khai báo khi chạy server:
 
-Quán cafe: vào "Cafe Quê" trong làng, bấm "Ngồi vào bàn", bấm "Mời bạn" để mời người đang online (tối đa 4 người một bàn). Gọi món xong khoảng 10 giây nhân viên bưng nước ra. Nước uống miễn phí. Mic dùng như ở phòng Tiến Lên. Mỗi lúc chỉ ngồi bàn cafe hoặc phòng Tiến Lên.
+    TURN_URL=turn:ten-may-chu:3478 TURN_USER=ten TURN_PASS=matkhau npm start
+
+Để trễ thấp, đặt server (và TURN) ở gần người chơi, ví dụ Singapore cho người chơi ở Việt Nam. Nên đeo tai nghe để tiếng không vọng lại.
+
+Quán cafe: vào "Cafe Quê" trong làng, bấm "Ngồi vào bàn", bấm "Mời bạn" để mời người đang online (tối đa 4 người một bàn). Ai vào quán cũng thấy người đang ngồi và "Ngồi vào bàn" sẽ ngồi chung bàn còn chỗ; đủ 4 thì mở bàn mới. Gọi món xong khoảng 10 giây nhân viên bưng nước ra. Nước uống miễn phí. Mic dùng như ở phòng Tiến Lên. Mỗi lúc chỉ ngồi bàn cafe hoặc phòng Tiến Lên.
 
 Database là file `server/data.db` (tự tạo): bảng `players` (tên, ví online, số ván thắng) và `games` (lịch sử ván).
 
