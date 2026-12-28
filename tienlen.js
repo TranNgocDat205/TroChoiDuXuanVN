@@ -100,9 +100,11 @@ function mine(){
  const err=!k?'Bộ này không hợp lệ':v.must!=null&&!m.includes(v.must)?'Ván đầu phải đánh kèm 3♠':v.table&&!beats(k,v.table)?'Bài này không đè được':'';
  if(err){v.msg=err;return draw()}play(0,m)}
 function draw(){
- tl.innerHTML='';const v=ván,head=el('div','font-weight:700',`Chiếu Tiến Lên. Bạn có ${money.toLocaleString('vi-VN')}đ`);
- head.style.padding='0 7.5em';tl.append(head,el('div','font-size:.8em;opacity:.8','Tiền ảo trong game. Thua mất 5.000đ, thắng ăn 15.000đ.'));
- tl.append(exitBtn('Rời chiếu',ask9));const row=el('div','');row.className='seats';
+ // giữ nguyên nút rời và nút mic: vẽ lại đúng lúc người chơi đang nhấn thì mất cú bấm
+ for(const e of [...tl.childNodes])if(!e.matches?.('.goc9'))e.remove();
+ const v=ván,head=el('div','font-weight:700',`Chiếu Tiến Lên. Bạn có ${money.toLocaleString('vi-VN')}đ`);
+ const phu=el('div','font-size:.8em;opacity:.8','Tiền ảo trong game. Thua mất 5.000đ, thắng ăn 15.000đ.');head.className=phu.className='dau9';tl.append(head,phu);
+ if(!tl.querySelector('.goc9'))tl.append(exitBtn('Rời chiếu',ask9));const row=el('div','');row.className='seats';
  const mid=el('div','');mid.className='mid';
  const say9=el('div','');say9.className='say';say9.setAttribute('aria-live','polite');
  const bar=el('div','');bar.className='bar';

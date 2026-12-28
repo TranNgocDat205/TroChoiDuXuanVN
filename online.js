@@ -9,7 +9,7 @@ function connect(){
  if(!location.protocol.startsWith('http'))return;
  ws=new WebSocket(location.origin.replace(/^http/,'ws'));
  ws.onopen=()=>{wasOn=true;khoiDongThoai();last='';lastProfile='';send({t:'hello',token:localStorage.getItem(KEY),name:pname,gender})};
- ws.onmessage=e=>{const m=JSON.parse(e.data);
+ ws.binaryType='arraybuffer';ws.onmessage=e=>{if(typeof e.data!='string')return ngheVong(e.data);const m=JSON.parse(e.data);
   if(m.t=='world'){window.duPresence.count=m.count||1;window.duPresence.near=m.list.length;const old=new Map(others.map(o=>[o.id,o]));others=m.list.map(o=>({...o,sx:old.get(o.id)?.sx??o.x,sy:old.get(o.id)?.sy??o.y}));if(!nhom())syncVoice();return}
   if(m.t=='me'){myId=m.id;myMoney=m.money;window.duPresence.connected=true;try{localStorage.setItem(KEY,m.token)}catch{};if(m.ice)ICE.iceServers=m.ice;send({t:'pos',...here(),d:dir,f:face,w:walk||0,look:gear.equip,task:hold});chatStatus()}
   if(m.t=='chat'){receiveChat(m);return}
@@ -17,6 +17,7 @@ function connect(){
   if(m.t=='room'){if(!ban?.game||!m.game||String(m.game.hand)!=String(ban.game.hand))sel.clear();ban=m;ban.at=Date.now();myMoney=m.money;note='';syncVoice();chatStatus()}
   if(m.t=='rtc')return signal(m);
   if(m.t=='map')return duBanDo.nhan(m.list);
+  if(m.t=='vong'){vongDen=now()+4000;return guiVong()}
   if(m.t=='cafe'){myMoney=m.tien;CAFE.state(m);return syncVoice()}
   if(m.t=='cafe_look')return CAFE.look(m.tables);
   if(m.t=='cafe_online')return CAFE.list(m.list);
@@ -27,7 +28,7 @@ function connect(){
   if(shown)draw()};
  ws.onclose=e=>{if(mic&&login.style.display=='none')bubble('Mất kết nối, mic đã tắt',2500);window.duPresence={connected:false,count:0,near:0};others=[];duBanDo.mat();ban=null;myId=null;endVoice();CAFE.left();chatError('Mất kết nối, hãy đợi kết nối lại.');note=e.code==4000?'Tài khoản đang mở ở nơi khác':'Mất kết nối, đang thử lại...';if(shown)draw();if(e.code!=4000)setTimeout(connect,2000)}}
 // Cho quán cafe dùng chung kết nối và mic. Rời bàn thì tắt mic, trừ khi mic đã bật sẵn từ lúc đi dạo
-globalThis.NET={ping:id=>ping(id),xinBanDo:()=>send({t:'map'}),ready:()=>ws?.readyState==1&&myId!=null,micOn:()=>!!mic,mic:toggleMic,
+globalThis.NET={ping:id=>ping(id),xinBanDo:()=>send({t:'map'}),ready:()=>ws?.readyState==1&&myId!=null,micOn:()=>!!mic,mic:toggleMic,veNut:b=>veNut([b]),vong:()=>({nghe:nangLuong,gui:!!thu,cho:[...choNoi.keys()]}),
  // đang nối tiếng với ai đó và có người bật mic thì nhạc nền nhỏ lại (nhac.js)
  coMic:()=>{if(!peers.size)return false;const n=nhom(),me=here();return !!mic||(n?n.some(s=>s.mic&&s.id!=myId):others.some(o=>o.v&&o.mic&&o.k==me.k&&doTo(Math.hypot(o.x-me.x,o.y-me.y))>0))},
  send:m=>{send(m);if(m.t=='cafe_leave')roiNhom()}};
@@ -116,14 +117,39 @@ function signal({from,sid,data}){
   await p.pc.setRemoteDescription({type:data.sdp.type,sdp:tune(data.sdp.sdp)});
   if(data.sdp.type=='offer'){const t=p.pc.getTransceivers()[0];t.direction='sendrecv';await t.sender.replaceTrack(track());await reply(p,from)}
   uuTien(p.pc)})}
+// ----- Đường vòng: mạng chặn nối thẳng (4G, wifi trường, công ty) thì tiếng đi qua máy chủ, vẫn chỉ tới người đang ở cạnh -----
+// Người nghe nhờ máy chủ chuyển tiếng của ai chưa nối thẳng được; nối thẳng xong thì thôi nhờ. Tiếng 16 kHz nén mu-law, mỗi gói 40 ms.
+const choNoi=new Map(),loaVong=new Map();let thu=null,vongDen=0,nangLuong=0; // choNoi: id -> lúc bắt đầu đợi nối thẳng
+const noiThang=id=>peers.get(id)?.pc.connectionState=='connected';
+setInterval(()=>{if(myId==null)return choNoi.clear();const n=nhom(),ds=(n?n.filter(s=>s.id!=myId&&s.online&&s.mic):others.filter(o=>o.v&&o.mic)).map(s=>s.id);
+ for(const id of [...choNoi.keys()])if(!ds.includes(id)||noiThang(id))choNoi.delete(id);
+ for(const id of ds){if(noiThang(id))continue;if(!choNoi.has(id))choNoi.set(id,now());if(now()-choNoi.get(id)>1500)send({t:'vong',id})}
+ for(const [id,l] of loaVong)if(now()-l.luc>4000){l.loa.disconnect();loaVong.delete(id)}
+ if(thu&&(!mic||now()>vongDen))ngungThu()},1000);
+function ngungThu(){if(!thu)return;thu.nguon.disconnect();thu.may.disconnect();thu=null}
+const MAY_THU=`registerProcessor('thu-tieng',class extends AudioWorkletProcessor{constructor(){super();this.b=new Uint8Array(640);this.n=0;this.i=0;this.t=0;this.d=0;this.e=0;this.im=99}
+ process([[c]]){if(!c)return true;const r=sampleRate/16000;for(const v of c){this.t+=v;this.d++;this.i++;if(this.i<r)continue;this.i-=r;let s=Math.max(-1,Math.min(1,this.t/this.d));this.t=this.d=0;this.e+=s*s;
+  const a=s<0?0x80:0;let q=Math.min(32635,Math.abs(s)*32767|0)+132,m=7;for(let k=0x4000;m>0&&!(q&k);k>>=1)m--;this.b[this.n++]=~(a|m<<4|q>>m+3&15)&255;
+  if(this.n==640){this.im=this.e/640>4e-6?0:this.im+1;if(this.im<12)this.port.postMessage(this.b.slice());this.n=0;this.e=0}}return true}})`;
+let mayThu=null;
+async function guiVong(){if(thu||!mic||guiVong.cho)return;guiVong.cho=true;try{ac=ac||new AudioContext();if(ac.state!='running')await ac.resume();
+ mayThu??=ac.audioWorklet.addModule(URL.createObjectURL(new Blob([MAY_THU],{type:'text/javascript'})));await mayThu;if(!mic)return;
+ const nguon=ac.createMediaStreamSource(mic),may=new AudioWorkletNode(ac,'thu-tieng',{numberOfOutputs:0});may.port.onmessage=e=>{if(mic&&ws?.readyState==1&&ws.bufferedAmount<48000)ws.send(e.data)};nguon.connect(may);thu={nguon,may}
+ }catch(e){mayThu=null;console.warn('mic:',e.message)}finally{guiVong.cho=false}}
+const GIAI=Float32Array.from({length:256},(_,i)=>{i=~i&255;const m=i>>4&7,q=((i&15)<<3)+132<<m;return(i&128?-1:1)*(q-132)/32768});
+function ngheVong(d){const id=new DataView(d).getUint32(0),o=nhom()?null:others.find(o=>o.id==id);if(noiThang(id)||!ac)return; // đã nối thẳng thì bỏ gói đường vòng tới trễ
+ let l=loaVong.get(id);if(!l){l={loa:ac.createGain(),sau:0};l.loa.connect(ac.destination);loaVong.set(id,l)}l.luc=now();if(ac.state!='running')ac.resume();
+ const me=here();l.loa.gain.setTargetAtTime(nhom()?1:o&&o.k==me.k?doTo(Math.hypot(o.x-me.x,o.y-me.y)):0,ac.currentTime,.08);
+ const b=new Uint8Array(d,4),bo=ac.createBuffer(1,b.length,16000),c=bo.getChannelData(0);let e=0;for(let i=0;i<b.length;i++){c[i]=GIAI[b[i]];e+=c[i]*c[i]}nangLuong+=e/16000;
+ const t=ac.currentTime;if(l.sau>t+.5)return;if(l.sau<t+.02)l.sau=t+.1;const s=ac.createBufferSource();s.buffer=bo;s.connect(l.loa);s.start(l.sau);l.sau+=b.length/16000}
 function setMic(stream){
- mic?.getTracks().forEach(t=>t.stop());mic=stream;
+ ngungThu();mic?.getTracks().forEach(t=>t.stop());mic=stream;
  if(mic){const t=mic.getAudioTracks()[0];t.contentHint='speech';t.onended=()=>{if(track()==t)tatMic()}} // rút tai nghe giữa chừng
  veNut();
  for(const p of peers.values())p.pc.getTransceivers()[0]?.sender.replaceTrack(track()).catch(()=>{});
  send({t:'mic',on:!!mic})}
 function tatMic(){micNgoai=false;setMic(null);CAFE.redraw();if(shown)draw()}
-function baoMic(loi){if(CAFE.seated())CAFE.err(loi);else if(shown){note=loi;draw()}else talkBox('Mic',loi)}
+function baoMic(loi){if(CAFE.seated())CAFE.err(loi);else if(shown){note=loi;draw()}else if(open)bubble('Mic: '+loi,3500);else talkBox('Mic',loi)}
 async function toggleMic(){
  for(const p of peers.values())p.audio.play().catch(()=>{}); // điện thoại có thể chặn tự phát tiếng
  if(mic)return tatMic();
@@ -141,7 +167,7 @@ function endVoice(){micNgoai=false;if(mic)setMic(null);for(const id of [...peers
 function roiNhom(){if(micNgoai&&mic){for(const id of [...peers.keys()])drop(id)}else endVoice()}
 // Nút mic luôn nằm trên thanh trên cùng, dùng được ở mọi nơi
 const nutMic=btn('',()=>toggleMic());nutMic.id='nutmic';
-function veNut(){nutMic.textContent=asking?'Mic: chờ...':mic?'Mic: bật':'Mic: tắt';nutMic.setAttribute('aria-pressed',!!mic);nutMic.style.background=mic?'#1f7a3a':'';nutMic.style.color=mic?'#fff':''}
+function veNut(ds=[nutMic,...document.querySelectorAll('.mic9')]){for(const b of ds){b.textContent=asking?'Mic: chờ...':mic?'Mic: bật':'Mic: tắt';b.setAttribute('aria-pressed',!!mic)}nutMic.style.background=mic?'#1f7a3a':'';nutMic.style.color=mic?'#fff':''}
 veNut();
 // Giao diện phòng
 const vnd=n=>n.toLocaleString('vi-VN')+'đ';

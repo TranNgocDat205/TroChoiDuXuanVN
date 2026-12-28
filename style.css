@@ -20,7 +20,9 @@ nav{position:fixed;left:0;right:0;bottom:0;z-index:5;align-items:flex-end;pointe
 /* Cảm ứng: nâng cụm nút lên ngang tầm ngón cái, vùng nhận chạm rộng hơn hình vẽ */
 .touch nav{align-items:center;padding:0 max(34px,env(safe-area-inset-right,0px)) calc(var(--lh,100vh)*.17 + env(safe-area-inset-bottom,0px)) max(34px,env(safe-area-inset-left,0px))}
 #joy::before{content:'';position:absolute;inset:-28px;border-radius:50%}
-.exit9{position:absolute;z-index:2;top:calc(8px + env(safe-area-inset-top,0px));right:max(10px,env(safe-area-inset-right,0px));min-height:42px;margin:0;background:#fffaf0;color:#8c1420;border:2px solid #ffc83d}
+.goc9{position:absolute;z-index:2;top:calc(8px + env(safe-area-inset-top,0px));right:max(10px,env(safe-area-inset-right,0px));display:flex;gap:8px}
+.goc9 button{min-height:42px;margin:0;background:#fffaf0;color:#8c1420;border:2px solid #ffc83d}.mic9{min-width:92px}.goc9 .mic9[aria-pressed=true]{background:#1f7a3a;color:#fff}
+.dau9{padding:0 13em}@media(max-width:900px){#tienlen>.dau9{text-align:left;padding:0 236px 0 6px}}
 nav>div:not(#joy){display:none}
 #joy,#t{pointer-events:auto;touch-action:none}
 #joy{display:none;width:136px;height:136px;border-radius:50%;background:#3a0d1877;border:3px solid #ffc83dcc;position:relative}

@@ -17,6 +17,8 @@ Mic: bấm "Bật mic" trong phòng. Trình duyệt chỉ cho dùng mic ở `htt
 
 Để trễ thấp, đặt server (và TURN) ở gần người chơi, ví dụ Singapore cho người chơi ở Việt Nam. Nên đeo tai nghe để tiếng không vọng lại.
 
+Mic trong trò chơi: trò nào cũng có nút Mic ở góc phải trên, cạnh nút rời. Nếu mạng chặn nối thẳng giữa hai máy (hay gặp ở 4G, wifi trường, công ty) thì sau khoảng 2 giây tiếng tự đi vòng qua máy chủ, không cần cài TURN; mỗi người nghe tốn khoảng 16 KB/giây băng thông máy chủ lúc có người nói. Cả nhóm phải chạy bản máy chủ mới.
+
 Mic khi đi dạo: nút "Mic: tắt/bật" trên thanh trên cùng, dùng được ở mọi nơi trong game. Người đứng cùng khu vực nghe theo khoảng cách: trong khoảng 160 (chừng 2 thân người) nghe rõ hoàn toàn, xa hơn nhỏ dần và hết hẳn ở 480 (khoảng nửa màn hình). Vừa bật mic thì có vòng tròn quanh chân cho thấy tầm nghe. Chưa bật mic vẫn nghe được người khác. Đang ngồi bàn cafe hoặc trong phòng Tiến Lên thì chỉ người cùng bàn, cùng phòng nghe thấy. Muốn đổi tầm nghe: sửa `RO`, `XA` trong `online.js` và `NOI`, `GIU` trong `server/server.js` (`NOI` và `GIU` phải lớn hơn `XA`).
 
 Nhạc nền: bấm nút nốt nhạc trên thanh trên cùng để chọn bản, chỉnh âm lượng, tắt, hoặc phát lần lượt. Mỗi người tự chọn trên máy mình. Nhạc nhỏ lại khi đang nối tiếng với người bật mic, và ngừng khi xem video ở sân khấu. Thêm nhạc riêng: chép file .mp3 vào thư mục `nhac/` rồi khai báo trong `nhac/danh-sach.js` (có hướng dẫn trong file). Chỉ dùng nhạc bạn có quyền sử dụng; đưa file lên GitHub công khai cũng là phát tán.
@@ -57,7 +59,7 @@ Kiểm thử tự động chat (đã cài npm install trong server):
 
 - Thanh trên hiển thị khu đang đứng, ví lì xì, tiến độ 7 NPC, giờ trong game và trạng thái online.
 - **Bản đồ (M)** vẽ như tranh giấy dó, có hai chế độ: Toàn cảnh (mọi khu) và từng khu. Mình là chấm đỏ có ngôi sao, mỗi người chơi khác là một chấm màu riêng kèm tên, ở khu nào cũng thấy. Bấm tên người chơi để tới khu họ đang đứng. Người trong nhà hiện ở cửa nhà. Cần chạy qua server mới thấy người khác.
-- **Hội xuân** ở cuối đường ngang bên trái thành phố: đập niêu, ném còn, nhảy sạp, kéo co, gói bánh chưng. Mỗi trò thưởng đầy đủ 3 lượt trong 4 phút. Thắng đủ năm trò thì gặp Trùm hội nhận 50.000đ và Khăn đóng hội làng.
+- **Hội xuân** ở cuối đường ngang bên trái thành phố: đập niêu (nhớ chỗ rồi bịt mắt đi đập), ném còn (có đường gạch đứt để ngắm), nhảy sạp (gõ dãy mũi tên rồi bấm phím cách đúng nhịp), kéo co (bấm trúng hồng tâm khi vòng tròn khép lại), gói bánh chưng (lật thẻ trùng nhau). Mỗi trò thưởng đầy đủ 3 lượt trong 4 phút. Thắng đủ năm trò thì gặp Trùm hội nhận 50.000đ và Khăn đóng hội làng.
 - **Túi đồ (I)** mở kho trang bị, xem trước nhân vật; các món đã mua có thể trang bị hoặc cất bất cứ lúc nào.
 - **Chat (Enter)** gửi tin nhắn văn bản; nút **Mic** vẫn ở thanh trên, kể cả khi đang đi dạo. **Menu** tập hợp các chức năng cũ: hướng dẫn, đổi nhân vật, chơi chung, tua giờ, nhạc, nhà và cửa hàng, toàn màn hình.
 - Trong Menu có hai chế độ hiệu ứng: **Đầy đủ** và **Nhẹ**. Chế độ Nhẹ giảm hiệu ứng trang trí, pháo hoa và hoạt ảnh giao diện. Cài đặt nhạc/hiệu ứng được lưu.

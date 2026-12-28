@@ -277,15 +277,14 @@ function items(t,k){const a=[];
  N.forEach((n,i)=>{const[px,py]=POS[i];a.push({y:py,x:px,d:()=>{g.save();g.translate(0,py-322);if(n.lion){lion(px+40,t,done.has(i)?Math.abs(Math.sin(t/180))*30:0);person(px-40,n.c,1,0,looks[i],t)}else person(px,n.c,x<px?-1:1,0,looks[i],t);const b=145+Math.sin(t/300)*3;C(px,b,11,done.has(i)?'#177a3c':'#e0182d');T(done.has(i)?'✓':'!',px,b+5,14,'#fff');g.restore()}})});
  a.push({y:TM[1],x:TM[0],d:()=>{const[px,py]=TM;R(px-9,py-120,18,120,'#6b3f22');[[-35,-140,40],[30,-150,42],[0,-175,45]].forEach(q=>oval(px+q[0],py+q[1],q[2],q[2]*.75,'#2f8a3c'));mango.forEach(m=>{if(m.off<=0)oval(px+m.a,py+m.b-320,8,11,'#ffc41f')})}});
  a.push({y:dog.y,x:dog.x,d:()=>{const run=dog.chase>0,w=run?Math.sin(t/45)*8:0,q=dog.y;g.save();g.translate(dog.x,q);g.scale(dog.d,1);E(0,0,28,5,'#0004');if(!nap)[-16,-6,9,18].forEach((l,i)=>L([[l,-18],[l+(i%2?w:-w),-2]],7,'#a8692f'));oval(0,nap?-10:-24,25,nap?10:14,'#d99448');oval(24,nap?-24:-38,15,14,'#d99448');oval(15,nap?-32:-46,5,11,'#8a5326');C(43,nap?-22:-35,3,'#140c0c');C(29,nap?-28:-42,2.5,'#140c0c');g.restore();if(nap)T('Z z z',dog.x+20,q-52,14,'#fff');else if(run)T('Gâu gâu!',dog.x,q-62,18,'#fff')}});
- a.push({y:hen.y,x:hen.x,d:()=>{const f=hen.run>0?Math.abs(Math.sin(t/90))*25:0,q=hen.y-16-f;g.save();g.translate(hen.x,0);g.scale(hen.d,1);E(0,hen.y,13,3,'#0003');oval(0,q,14,11,'#fff6e0');oval(12,q-12,8,8,'#fff6e0');C(12,q-21,4,'#e0182d');C(15,q-13,1.6,'#140c0c');P([[19,q-12],[27,q-9],[19,q-8]],'#ffae1a');g.restore()}});
+ a.push({y:hen.y,x:hen.x,d:()=>GA.vePho(t)});
  a.push({y:Y,x:x,d:()=>{g.save();g.translate(0,Y-322);person(x,'#d0142a',face=='s'?dir:1,walk,{me:1,face},t);g.restore()}});
  return a.sort((p,q)=>p.y-q.y)}
 function live(t,dt){nap=t%8000<4500&&dog.chase<=0;mango.forEach(m=>m.off-=dt);if(say.t>0)say.t-=dt;
  const home=[710,1190],tx=dog.chase>0?x:home[0],ty=dog.chase>0?Y:home[1],dx=tx-dog.x,dy=ty-dog.y,D=Math.hypot(dx,dy);
  if(D>4){dog.d=dx<0?-1:1;const st=Math.min(D,dt*(dog.chase>0?.165:.08));dog.x+=dx/D*st;dog.y+=dy/D*st}
  if(dog.chase>0){dog.chase-=dt;if(Math.hypot(x-dog.x,Y-dog.y)<30){dog.chase=0;money=Math.max(0,money-5000);hud();bubble('Ui da! Rơi mất 5.000đ')}else if(dog.chase<=0)bubble('Phù, thoát rồi!')}
- if(hen.run<=0&&Math.hypot(x-hen.x,Y-hen.y)<60){const q=Math.atan2(hen.y-Y,hen.x-x);hen.run=900;hen.vx=Math.cos(q);hen.vy=Math.sin(q);hen.d=hen.vx<0?-1:1;bubble('Cục ta cục tác!',1000)}
- if(hen.run>0){hen.run-=dt;hen.x=Math.max(900,Math.min(1560,hen.x+hen.vx*dt*.22));hen.y=Math.max(420,Math.min(600,hen.y+hen.vy*dt*.22))}}
+ GA.pho(dt)}
 frame=t=>{const dt=Math.min(34,t-last||16);last=t;const q=Math.min(devicePixelRatio||1,1.5),cw=cv.clientWidth,ch=cv.clientHeight,W0=Math.round(cw*q),H0=Math.round(ch*q);if(cv.width!=W0||cv.height!=H0){cv.width=W0;cv.height=H0}
  s=room?Math.min(ch/370,cw/420):Math.max(.55,Math.min(ch/630,cw/540),cw/MW,ch/MH);vw=cw/s;const vh=ch/s,k=s*q;if(okey!=W0+'x'+H0){okey=W0+'x'+H0;objs={}}
  const stopped=open||next;let mx=stopped?0:(keys.r?1:0)-(keys.l?1:0),my=stopped||room?0:(keys.d?1:0)-(keys.u?1:0);const n=Math.hypot(mx,my)||1,e=1-Math.exp(-dt/80);
@@ -295,7 +294,7 @@ frame=t=>{const dt=Math.min(34,t-last||16);last=t;const q=Math.min(devicePixelRa
  else{const nx=Math.max(30,Math.min(MW-30,x+v*dt)),ny=Math.max(110,Math.min(MH-20,Y+vy*dt));if(!solid(nx,Y))x=nx;if(!solid(x,ny))Y=ny;live(t,dt);if(x>=1565&&Y>600&&Y<730&&mx>0&&!next)next=()=>go('stage');if(x<=35&&Y>600&&Y<730&&mx<0&&!next)next=HOIXUAN.vao;if(Y<=112&&Math.abs(x-800)<60&&my<0&&!next)next=()=>go('station');
   cam=Math.max(0,Math.min(MW-vw,x-vw/2));camy=Math.max(-headPx/s,Math.min(MH-vh,Y-vh*.6));g.setTransform(k,0,0,k,-cam*k,-camy*k);
   if(camy<0)for(let a=0;a<MW+30;a+=30)C(a,-6-rnd(a)*8,24+rnd(a+1)*10,'#5f9a45');const gk=Math.min(k,1.5);g.drawImage(cached('ground'+W0,0,0,MW,MH,gk,ground),0,0,MW,MH);
-  items(t,k).forEach(o=>{if(o.x>cam-260&&o.x<cam+vw+260&&o.y>camy-60&&o.y<camy+vh+320)o.d()});
+  GA.veThoc();items(t,k).forEach(o=>{if(o.x>cam-260&&o.x<cam+vw+260&&o.y>camy-60&&o.y<camy+vh+320)o.d()});
   for(let a=60;a<760;a+=75)lantern(a,850+Math.sin(a)*8,t);
   if(say.t>0){box(x-95,Y-200,190,28,14,'#fffaf0');T(say.s,x,Y-181,13)}}
  fx=fx.filter(p=>(p.l-=dt)>0);fx.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=dt*.0004;g.save();g.globalAlpha=Math.min(1,p.l/400);E(room?p.x-x+rx:p.x,p.y,3.2,2,p.c,p.y/40);g.restore()});
@@ -516,43 +515,38 @@ station=()=>{const k=Math.min(s*Math.min(devicePixelRatio||1,1.5),1.8),t=last;g.
  box(144,218,212,14,5,'#d9a066');box(152,232,196,44,4,G(0,232,0,276,'#8a4a24','#5a2a12'));box(232,218,36,6,3,'#3b1408');T('QUẦY VÉ',250,262,21,'#ffd45c');
  for(let j=0;j<8;j++)P([[140+j*27.5,96],[167.5+j*27.5,96],[167.5+j*27.5,120],[154+j*27.5,130],[140+j*27.5,120]],j%2?'#fff3d0':'#c4101f');box(172,70,156,26,8,'#ffd45c');T('VÉ XE TẾT',250,89,16,'#8c1420');
  newBus(540,430,'#e0182d');T('Xe về quê',640,450,18,'#fff');newBus(70,430,'#2a9d55')};
-const PIT=[430,628],COCKS=[{n:'Gà Điều',b:'#c4471a',t:'#1f5a3a'},{n:'Gà Ô',b:'#2b2b38',t:'#2456b8'}];
-function rooster(a,b,d,col,t,hop,peck){g.save();g.translate(a,b);E(0,0,24,5,'#0004');g.translate(0,-hop);g.scale(d,1);
- [-7,7].forEach(q=>{L([[q,-18],[q+(hop?5:0),-2]],3,'#e8a020');L([[q+(hop?5:0),-2],[q+10,0]],3,'#e8a020')});
- for(let i=0;i<5;i++){g.strokeStyle=i%2?col.t:'#111';g.lineWidth=6;g.lineCap='round';g.beginPath();g.moveTo(-16,-28);g.quadraticCurveTo(-42-i*3,-58+i*9,-44-i*2,-22+i*4+Math.sin(t/150+i)*3);g.stroke()}
- oval(0,-28,23,16,col.b);oval(-3,-28-(hop?Math.abs(Math.sin(t/45))*10:0),13,9,col.t);
- const x1=19+peck,y1=-48+peck*.8;L([[13,-32],[x1,y1]],13,col.b);oval(x1,y1,10,10,col.b);[-5,1,7].forEach(q=>C(x1+q-2,y1-10,4,'#e0182d'));C(x1+7,y1+9,4,'#e0182d');P([[x1+8,y1-3],[x1+20,y1+1],[x1+8,y1+4]],'#ffc41f');C(x1+3,y1-2,2.4,'#fff');C(x1+4,y1-2,1.3,'#000');g.restore()}
+const PIT=[430,628],COCKS=[{n:'Gà Điều'},{n:'Gà Ô'}],san9=GA.sanGa(280,254,92,1.3,true); // dáng và đòn đánh nằm ở ga.js
 // Nút rời ở góc phải trên, luôn hỏi lại trước khi thoát
 const ask=el('div','position:fixed;inset:0;z-index:25;background:#000a;display:none;padding:16px');ask.setAttribute('role','alertdialog');document.body.append(ask);
 const askLeave=(text,yes)=>{if(ask.style.display=='flex')return ask.style.display='none';ask.innerHTML='';const c=el('div','margin:auto;width:min(100%,380px);background:#fffaf0;color:#3a1710;border:3px solid #ffc83d;border-radius:14px;padding:16px;text-align:center',`<b style="font-size:18px">Bạn có chắc muốn rời?</b><p style="margin:8px 0 14px;line-height:1.5">${text}</p>`),shut=()=>ask.style.display='none';
  const stay=btn('Ở lại chơi',shut),go=btn('Rời đi',()=>{shut();yes()});go.style.cssText+='background:#b3121f;color:#fff;margin-left:14px';[stay,go].forEach(b=>{b.style.minHeight='46px';b.style.minWidth='120px'});c.append(stay,go);ask.append(c);ask.style.display='flex';stay.focus()};
-const exitBtn=(t,f)=>{const b=btn(t,f);b.className='exit9';return b};
+// Trong trò chơi thanh trên cùng bị che, nên cạnh nút rời luôn có thêm nút mic (online.js đổi chữ và màu)
+const exitBtn=(t,f)=>{const b=btn(t,f),m=btn('Mic: tắt',()=>{m.blur();NET.mic()}),d=el('div','');d.className='goc9';b.className='exit9';m.className='mic9';d.append(m,b);globalThis.NET?.veNut(m);return d};
 const pit=el('div','position:fixed;inset:0;z-index:13;background:#3a1c0e;overflow:auto;display:none;text-align:center;padding:calc(10px + env(safe-area-inset-top,0px)) 8px 16px');pit.id='pit-panel';document.body.append(pit);
 const pc=el('canvas','position:static;display:block;margin:6px auto;width:min(100%,960px,calc((100vh - 265px)*1.75));height:auto;border:3px solid #ffc83d;border-radius:12px');pc.width=1120;pc.height=640;
 const info9=el('div','min-height:26px;line-height:1.5'),ctr=el('div','display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:2px 14px');pit.append(exitBtn('Rời sới',()=>leave()),el('b','','Sới chọi gà ngày Tết'),el('div','font-size:12px;opacity:.8','Chỉ cược bằng tiền ảo trong game'),pc,info9,ctr);
-let pick9=0,bet=5000,fight=null,raf=0,feathers=[];
+let pick9=0,bet=5000,fight=null,raf=0;
 function ui(){ctr.innerHTML='';const busy=fight&&!fight.done;if(busy)return;const a=el('div',''),b=el('div','');
  COCKS.forEach((c,i)=>{const q=btn((pick9==i?'✓ ':'')+c.n,()=>{pick9=i;ui()});q.style.opacity=pick9==i?1:.55;a.append(q)});
  [5,10,20,50].forEach(v=>{const q=btn(v+'.000đ',()=>{bet=v*1000;ui()},money<v*1000);if(bet==v*1000)q.style.outline='3px solid #fff';b.append(q)});
- const go9=btn('Đặt cược và thả gà',()=>{if(money<bet)return;money-=bet;hud();save();fight={t:0,hp:[100,100],next:600,atk:0,done:false,win:-1,end:0};feathers=[];ui()},money<bet);
+ const go9=btn('Đặt cược và thả gà',()=>{if(money<bet)return;money-=bet;hud();save();fight={t:0,hp:[100,100],hien:[100,100],next:900,atk:0,done:false,win:-1};san9.moi();san9.vao();ui()},money<bet);
  ctr.append(a,b,go9);info9.textContent=fight?info9.textContent:`Bạn có ${money.toLocaleString('vi-VN')}đ. Chọn gà và mức cược, thắng được gấp đôi.`}
 function loop(t){const dt=Math.min(34,t-(loop.p||t));loop.p=t;const old=g;g=pc.getContext('2d');g.setTransform(2,0,0,2,0,0);
  R(0,0,560,320,'#9fd8f0');R(0,100,560,220,'#c99a62');for(let i=0;i<22;i++){const a=14+i*26,j=fight&&!fight.done?Math.abs(Math.sin(t/160+i))*8:0;tuong({n:[7,1,4,9,6,2,10,5,8,3,11,0][i*7%12]},a,(i%2?122:132)-j,i%2?.5:.55,t)}
  E(280,235,250,75,'#a87a45');E(280,230,235,66,'#d9b47a');for(let a=30;a<540;a+=34){const y=235+75*Math.sqrt(Math.max(0,1-((a-280)/250)**2));box(a-4,y-22,8,26,3,'#8a6a2a')}
- const f=fight;let pos=[[190,250],[370,250]],hop=[0,0],peck=[0,0],dirs=[1,-1];
- if(f){f.t+=dt;if(!f.done){if(f.t>f.next){f.atk=Math.random()<.5?0:1;f.next=f.t+650;f.hp[1-f.atk]-=12+Math.random()*14;for(let i=0;i<12;i++)feathers.push({x:f.atk?220:340,y:200,vx:(Math.random()-.5)*.25,vy:-Math.random()*.2,l:900,c:COCKS[1-f.atk].b});tone(f.atk?500:640,.12,'square',.03)
-    if(f.hp[1-f.atk]<=0){f.hp[1-f.atk]=0;f.done=true;f.win=f.atk;f.end=f.t;const ok=pick9==f.win;if(ok){money+=bet*2;hud();save()}info9.textContent=`${COCKS[f.win].n} thắng! `+(ok?`Bạn nhận ${(bet*2).toLocaleString('vi-VN')}đ.`:`Bạn mất ${bet.toLocaleString('vi-VN')}đ.`);ui()}else info9.textContent=COCKS[f.atk].n+' tung đòn!'}
-   const k=1-Math.max(0,f.next-f.t)/650,j=Math.sin(k*Math.PI);pos[f.atk][0]+=(f.atk?-1:1)*j*105;hop[f.atk]=j*55;peck[f.atk]=j*12;hop[1-f.atk]=Math.max(0,Math.sin(k*9))*10}
-  else{const l=1-f.win,q=(f.t-f.end)/1000;pos[l][0]+=(l?1:-1)*Math.min(q*190,150);dirs[l]*=-1;hop[l]=Math.abs(Math.sin(q*9))*9;hop[f.win]=Math.abs(Math.sin(q*5))*34}}
- pos.forEach((p,i)=>rooster(p[0],p[1],dirs[i],COCKS[i],t,hop[i],peck[i]));
- feathers=feathers.filter(p=>(p.l-=dt)>0);feathers.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=dt*.0004;E(p.x,p.y,6,2,p.c,p.l/90)});
- COCKS.forEach((c,i)=>{const a=i?340:30;T(c.n+(pick9==i?' (bạn chọn)':''),a+95,22,15,'#3a1710');box(a,30,190,13,6,'#0004');if(f&&f.hp[i]>0)box(a,30,190*f.hp[i]/100,13,6,i?'#2456b8':'#d0142a');else if(!f)box(a,30,190,13,6,i?'#2456b8':'#d0142a')});
+ const f=fight;
+ if(f&&!f.done){f.t+=dt;if(f.t>f.next){f.atk=Math.random()<.5?0:1;f.next=f.t+1000;info9.textContent=COCKS[f.atk].n+' tung đòn!';
+   san9.danh(f.atk,880,()=>{if(fight!=f)return;f.hp[1-f.atk]-=12+Math.random()*14;tone(f.atk?500:640,.12,'square',.03);tone(150,.1,'triangle',.07); // mất máu đúng lúc trúng đòn
+    if(f.hp[1-f.atk]<=0){f.hp[1-f.atk]=0;f.done=true;f.win=f.atk;san9.ket(f.win);const ok=pick9==f.win;if(ok){money+=bet*2;hud();save()}info9.textContent=`${COCKS[f.win].n} thắng! `+(ok?`Bạn nhận ${(bet*2).toLocaleString('vi-VN')}đ.`:`Bạn mất ${bet.toLocaleString('vi-VN')}đ.`);ui()}})}}
+ if(f)f.hp.forEach((h,i)=>f.hien[i]+=(h-f.hien[i])*Math.min(1,dt*.006));
+ san9.buoc(dt);san9.ve(t);
+ COCKS.forEach((c,i)=>{const a=i?340:30;T(c.n+(pick9==i?' (bạn chọn)':''),a+95,22,15,'#3a1710');box(a,30,190,13,6,'#0004');if(f&&f.hien[i]>1)box(a,30,190*f.hien[i]/100,13,6,'#fff2c4');if(f&&f.hp[i]>0)box(a,30,190*f.hp[i]/100,13,6,i?'#2456b8':'#d0142a');else if(!f)box(a,30,190,13,6,i?'#2456b8':'#d0142a')});
  g=old;raf=requestAnimationFrame(loop)}
-function enterPit(){open=true;keys.l=keys.r=keys.u=keys.d=0;fight=null;pit.style.display='block';loop.p=0;cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);ui()}
+function enterPit(){open=true;keys.l=keys.r=keys.u=keys.d=0;fight=null;pit.style.display='block';loop.p=0;san9.moi(true);cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);ui()}
 function leave(){const busy=fight&&!fight.done;askLeave(busy?`Trận chưa xong. Rời bây giờ là mất ${bet.toLocaleString('vi-VN')}đ tiền cược.`:'Bạn sẽ ra khỏi sới chọi gà.',()=>{cancelAnimationFrame(raf);fight=null;pit.style.display='none';open=false})}
 addEventListener('keydown',e=>{if(pit.style.display!='none'){e.stopPropagation();if(e.key=='Escape')leave()}},true);
 const v9=village;village=t=>{v9(t);if(place!='village')return;const[a,b]=PIT;E(a,b,100,44,'#8a6a3a');E(a,b,90,37,'#d9b47a');for(let i=0;i<18;i++){const q=i*.349;box(a+Math.cos(q)*96-4,b+Math.sin(q)*41-18,8,22,3,'#7a5a22')}
- g.save();g.translate(a-38,b+8);g.scale(.8,.8);rooster(0,0,1,COCKS[0],t,Math.max(0,Math.sin(t/300))*10,0);g.restore();g.save();g.translate(a+38,b+8);g.scale(.8,.8);rooster(0,0,-1,COCKS[1],t,Math.max(0,-Math.sin(t/300))*10,0);g.restore();
+ g.save();g.translate(a,b+10);GA.veLang(t);g.restore();
  box(a-62,b-92,124,28,8,'#c4101f');T('SỚI CHỌI GÀ',a,b-72,15,'#ffd45c');L([[a-50,b-64],[a-50,b-30]],4,'#6b3f22');L([[a+50,b-64],[a+50,b-30]],4,'#6b3f22')};
 const spot9=spot;spot=()=>place=='village'&&Math.hypot(x-PIT[0],Y-PIT[1])<115?['Vào sới gà',enterPit]:spot9();
 let gender='nu',pname='';
@@ -600,7 +594,7 @@ const HOW=[['Điều khiển',['Máy tính: phím mũi tên hoặc WASD để đ
 ['Kiếm lì xì',['Trò chuyện với người có dấu “!” và trả lời đúng.','Đứng trước cửa 5 ngôi nhà để vào: thắp hương, ăn bánh chưng, chúc Tết.','Nhà Lộc và nhà An có máy game: rắn săn mồi, xếp gạch, lật hình.']],
 ['Nhà và cửa hàng',['Trong Menu → Nhà và cửa hàng, mua đồ, sơn tường và kéo thả bày trí. Mua vật phẩm mặc/cầm ở chợ Bến Thành; bấm Túi đồ để trang bị hoặc cất.']],
 ['Trò chuyện online',['Bấm Chat hoặc Enter để nhắn với người chơi khác. Chọn Toàn server, Cùng bản đồ hoặc Phòng bài khi đang chơi chung. Cần mở game qua server Node.js. Mic ở thanh trên dùng khi đi dạo hoặc ngồi cùng bàn.']],
-['Hội xuân',['Đi hết đường ngang sang bên trái thành phố để vào hội. Có năm trò: đập niêu, ném còn, nhảy sạp, kéo co, gói bánh chưng.','Chơi giỏi được lì xì, mỗi trò thưởng đầy đủ 3 lượt rồi giảm, vài phút sau đủ lại. Thắng cả năm trò thì gặp Trùm hội nhận quà lớn.','Bấm Bản đồ (phím M) để thấy mọi người chơi đang ở đâu, mỗi người một chấm màu.']],
+['Hội xuân',['Đi hết đường ngang sang bên trái thành phố để vào hội. Có năm trò: đập niêu, ném còn, nhảy sạp, kéo co, gói bánh chưng.','Chơi giỏi được lì xì, mỗi trò thưởng đầy đủ 3 lượt rồi giảm, vài phút sau đủ lại. Thắng cả năm trò thì gặp Trùm hội nhận quà lớn.','Đang chơi trò nào cũng bật, tắt được mic bằng nút Mic cạnh nút rời.','Bấm Bản đồ (phím M) để thấy mọi người chơi đang ở đâu, mỗi người một chấm màu.']],
 ['Khám phá',['Đến trước cửa Ngọ Môn ở Huế hoặc Chợ Bến Thành ở Sài Gòn, bấm E để vào. Bên trong có các khu tham quan, quầy hàng và lối ra ở cuối bản đồ.','Đi thẳng lên phía bắc để tới Bến xe Miền Đông, mua vé rồi lên xe đỏ về quê.','Ở quê: chúc ông bà, vỗ về trâu, vào sới chọi gà, ngồi chiếu đánh Tiến Lên (thua mất 5.000đ, thắng ăn 15.000đ tiền ảo).','Đi tiếp sang phải và xuống dưới làng để gặp đình làng, chợ quê, chiếu Bầu Cua, cây đa và bến đò.','Từ làng, đi hết đường ngang sang trái để ra quốc lộ xem xe máy chở đồ về quê, bé Vy đứng bên đường.','Trong làng có Cafe Quê (bên phải dãy sạp): có 6 bàn, vào ngồi, mời bạn đang online, gọi nước và tán gẫu, mỗi bàn tối đa 4 người.','Đi hết đường ngang sang phải để tới khu văn nghệ. Sau 18h chọn video để xem.','Bấm đồng hồ để tua 2 giờ. Đúng 12 giờ đêm có pháo hoa, nhớ đứng ngoài trời.']],
 ['Trò vui',['Hội An: hái trộm xoài lúc chó ngủ, chọc chó thì nhớ chạy.','Hà Nội: múc nước giếng rồi tưới cây đào héo.','Huế: lấy củi nấu bánh chưng, rồi đem bánh cho chó. Gà thấy người là chạy.','Sài Gòn: đốt dây pháo.']]];
 const help=el('div','position:fixed;inset:0;z-index:30;background:#000a;display:none;padding:calc(12px + env(safe-area-inset-top,0px)) 12px calc(12px + env(safe-area-inset-bottom,0px))');

@@ -128,6 +128,11 @@ function ghepThoai(all){const ds=all.filter(c=>!c.nhom),ung=[],so=new Map(),moi=
  for(const [,a,b] of ung.sort((p,q)=>p[0]-q[0])){const n=so.get(a)||0,k=so.get(b)||0;if(n<CAP_MAX&&k<CAP_MAX){so.set(a,n+1);so.set(b,k+1);moi.add(khoa(a,b))}}
  cap=moi}
 
+// Tiếng đi vòng qua máy chủ cho cặp không nối thẳng được. Người nghe phải nhờ lại mỗi giây; chỉ chuyển trong bàn/phòng hoặc giữa hai người đang ở cạnh nhau
+const gan=(a,b)=>{const g=cafeOf(a)?.members||roomOf(a)?.seats;return g?g.includes(b):cap.has(khoa(a,b))};
+function chuyenTieng(c,raw){if(!c.mic||!c.nghe||raw.length>1280)return;const nay=Date.now(),dau=Buffer.alloc(4);dau.writeUInt32BE(c.id);const goi=Buffer.concat([dau,raw]);
+ for(const [id,den] of c.nghe){const o=clients.get(id);if(den<nay||!o){c.nghe.delete(id);continue}if(gan(c.id,id)&&o.ws.readyState==1&&o.ws.bufferedAmount<64000)o.ws.send(goi)}}
+
 function handle(c,m){
  const id=c.id,r=roomOf(id),err=msg=>send(c,{t:'err',msg});
  // Chat is relayed only to authenticated connected players; never trust a client-supplied sender or room.
@@ -157,6 +162,7 @@ function handle(c,m){
  if(m.t=='pos'){if(typeof m.k==='string'&&/^(city(?:\|"(?:Phúc|Lộc|Thọ|An|Khang)")?|station|stage|village|highway|hoi-xuan|ngo-mon|ben-thanh|cafe(?:#\d+)?)$/.test(m.k)&&(!m.k.includes('#')||(m.k==='cafe#'+id&&cafeOf(id)))&&Number.isFinite(m.x)&&Number.isFinite(m.y)&&Math.abs(m.x)<5000&&Math.abs(m.y)<5000)c.pos={k:String(m.k).slice(0,40),x:m.x,y:m.y,d:m.d<0?-1:1,f:['d','u','s'].includes(m.f)?m.f:'d',w:Number.isFinite(m.w)?Math.max(0,Math.min(m.w,10000)):0,look:validLook(m.look),task:validTask(m.task)};return}
  if(String(m.t).startsWith('cafe_'))return cafe(c,m);
  if(m.t=='mic'){c.mic=!!m.on;const t=cafeOf(id);return t?showCafe(t):r&&show(r)}
+ if(m.t=='vong'){const o=clients.get(m.id);if(!o||o==c||!o.mic||!gan(id,o.id))return;(o.nghe??=new Map()).set(id,Date.now()+3000);return send(o,{t:'vong'})}
  if(m.t=='rtc'){const g=cafeOf(id)?.members||r?.seats; // chỉ chuyển tín hiệu giữa người cùng bàn/phòng, hoặc đứng gần nhau khi đi dạo
   if(Number.isInteger(m.to)&&m.to!=id&&(g?g.includes(m.to):cap.has(khoa(id,m.to))))send(clients.get(m.to),{t:'rtc',from:id,sid:c.sid,data:m.data});return}
  if(m.t=='join'){
@@ -188,8 +194,8 @@ function handle(c,m){
 
 new WebSocketServer({server,maxPayload:16384}).on('connection',ws=>{
  let c=null,count=0;const reset=setInterval(()=>count=0,1000);
- ws.on('message',raw=>{try{
-  if(++count>120)return;const m=JSON.parse(raw);
+ ws.on('message',(raw,nhiPhan)=>{try{
+  if(++count>120)return;if(nhiPhan)return c&&clients.get(c.id)===c&&chuyenTieng(c,raw);const m=JSON.parse(raw);
   if(c){if(clients.get(c.id)===c)return handle(c,m);return;}
   if(m.t!='hello')return;
   let token=String(m.token||''),p=token&&q('SELECT * FROM players WHERE token=?').get(hash(token));
