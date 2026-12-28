@@ -2,7 +2,9 @@ const {test}=require('node:test'), assert=require('node:assert/strict');
 const {GEAR_ITEMS,restoreGear,purchaseGear,equipGear,validLook,validTask,avatarAppearance}=require('../../catalog.js');
 test('danh mục, mua, trừ tiền, không mua trùng, ba ô trang bị',()=>{
  const g=restoreGear(null);
- assert.equal(Object.keys(GEAR_ITEMS).length,14);
+ const hang=Object.values(GEAR_ITEMS);assert.equal(hang.length,80);
+ for(let q=0;q<6;q++)assert.ok(hang.filter(m=>m.category===q).length>=12,'quầy '+q+' phải có ít nhất 12 món');
+ assert.equal(new Set(hang.map(m=>m.name)).size,hang.length);
  assert.equal(purchaseGear(g,'khan-hoi',99999).ok,false); // quà Hội xuân, không bán
  assert.equal(purchaseGear(g,'mai-vang',9999).ok,false);
  assert.equal(g.owned.length,0);

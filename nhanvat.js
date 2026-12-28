@@ -169,11 +169,17 @@ const vongMai=c=>[[-31,-19],[-22,-30],[-9.6,-36.6],[4,-38],[17,-34.4],[28,-25]].
 // --- đồ mặc thêm của hai nhân vật chính ---
 // hoạ tiết áo dài mua ở chợ: chữ thọ hoặc hoa sen
 const hoaSen=(x,y,k)=>G(x,y,k,0,M('M0 6Q-17 4-16-8Q-8-6-4 0Q-9-11-5-17L0-12L5-17Q9-11 4 0Q8-6 16-8Q17 4 0 6Z','#ff9fc4')+M('M0 6Q-8-5 0-19Q8-5 0 6Z','#ffe0ec'));
-const hoaVai=o=>()=>o.hoatiet=='tho'?[[-9,-17],[9,-17],[0,-25],[0,-11]].map(q=>`<circle class="i" cx="${q[0]}" cy="${q[1]}" r="3.7" fill="none" stroke="${o.hoa||VANG}" stroke-width="1.5"/>`+N(`M${q[0]-1.6} ${q[1]}h3.2M${q[0]} ${q[1]-1.6}v3.2`,o.hoa||VANG,1.2)).join(''):hoaSen(5,-16,.52)+hoaSen(-9,-17,.36)+N('M-15-11q4-3 7 0q4 2 8 0',LUC,1.7);
+const HOATIET={},MU={}; // hoa văn áo và mũ bán ở chợ, khai báo trong hangcho.js
+const hoaVai=o=>HOATIET[o.hoatiet]?()=>HOATIET[o.hoatiet](o):()=>o.hoatiet=='tho'?[[-9,-17],[9,-17],[0,-25],[0,-11]].map(q=>`<circle class="i" cx="${q[0]}" cy="${q[1]}" r="3.7" fill="none" stroke="${o.hoa||VANG}" stroke-width="1.5"/>`+N(`M${q[0]-1.6} ${q[1]}h3.2M${q[0]} ${q[1]-1.6}v3.2`,o.hoa||VANG,1.2)).join(''):hoaSen(5,-16,.52)+hoaSen(-9,-17,.36)+N('M-15-11q4-3 7 0q4 2 8 0',LUC,1.7);
 // nón lá quai lụa, khăn đóng
 const nonLa=(c,o)=>(c.L?'':N(`M-31-14Q-33 24 ${c.x*.6} 34Q33 24 31-14`,o.quai||HONG,2.6))+P(c.L?'M-52-8Q-28-43-5-66Q0-70 5-66Q28-43 52-8Q0 8-52-8Z':'M-52-13Q-28-44-5-66Q0-70 5-66Q28-44 52-13Q0-33-52-13Z','#ffe6a6',2.4)+N(c.L?'M-41-20Q0-6 41-20M-29-33Q0-23 29-33M-17-47Q0-41 17-47':'M-41-25Q0-41 41-25M-29-38Q0-49 29-38M-17-50Q0-56 17-50','#d9a24e',1.6,.8)+N('M-20-21L-3-62M20-21L3-62M0-25V-63','#d9a24e',1.1,.5)+N('M-38-23Q-23-39-10-53','#fff',3.4,.6)+(c.L?'':hoa(27+c.x*.4,-27,4.4,'#ff86b0',VANG)+hoa(35+c.x*.3,-21,3.2,'#ffc62e'));
 const khanDong=(c,o)=>{const m=o.mauMu||'#3f6fe0';return c.L?P('M-42-5C-49-57 49-57 42-5Q0 8-42-5Z',m)+N('M-41-14Q0-1 41-14M-39-25Q0-13 39-25',VANG,2.2):P('M-42-10C-50-60 50-60 42-10Q29-30 0-31Q-29-30-42-10Z',m)+N('M-41-18Q-28-37 0-38Q28-37 41-18M-39-28Q-26-44 0-45Q26-44 39-28',VANG,2.2)+N('M-33-31Q-26-41-15-45','#fff',3,.4)};
-const doiMu=(c,o)=>o.mu=='non'?nonLa(c,o):o.mu=='dong'?khanDong(c,o):'';
+const doiMu=(c,o)=>MU[o.mu]?MU[o.mu](c,o):o.mu=='non'?nonLa(c,o):o.mu=='dong'?khanDong(c,o):'';
+// bộ nét vẽ cho hangcho.js và cho.js: svg(hàm vẽ, [x, y, rộng, cao], bề dày viền trắng nếu có, chỉ lấy viền trắng)
+const vienTrang=(s,n)=>s.replace(/<(path|ellipse|circle) class="i"[^>]*>/g,'').replace(/ fill-opacity="[^"]*"/g,'').replace(/(fill|stroke)="(?!none)[^"]*"/g,'$1="#fff"').replace(/stroke-width="([\d.]+)"/g,(_,k)=>`stroke-width="${so(+k+n)}"`);
+veVatPham.bo={P,V,N,M,E,G,que,hoa,bong,la,sao,vi,sang,toi,vong,VAT,DOCAM,HOATIET,MU,hoaVai,doiMu:(c,o)=>doiMu(c,o),
+ svg:(fn,k,trang=0,chiVien=0)=>{const giu=C,def={},id='vp'+(++dem);C={id,def,f:-1,w:0,g:0,gio:0,x:0,vai:(k,n,s)=>{def[k]=`<pattern id="${id+k}" width="${n}" height="${n}" patternUnits="userSpaceOnUse">${s}</pattern>`;return`url(#${id+k})`}};const b=fn(C);C=giu;
+  return`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${k.join(' ')}" width="100%" height="100%" aria-hidden="true"><defs>${Object.values(def).join('')}</defs>${trang?vienTrang(b,trang):''}${chiVien?'':b}</svg>`}};
 // tay phải: đồ đang cầm, hoặc buông tay khi không cầm gì
 const doCam=(c,o,T)=>DOCAM[o.cam]?G(43,-48,.92,12+c.g*2,DOCAM[o.cam](c))+tayPhai(T,'len'):tayPhai(T,o.tay0=='len'?'len':'xuong');
 const NGUOI={
@@ -344,7 +350,7 @@ return(o,f=-1,mat='d',nham=0,gio=0)=>{
  if(o.vua)s=`<g transform="translate(${o.vua[0]} 0) scale(${o.vua[1]})">${s}</g>`; // thu nhẹ cho đồ mang theo nằm gọn trong khung hình
  if(c.L)s=`<g transform="scale(-1 1)">${s}</g>`;
  // viền trắng kiểu nhãn dán: vẽ lại bóng dáng bằng màu trắng, nét dày hơn, nằm dưới cùng
- const vien=s.replace(/<(path|ellipse|circle) class="i"[^>]*>/g,'').replace(/ fill-opacity="[^"]*"/g,'').replace(/(fill|stroke)="(?!none)[^"]*"/g,'$1="#fff"').replace(/stroke-width="([\d.]+)"/g,(_,n)=>`stroke-width="${so(+n+5)}"`);
+ const vien=vienTrang(s,5);
  return`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-70 -175 140 180" width="560" height="720"><defs>${Object.values(def).join('')}</defs><ellipse cx="0" cy="0" rx="${o.bong||30}" ry="4.6" fill="#5a2a5a" opacity=".2"/>${vien}${s}</svg>`};
 })();
 

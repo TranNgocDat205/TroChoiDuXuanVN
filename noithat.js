@@ -12,12 +12,12 @@ const palace=[
  {x:1015,y:360,n:2,name:'Nữ sinh áo dài',action:'Chúc Tết ở Ngọ Môn',msg:'Chúc bạn năm mới bình an! Dạo một vòng ngắm hoa, ngắm khung cảnh trong sân xuân rồi ghé thăm Đại Nội nhé.'}
 ];
 const shops=[
- {x:260,y:360,n:0,name:'Bánh & mứt',action:'Xem bánh mứt',msg:'Mứt dừa, mứt gừng và bánh truyền thống đây! Ngày Tết nhà nào cũng muốn có một khay mứt đãi khách.',type:0,color:'#b62735'},
- {x:940,y:360,n:6,name:'Trái cây',action:'Xem trái cây',msg:'Cam, quýt, xoài, mãng cầu đủ màu! Bạn dạo chợ chọn một mâm trái cây đón xuân nhé.',type:1,color:'#34734c'},
- {x:260,y:550,n:2,name:'Vải & áo dài',action:'Xem áo dài',msg:'Vải hoa, áo dài đỏ và lụa mềm đủ màu, mặc đi du xuân rất đẹp.',type:2,color:'#26637a'},
- {x:940,y:550,n:1,name:'Quà lưu niệm',action:'Xem quà lưu niệm',msg:'Có nón lá, quạt tay và những món quà nhỏ để nhớ về Sài Gòn.',type:3,color:'#ba7721'},
- {x:260,y:740,n:11,name:'Hoa Tết',action:'Xem hoa Tết',msg:'Mai vàng, cúc và đào khoe sắc. Chúc bạn năm mới rực rỡ như hoa!',type:4,color:'#a43b73'},
- {x:940,y:740,n:9,name:'Ẩm thực',action:'Ghé quầy ẩm thực',msg:'Mời bạn ghé ngắm các món ngon Việt Nam. Chúc bạn một chuyến du xuân thật vui!',type:5,color:'#b64c29'}
+ {x:260,y:345,n:0,name:'Bánh & mứt',action:'Xem bánh mứt',msg:'Mứt dừa, mứt gừng và bánh truyền thống đây! Ngày Tết nhà nào cũng muốn có một khay mứt đãi khách.',type:0,color:'#e8434f'},
+ {x:940,y:345,n:6,name:'Trái cây',action:'Xem trái cây',msg:'Cam, quýt, xoài, mãng cầu đủ màu! Bạn dạo chợ chọn một mâm trái cây đón xuân nhé.',type:1,color:'#3fa65a'},
+ {x:260,y:555,n:2,name:'Vải & áo dài',action:'Xem áo dài',msg:'Vải hoa, áo dài đỏ và lụa mềm đủ màu, mặc đi du xuân rất đẹp.',type:2,color:'#3a8fd0'},
+ {x:940,y:555,n:1,name:'Quà lưu niệm',action:'Xem quà lưu niệm',msg:'Có nón lá, quạt tay và những món quà nhỏ để nhớ về Sài Gòn.',type:3,color:'#ee9a2c'},
+ {x:260,y:765,n:11,name:'Hoa Tết',action:'Xem hoa Tết',msg:'Mai vàng, cúc và đào khoe sắc. Chúc bạn năm mới rực rỡ như hoa!',type:4,color:'#e0609a'},
+ {x:940,y:765,n:9,name:'Ẩm thực',action:'Ghé quầy ẩm thực',msg:'Mời bạn ghé ngắm các món ngon Việt Nam. Chúc bạn một chuyến du xuân thật vui!',type:5,color:'#ee6f3c'}
 ];
 const pillars=[[110,270],[390,270],[810,270],[1090,270],[110,650],[1090,650]];
 const benches=[[440,610],[760,610]];
@@ -72,23 +72,42 @@ function marketBg(){
  for(let a of [440,760]){R(a,236,6,542,'#b79c72');R(a+10,236,2,542,'#fff8')}
  T('CHỢ BẾN THÀNH',600,772,18,'#78512d');exitSign();
 }
-function goods(type,a,b,i){
- if(type==0){box(a-15,b-12,30,20,3,['#b94549','#628e43','#e8a756'][i%3]);R(a-2,b-12,4,20,'#ffe3ab');}
- else if(type==1){for(let j=0;j<4;j++)C(a+(j%2)*12-6,b-(j>>1)*9,8,['#eeb316','#81a43a','#ec812c'][i%3]);}
- else if(type==2){box(a-15,b-12,30,20,3,['#c53c4e','#3b779d','#e2a53c','#895b9a'][i%4]);L([[a-10,b-7],[a+10,b+2]],2,'#fff9');}
- else if(type==3){P([[a-17,b+7],[a,b-18],[a+17,b+7]],'#edcf8b');L([[a-16,b+7],[a+16,b+7]],2,'#a47537');}
- else if(type==4){box(a-9,b,18,10,3,'#9e4d38');L([[a,b],[a,b-20]],3,'#4e853a');for(let j=0;j<5;j++)C(a+Math.cos(j*1.26)*6,b-20+Math.sin(j*1.26)*6,5,i%2?'#ff9bb8':'#ffd94d');}
- else{E(a,b,15,10,'#f6f0db');E(a,b,11,7,'#b87536');for(let j=0;j<3;j++)L([[a-7,b-j*3],[a+7,b+4-j*3]],2,'#f9dfa3');}
+// Quầy hàng: kệ sau và mặt quầy bày đúng những món đang bán, hai lớp dựng sẵn thành ảnh, người bán đứng giữa
+const KE=[-125,-91,-57,57,91,125];
+function quaySau(p){
+ const a=0,b=0,hang=HANGCHO.theoQuay(p.type);
+ E(a,b+21,160,10,'#5a2a1a33');
+ box(-150,-166,300,120,6,G(0,-166,0,-46,'#8a5636','#a8704a'));for(let i=0;i<10;i++)R(-147+i*30,-160,1.6,108,'#6b3f2840');
+ box(-144,-160,288,108,4,'#f7e0b2');for(let i=0;i<16;i++)R(-141+i*18,-160,8,108,'#fff4d6');
+ E(0,-104,44,52,'#fffaf0aa');
+ hang.slice(0,6).forEach((id,i)=>HANGCHO.dat(id,KE[i],-97,49));
+ for(const d of[-1,1]){box(d*91-54,-98,108,7,2,'#c98a54');R(d*91-52,-97,104,2,'#ffd9a0');for(const e of[-38,38])P([[d*91+e-4,-91],[d*91+e+4,-91],[d*91+e,-83]],'#a8683a')}
 }
-function marketStall(p,t){
- const a=p.x,b=p.y;
- E(a,b+20,156,9,'#0003');box(a-148,b-55,296,78,7,G(0,b-55,0,b+23,'#a87a4b','#704729'));
- box(a-144,b-59,288,24,5,G(0,b-59,0,b-35,'#edc48a','#bc854f'));tuong({n:p.n},a,b-52,.68,t);
- for(let i=0;i<7;i++)goods(p.type,a-115+i*38,b-52,i);
- for(let i=0;i<9;i++)box(a-140+i*31,b-30,27,47,3,'#af7d4c');
- for(let d of [-143,138])R(a+d,b-181,6,128,'#72513a');
- box(a-154,b-184,308,27,7,p.color);for(let i=0;i<12;i++)P([[a-150+i*25,b-158],[a-125+i*25,b-158],[a-125+i*25,b-150],[a-138+i*25,b-144],[a-150+i*25,b-150]],i%2?'#fff1d2':p.color);
- T(p.name,a,b-165,18,'#fff3d0');for(const d of [-1,1]){C(a+d*135,b-172,3,'#ffe5a0');C(a+d*126,b-172,1.7,'#ffe5a0')}
+function quayTruoc(p){
+ const hang=HANGCHO.theoQuay(p.type);
+ // mặt quầy trải khăn, phía dưới là sạp gỗ dốc với bốn khay hàng
+ box(-150,-44,300,66,7,G(0,-44,0,22,'#c98a54','#8a5434'));for(let i=0;i<9;i++)R(-134+i*33,-30,1.6,50,'#6b3f2855');
+ box(-154,-50,308,13,5,G(0,-50,0,-37,'#ffe0a8','#e0a868'));
+ for(let i=0;i<14;i++)P([[-150+i*21.4,-38],[-128.6+i*21.4,-38],[-139.3+i*21.4,-28]],i%2?'#fff3dc':p.color);
+ hang.slice(6,12).forEach((id,i)=>HANGCHO.dat(id,KE[i],-41,50));
+ const khay=hang.length>12?hang.slice(12).concat(hang):hang;
+ for(let i=0;i<4;i++){const u=-108+i*72;E(u,20,33,4,'#4a221433');for(let j=0;j<4;j++)HANGCHO.dat(khay[(i+(hang.length>15?j%2*4:0))%khay.length],u-21+j*14,8-(j%2)*3,33);
+  box(u-32,0,64,20,4,G(0,0,0,20,'#e8b878','#b87a48'));R(u-29,2,58,2,'#fff1cf88');R(u-30,10,60,1.6,'#8a543466');box(u-12,5,24,11,3,'#fffaf0');R(u-8,8,16,1.8,p.color);R(u-6,12,12,1.6,'#c9a27a')}
+ // cột, mái bạt, bảng tên
+ for(const d of[-1,1]){box(d*149-4,-176,8,132,3,'#a8683a');R(d*149-2,-172,2,124,'#e0a868')}
+ for(let i=0;i<12;i++){const u=-162+i*27;P([[u+4,-190],[u+23,-190],[u+27,-160],[u,-160]],i%2?'#fff6e2':p.color);g.fillStyle=i%2?'#fff6e2':p.color;g.beginPath();g.arc(u+13.5,-160,13.5,0,Math.PI);g.fill()}
+ R(-162,-162,324,3,'#5a2a1a22');
+ box(-92,-199,184,31,10,'#5a2a1a');box(-89,-196,178,25,8,G(0,-196,0,-171,sangMau(p.color),p.color));T(p.name,0,-177.5,18,'#fff6dc');
+ for(const d of[-1,1]){C(d*80,-183.5,3,'#ffd45c');L([[d*156,-150],[d*156,-140]],1.5,'#7a4a2a');E(d*156,-131,8,9,'#f43b47');E(d*156,-131,3.4,9,'#ff7a6a');R(d*156-5,-141,10,3,'#ffc933');R(d*156-5,-123,10,3,'#ffc933');L([[d*156,-120],[d*156,-112]],2,'#ffc933')}
+}
+const sangMau=h=>'#'+[1,3,5].map(i=>Math.min(255,Math.round(parseInt(h.slice(i,i+2),16)*.72+72)).toString(16).padStart(2,'0')).join('');
+function marketStall(p,t,k){
+ // người chơi đi phía sau mái thì quầy mờ đi để vẫn nhìn thấy mình
+ const sau=Y<=p.y+23&&Y>p.y-205&&Math.abs(x-p.x)<180;p.mo=(p.mo??1)+((sau?.25:1)-(p.mo??1))*.16;
+ g.save();g.globalAlpha=p.mo;HANGCHO.nap();const du=HANGCHO.du()?'':'cho-',K=Math.max(1.5,Math.min(3,k*1.25));
+ g.drawImage(cached('quay-sau-'+du+p.type,-170,-205,340,240,K,()=>quaySau(p)),p.x-170,p.y-205,340,240);
+ tuong({n:p.n},p.x,p.y-38,.72,t);
+ g.drawImage(cached('quay-truoc-'+du+p.type,-170,-205,340,240,K,()=>quayTruoc(p)),p.x-170,p.y-205,340,240);g.restore();
 }
 let currentObjects=[];
 const oldVillage=village;village=t=>{
@@ -98,7 +117,7 @@ const oldVillage=village;village=t=>{
  const k=Math.min(s*Math.min(devicePixelRatio||1,1.5),1.5);
  g.drawImage(cached('interior-'+place+'-'+k,0,0,WIDTH,HEIGHT,k,place=='ngo-mon'?palaceBg:marketBg),0,0,WIDTH,HEIGHT);
  for(let a=150;a<=1050;a+=150)lantern(a,220,t);
- currentObjects=place=='ngo-mon'?palaceObjects(t):shops.map(p=>[p.y+23,()=>marketStall(p,t)]);
+ currentObjects=place=='ngo-mon'?palaceObjects(t):shops.map(p=>[p.y+23,()=>marketStall(p,t,k)]);
  currentObjects.sort((a,b)=>a[0]-b[0]);currentObjects.forEach(([y,d])=>{if(y<=Y)d()});
 };
 const oldFront=front;front=t=>{if(!isInterior())return oldFront(t);currentObjects.forEach(([y,d])=>{if(y>Y)d()})};

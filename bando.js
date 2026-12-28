@@ -11,7 +11,7 @@ const KHU={
  cafe:{ten:'Cafe Quê',o:[806,216,126],diem:[],mo:['Lại gần một trong sáu bàn để ngồi.','Mời bạn đang online, gọi nước và tán gẫu.']},
  stage:{ten:'Sân khấu',o:[742,350,166],diem:[[450,240,'Màn chiếu']],mo:['Sau 18 giờ có chương trình văn nghệ.','Đi hết sang trái để về phố.']},
  'ngo-mon':{ten:'Ngọ Môn',o:[634,206,112],diem:[[600,300,'Khu trưng bày'],[600,835,'Lối ra']],mo:['Tham quan sảnh cung đình và trò chuyện với ba người ở đây.']},
- 'ben-thanh':{ten:'Chợ Bến Thành',o:[566,470,130],diem:[[260,330,'Bánh mứt'],[940,330,'Trái cây'],[260,520,'Áo dài'],[940,520,'Quà'],[260,710,'Hoa Tết'],[940,710,'Ẩm thực'],[600,835,'Lối ra']],mo:['Đứng trước quầy để mua đồ mặc, đồ cầm tay.','Bấm I để mở túi đồ.']},
+ 'ben-thanh':{ten:'Chợ Bến Thành',o:[566,470,130],diem:[[260,315,'Bánh mứt'],[940,315,'Trái cây'],[260,525,'Áo dài'],[940,525,'Quà'],[260,735,'Hoa Tết'],[940,735,'Ẩm thực'],[600,835,'Lối ra']],mo:['Đứng trước quầy để mua đồ mặc, đồ cầm tay.','Bấm I để mở túi đồ.']},
  'hoi-xuan':{ten:'Hội xuân',o:[46,262,236],diem:[[255,236,'Đập niêu'],[525,380,'Ném còn'],[1090,288,'Nhảy sạp'],[330,740,'Kéo co'],[905,800,'Gói bánh chưng'],[700,790,'Trùm hội']],mo:['Chơi năm trò dân gian để nhận lì xì.','Thắng đủ năm trò thì gặp ông trùm hội nhận quà lớn.']}
 };
 const NOI=[['city','station'],['station','village'],['village','highway'],['village','cafe'],['city','stage'],['city','ngo-mon'],['city','ben-thanh'],['city','hoi-xuan']];
