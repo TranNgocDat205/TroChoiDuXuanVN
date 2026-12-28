@@ -114,7 +114,9 @@ function talk(){const i=near();if(i<0||open)return;const n=N[i];
  show(n.n,n.q,[...n.a.map((a,j)=>[a,()=>j==n.ok?win(i,n.y):show(n.n,'Chưa đúng rồi, thử lại nhé!',[['Thử lại',()=>{close();talk()}]])]),['Để sau',close]])}
 const map={ArrowLeft:'l',ArrowRight:'r',a:'l',d:'r'};
 onkeydown=e=>{const k=map[e.key];if(k){keys[k]=1;e.preventDefault()}if(e.key.toLowerCase()=='e')talk();if(e.key=='Escape')close()};
-onkeyup=e=>{if(map[e.key])keys[map[e.key]]=0};onblur=()=>keys.l=keys.r=0;
+// Bật Caps Lock hay giữ Shift thì phím chữ thành chữ hoa; bộ gõ tiếng Việt có khi báo 'Process' nên phải xem mã phím
+const phim=e=>{const k=e.key||'';return k.length==1?k.toLowerCase():/^(Process|Unidentified|Dead)$/.test(k)&&/^Key[A-Z]$/.test(e.code)?e.code[3].toLowerCase():k};
+onkeyup=e=>{const k=map[phim(e)];if(k)keys[k]=0};onblur=()=>keys.l=keys.r=0;
 ['l','r'].forEach(k=>{const b=$(k);b.onpointerdown=()=>keys[k]=1;b.onpointerup=b.onpointerleave=b.onpointercancel=()=>keys[k]=0;b.oncontextmenu=e=>e.preventDefault()});
 $('t').onclick=talk;
 const npcTalk=talk,visited=new Set();
@@ -287,7 +289,7 @@ spot=()=>{if(room)return roomSpot();
  if(near4(TM,60))return['Trộm xoài',()=>{const m=mango.find(m=>m.off<=0);if(!m)return bubble('Hết xoài rồi, chờ tí!');m.off=20000;money+=5000;hud();bubble('Xoài ngon! +5.000đ');if(!nap||Math.random()<.25){dog.chase=4500;bubble('Chó thấy rồi, chạy mau!')}}];
  return['Đi dạo',()=>{}]};
 Object.assign(map,{ArrowUp:'u',ArrowDown:'d',w:'u',s:'d'});
-onkeydown=e=>{const k=map[e.key];if(k&&!open){keys[k]=1;e.preventDefault()}if(!e.repeat&&e.key.toLowerCase()=='e')talk();if(e.key=='Escape')close()};
+onkeydown=e=>{if(e.ctrlKey||e.altKey||e.metaKey)return;const p=phim(e),k=map[p];if(k&&!open){keys[k]=1;e.preventDefault()}if(!e.repeat&&p=='e')talk();if(e.key=='Escape')close()};
 ['▲','▼'].forEach((l,i)=>{const b=btn(l,()=>{}),k='ud'[i];b.setAttribute('aria-label',i?'Đi xuống':'Đi lên');b.onpointerdown=()=>keys[k]=1;b.onpointerup=b.onpointerleave=b.onpointercancel=()=>keys[k]=0;b.oncontextmenu=e=>e.preventDefault();$('l').parentNode.append(b)});
 $('l').parentNode.querySelectorAll('button').forEach(b=>b.style.minWidth='52px');
 addEventListener('blur',()=>keys.u=keys.d=0);
@@ -474,6 +476,10 @@ const release=()=>{jid=null;knob.style.transform='';keys.l=keys.r=keys.u=keys.d=
 joy.onpointerdown=e=>{e.preventDefault();jid=e.pointerId;joy.setPointerCapture(jid);steer(e)};
 joy.onpointermove=e=>{if(e.pointerId==jid)steer(e)};joy.onpointerup=joy.onpointercancel=joy.onlostpointercapture=release;joy.oncontextmenu=$('t').oncontextmenu=e=>e.preventDefault();
 addEventListener('blur',release);
+// Nút hành động: khi ngón kia còn giữ cần hoặc ngón chạm hơi trượt, trình duyệt không tạo 'click', nên phải tự nhận lúc nhấc ngón
+$('t').addEventListener('pointerup',e=>{if(e.pointerType!='touch')return;const r=$('t').getBoundingClientRect(),d=24;
+ if(e.clientX>r.left-d&&e.clientX<r.right+d&&e.clientY>r.top-d&&e.clientY<r.bottom+d)talk()});
+$('t').addEventListener('touchend',e=>e.preventDefault(),{passive:false}); // không để 'click' tới sau bấm nhầm vào màn vừa mở
 setInterval(()=>{if(open&&jid!=null)release();document.body.classList.toggle('busy',open);$('t').classList.toggle('idle',$('t').textContent=='Đi dạo')},100);
 station=()=>{const k=Math.min(s*Math.min(devicePixelRatio||1,1.5),1.8),t=last;g.drawImage(cached('st'+k,0,0,900,700,k,stationBg),0,0,900,700);
  box(150,104,200,166,8,'#1f6f68');box(164,126,172,96,4,G(0,126,0,222,'#ffe9b8','#d9a868'));
