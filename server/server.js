@@ -17,6 +17,8 @@ const server=http.createServer((req,res)=>{
  if(!/^\/[\w-]+\.(html|js|css)$/.test(p))return res.writeHead(404).end(); // chỉ phát file game ở thư mục gốc
  fs.readFile(path.join(ROOT,p),(e,d)=>e?res.writeHead(404).end():res.writeHead(200,{'Content-Type':TYPES[path.extname(p)]+'; charset=utf-8','Cache-Control':'no-cache'}).end(d))});
 
+// tên so sánh không phân biệt hoa thường, dấu cách thừa
+const clean=n=>String(n||'').normalize('NFC').replace(/\s+/g,' ').trim().slice(0,16);
 const clients=new Map(),rooms=new Map(); // id -> client, mã -> phòng
 const send=(c,m)=>c&&c.ws.readyState==1&&c.ws.send(JSON.stringify(m));
 const roomOf=id=>[...rooms.values()].find(r=>r.seats.includes(id));
@@ -78,15 +80,21 @@ new WebSocketServer({server,maxPayload:1024}).on('connection',ws=>{
  let c=null,count=0;const reset=setInterval(()=>count=0,1000);
  ws.on('message',raw=>{try{
   if(++count>40)return;const m=JSON.parse(raw);
-  if(c)return handle(c,m);
-  if(m.t!='hello')return;
-  let token=String(m.token||''),p=token&&q('SELECT * FROM players WHERE token=?').get(hash(token));
-  const name=String(m.name||'Bạn').trim().slice(0,16)||'Bạn';
+  if(m.t!='hello')return c&&handle(c,m);
+  // hello: đăng nhập lần đầu hoặc đổi tên
+  let token=String(m.token||''),p=c?q('SELECT * FROM players WHERE id=?').get(c.id):token&&q('SELECT * FROM players WHERE token=?').get(hash(token)),extra=false;
+  const tab=String(m.tab||''),other=!c&&p&&clients.get(p.id);
+  if(other&&other.tab!=tab){p=null;extra=true} // tab khác đang dùng tài khoản này: tạo người chơi mới
+  const name=clean(m.name),k=name.toLowerCase(),no=msg=>ws.send(JSON.stringify({t:'taken',msg}));
+  if(!k||k=='bạn')return no('Hãy đặt tên cho nhân vật');
+  if(!(p&&clean(p.name).toLowerCase()==k)&&q('SELECT id,name FROM players').all().some(o=>o.id!=p?.id&&clean(o.name).toLowerCase()==k))
+   return no(`Tên "${name}" đã có người đặt trước, hãy chọn tên khác`);
   if(!p){token=crypto.randomUUID();q('INSERT INTO players(token,name) VALUES(?,?)').run(hash(token),name);p=q('SELECT * FROM players WHERE token=?').get(hash(token))}
   else q('UPDATE players SET name=? WHERE id=?').run(name,p.id);
-  clients.get(p.id)?.ws.close(4000);
-  clients.set(p.id,c={id:p.id,ws,name,gender:m.gender=='nam'?'nam':'nu',pos:null});
-  send(c,{t:'me',id:p.id,token,money:p.money});
+  const gender=m.gender=='nam'?'nam':'nu';
+  if(c)Object.assign(c,{name,gender});
+  else{clients.get(p.id)?.ws.close(4000);clients.set(p.id,c={id:p.id,ws,name,gender,tab,pos:null})}
+  send(c,{t:'me',id:p.id,token:c.token=token||c.token,money:p.money,extra:c.extra=c.extra||extra});
   const r=roomOf(p.id);if(r){r.names[p.id]=name;show(r)}
  }catch(e){console.error(e.message)}});
  ws.on('close',()=>{clearInterval(reset);if(c&&clients.get(c.id)==c){clients.delete(c.id);const r=roomOf(c.id);leave(c.id);if(r&&rooms.has(r.code))show(r)}})});

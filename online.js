@@ -1,24 +1,27 @@
 // Phía trình duyệt: thấy người chơi khác và phòng Tiến Lên online. Cần chạy qua server/server.js
 (()=>{
 const KEY='tet-online'+location.search; // thêm ?2, ?3... vào địa chỉ để thử nhiều người trên một máy
-let ws,myId,others=[],ban=null,sel=new Set(),note='',wasOn=false,shown=false,myMoney=0,drawing=false;
+let ws,myId,token=localStorage.getItem(KEY),joined=false,pending=null,spread=false,others=[],ban=null,sel=new Set(),note='',wasOn=false,shown=false,myMoney=0,drawing=false;
 const box=el('div','position:fixed;inset:0;z-index:14;display:none;overflow:auto;text-align:center;padding:8px');box.id='online';document.body.append(box);
+const tab=Math.random().toString(36).slice(2);
+const hello=()=>send({t:'hello',token,tab,name:pending??pname,gender});
 const send=m=>ws&&ws.readyState==1&&ws.send(JSON.stringify(m));
 function connect(){
  if(!location.protocol.startsWith('http'))return;
  ws=new WebSocket(location.origin.replace(/^http/,'ws'));
- ws.onopen=()=>{wasOn=true;send({t:'hello',token:localStorage.getItem(KEY),name:pname,gender})};
+ ws.onopen=()=>{wasOn=true;if(pending!=null||login.style.display=='none')hello()};
  ws.onmessage=e=>{const m=JSON.parse(e.data);
   if(m.t=='world'){const old=new Map(others.map(o=>[o.id,o]));others=m.list.map(o=>({...o,sx:old.get(o.id)?.sx??o.x,sy:old.get(o.id)?.sy??o.y}));return}
-  if(m.t=='me'){myId=m.id;myMoney=m.money;localStorage.setItem(KEY,m.token)}
+  if(m.t=='me'){myId=m.id;myMoney=m.money;token=m.token;joined=true;note='';if(!m.extra)localStorage.setItem(KEY,token);if(pending!=null)done()}
+  if(m.t=='taken'){pending=null;go2.disabled=false;warn.textContent=m.msg;if(login.style.display=='none'){joined=false;open=true;keys.l=keys.r=keys.u=keys.d=0;login.style.display='flex'}return}
   if(m.t=='room'){if(!ban?.game||!m.game||String(m.game.hand)!=String(ban.game.hand))sel.clear();ban=m;ban.at=Date.now();myMoney=m.money;note=''}
   if(m.t=='left')ban=null;
   if(m.t=='err')note=m.msg;
   if(shown)draw()};
- ws.onclose=e=>{others=[];ban=null;note=e.code==4000?'Tài khoản đang mở ở nơi khác':'Mất kết nối, đang thử lại...';if(shown)draw();if(e.code!=4000)setTimeout(connect,2000)}}
+ ws.onclose=e=>{joined=false;others=[];ban=null;note=e.code==4000?'Tài khoản đang mở ở nơi khác':'Mất kết nối, đang thử lại...';if(shown)draw();if(e.code!=4000)setTimeout(connect,2000)}}
 // Gửi vị trí của mình
 const here=()=>room!=null?{k:place+'|'+JSON.stringify(room),x:rx,y:322}:{k:place,x,y:Y};
-let last='';setInterval(()=>{if(login.style.display!='none')return;const m={t:'pos',...here(),d:dir,f:face,w:walk?walk:0},s=JSON.stringify(m);if(s!=last||Math.random()<.05){send(m);last=s}},100);
+let last='';setInterval(()=>{if(!joined||login.style.display!='none')return;const m={t:'pos',...here(),d:dir,f:face,w:walk?walk:0},s=JSON.stringify(m);if(s!=last||Math.random()<.05){send(m);last=s}},100);
 // Vẽ người khác ngay trước khi vẽ mình, lệch theo khoảng cách giữa hai người
 const solo=person;
 person=(a,c,d,st,o,t)=>{
@@ -51,6 +54,19 @@ function draw(){
 setInterval(()=>{if(shown&&ban?.game&&ban.game.over==null&&ban.game.turn==ban.you)draw()},1000);
 const open_=btn('Chơi chung',()=>{shown=true;open=true;keys.l=keys.r=keys.u=keys.d=0;box.style.display='flex';draw()});$('hud').after(open_);
 addEventListener('keydown',e=>{if(shown){e.stopPropagation();if(e.key=='Escape')close_()}},true);
-// Kết nối sau khi đã chọn nhân vật
-const wait=setInterval(()=>{if(login.style.display=='none'){clearInterval(wait);connect()}},300);
+// Kiểm tra trùng tên trước khi vào chơi
+const warn=el('div','color:#b3121f;font-weight:700;min-height:20px;margin-bottom:6px');warn.setAttribute('role','alert');go2.before(warn);
+let timer;
+function done(){clearTimeout(timer);pending=null;go2.disabled=false;warn.textContent='';enter();
+ // đứng lệch ra một chút để không che khuất nhau lúc mới vào
+ if(!spread){spread=true;const nx=x+Math.round(Math.random()*200-100);if(!room&&place=='city'&&!solid(nx,Y))x=nx}}
+function tryEnter(){const name=input.value.trim();
+ if(!location.protocol.startsWith('http'))return enter();
+ if(!name)return warn.textContent='Hãy đặt tên cho nhân vật';
+ pending=name;go2.disabled=true;warn.textContent='Đang kiểm tra tên...';
+ clearTimeout(timer);timer=setTimeout(()=>{pending=null;go2.disabled=false;warn.textContent='';enter()},8000); // server chưa phản hồi: chơi trước, kiểm tra sau
+ ws?.readyState==1?hello():ws?.readyState==0||connect()}
+go2.onclick=tryEnter;
+login.onkeydown=e=>{e.stopPropagation();if(e.key=='Enter'&&e.target.tagName=='INPUT'&&!go2.disabled)tryEnter()};
+connect(); // kết nối sẵn để server kịp thức dậy
 })();
