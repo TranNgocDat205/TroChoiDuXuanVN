@@ -319,7 +319,7 @@ function ride(){const bed=ticket.startsWith('nằm');open=true;const o=el('div',
   R(-900,285,2300,55,'#55555f');for(let i=-12;i<20;i++)R(i*70-((t-t0)*.45)%70,310,35,5,'#fff');const y=300+Math.sin(t/70)*2;g.save();g.translate(90,y);g.scale(1.5,1.5);bus(0,0,'#e0182d');g.restore();
   g.save();g.beginPath();g.roundRect(162,y-120,49,48,9);g.clip();tuong({me:1,face:'s'},186,y-54,.56,t);g.restore();T(bed?'Z z z':'♪',210,y-130-(t%900)/60,20,'#333');T(k<.45?'Rời Sài Gòn…':k<.8?'Qua những cánh đồng…':'Sắp tới quê rồi!',240,40,26,'#7d1420');g=main;requestAnimationFrame(step)};requestAnimationFrame(step)}
 // Kích thước từng bản đồ ngoài thành phố; làng quê rộng hơn các nơi khác
-const VW=1800,VH=1300,dim=()=>place=='village'?[VW,VH]:[900,700];
+const VW=1800,VH=1300,dim=()=>place=='village'?[VW,VH]:place=='highway'?[1600,700]:[900,700];
 // Màn hình rộng hơn bến xe, sân khấu: vẽ tiếp nền ra hai bên thay vì để viền trống
 const sides=()=>{const st=place=='station';R(-1500,-900,3900,2500,st?'#a9adb3':'#7a5a8a');if(st){R(-1500,-900,3900,1140,'#d8cbb4');for(let a=-1500;a<2400;a+=95)if(a<0||a>890){box(a+20,505,55,8,3,'#fff');box(a,296,8,40,2,'#e8c630')}}
  for(let i=0;i<400;i++){const a=rnd(i)*1500,b=(st?240:0)+rnd(i+2)*460;C(i%2?-a:900+a,b,st?1.3:2,'#fff3')}};
@@ -567,7 +567,7 @@ const INFO=`<h3>Giới thiệu</h3><p><b>Du xuân Việt Nam</b> là trò chơi 
 const HOW=[['Điều khiển',['Máy tính: phím mũi tên hoặc WASD để đi, phím E (hoặc nhấp nút góc phải) để tương tác.','Điện thoại: game tự xoay ngang. Kéo cần tròn bên trái để đi, bấm nút tròn bên phải để tương tác.']],
 ['Kiếm lì xì',['Trò chuyện với người có dấu “!” và trả lời đúng.','Đứng trước cửa 5 ngôi nhà để vào: thắp hương, ăn bánh chưng, chúc Tết.','Nhà Lộc và nhà An có máy game: rắn săn mồi, xếp gạch, lật hình.']],
 ['Nhà và cửa hàng',['Bấm nút ở thanh trên để mua đồ, sơn tường và kéo thả bày trí.']],
-['Khám phá',['Đi thẳng lên phía bắc để tới Bến xe Miền Đông, mua vé rồi lên xe đỏ về quê.','Ở quê: chúc ông bà, vỗ về trâu, vào sới chọi gà, ngồi chiếu đánh Tiến Lên (thua mất 5.000đ, thắng ăn 15.000đ tiền ảo).','Đi tiếp sang phải và xuống dưới làng để gặp đình làng, chợ quê, chiếu Bầu Cua, cây đa và bến đò.','Đi hết đường ngang sang phải để tới khu văn nghệ. Sau 18h chọn tiết mục để xem.','Bấm đồng hồ để tua 2 giờ. Đúng 12 giờ đêm có pháo hoa, nhớ đứng ngoài trời.']],
+['Khám phá',['Đi thẳng lên phía bắc để tới Bến xe Miền Đông, mua vé rồi lên xe đỏ về quê.','Ở quê: chúc ông bà, vỗ về trâu, vào sới chọi gà, ngồi chiếu đánh Tiến Lên (thua mất 5.000đ, thắng ăn 15.000đ tiền ảo).','Đi tiếp sang phải và xuống dưới làng để gặp đình làng, chợ quê, chiếu Bầu Cua, cây đa và bến đò.','Từ làng, đi hết đường ngang sang trái để ra quốc lộ xem xe máy chở đồ về quê, bé Vy đứng bên đường.','Đi hết đường ngang sang phải để tới khu văn nghệ. Sau 18h chọn tiết mục để xem.','Bấm đồng hồ để tua 2 giờ. Đúng 12 giờ đêm có pháo hoa, nhớ đứng ngoài trời.']],
 ['Trò vui',['Hội An: hái trộm xoài lúc chó ngủ, chọc chó thì nhớ chạy.','Hà Nội: múc nước giếng rồi tưới cây đào héo.','Huế: lấy củi nấu bánh chưng, rồi đem bánh cho chó. Gà thấy người là chạy.','Sài Gòn: đốt dây pháo.']]];
 const help=el('div','position:fixed;inset:0;z-index:30;background:#000a;display:none;padding:calc(12px + env(safe-area-inset-top,0px)) 12px calc(12px + env(safe-area-inset-bottom,0px))');
 const sheet=el('div','max-width:560px;height:100%;margin:auto;display:flex;flex-direction:column;background:#fffaf0;color:#3a1710;border:4px solid #ffc83d;border-radius:16px;overflow:hidden');

@@ -9,7 +9,7 @@ Cần Node.js 22.13 trở lên.
 Mở http://localhost:3000. Máy khác cùng Wi-Fi mở http://<IP máy bạn>:3000.
 Thử 4 người trên một máy: mở 4 cửa sổ với địa chỉ /?1, /?2, /?3, /?4.
 
-Mức cược: người đứng đầu phòng (👑) là chủ phòng, được chọn từ 1.000đ đến 1.000.000đ (chẵn nghìn) giữa các ván. Đổi mức cược thì mọi người phải bấm Sẵn sàng lại. Chủ phòng rời đi thì người kế tiếp lên thay.
+Mức cược: người đứng đầu phòng (ghi "Chủ phòng") được chọn từ 1.000đ đến 1.000.000đ (chẵn nghìn) giữa các ván. Đổi mức cược thì mọi người phải bấm Sẵn sàng lại. Chủ phòng rời đi thì người kế tiếp lên thay.
 
 Mic: bấm "Bật mic" trong phòng. Trình duyệt chỉ cho dùng mic ở `https://` hoặc `localhost`, nên máy khác mở `http://<IP>:3000` sẽ nghe được nhưng không nói được; muốn nói phải chạy qua HTTPS (host như Render, Railway đã có sẵn). Server chỉ chuyển tín hiệu, âm thanh đi thẳng giữa các máy (WebRTC, STUN của Google). Một số mạng di động hoặc mạng công ty chặn kết nối thẳng, khi đó cần thêm máy chủ TURN vào `ICE` trong `online.js`.
 

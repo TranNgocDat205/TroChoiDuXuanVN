@@ -87,11 +87,11 @@ function draw(){
   div('say',wasOn?esc(note):'Chưa kết nối server. Hãy mở game bằng địa chỉ của server.');
   bar.append(btn('Vào nhanh',()=>send({t:'join'})),btn('Tạo phòng riêng',()=>send({t:'join',make:true})),code,btn('Vào theo mã',()=>code.value&&send({t:'join',code:code.value})),btn('Đóng',close_));return box.append(bar)}
  const gm=ban.game,playing=gm&&gm.over==null,my=playing&&gm.turn==ban.you;
- const row=div('seats');ban.seats.forEach((s,i)=>{const d=el('div','',`<b>${i==ban.host?'👑 ':''}${esc(s.name)}${i==ban.you?' (bạn)':''}${s.mic?' 🎤':''}</b><br>${playing?`Còn ${s.cards} lá${s.passed?', bỏ':''}`:s.ready?'Sẵn sàng':'Chờ'}${s.online?'':' · mất mạng'}`);d.className='seat'+(playing&&gm.turn==i?' on':'');row.append(d)});
+ const row=div('seats');ban.seats.forEach((s,i)=>{const d=el('div','',`<b>${esc(s.name)}${i==ban.you?' (bạn)':''}</b>${i==ban.host||s.mic?`<br><small>${[i==ban.host?'Chủ phòng':'',s.mic?'Đang bật mic':''].filter(Boolean).join(' · ')}</small>`:''}<br>${playing?`Còn ${s.cards} lá${s.passed?', bỏ':''}`:s.ready?'Sẵn sàng':'Chờ'}${s.online?'':' · mất mạng'}`);d.className='seat'+(playing&&gm.turn==i?' on':'');row.append(d)});
  const mid=div('mid');(gm?.table||[]).forEach(c=>mid.append(card(c)));
  div('say',esc(note||ban.msg||(ban.seats.length<4?`Đang chờ đủ 4 người (${ban.seats.length}/4)`:'Bấm Sẵn sàng để chia bài'))+(my?` · Lượt bạn, còn ${Math.ceil(Math.max(0,gm.left-(Date.now()-ban.at))/1000)}s`:''));
  if(gm){const h=div('hand');gm.hand.forEach(c=>{const b=card(c,()=>{sel.has(c)?sel.delete(c):sel.add(c);note='';draw()});if(sel.has(c))b.classList.add('up');h.append(b)})}
- const micBtn=btn(mic?'🎤 Tắt mic':'🔇 Bật mic',toggleMic);
+ const micBtn=btn(mic?'Tắt mic':'Bật mic',toggleMic);
  if(playing)bar.append(btn('Đánh',()=>send({t:'play',cards:[...sel]}),!my||!sel.size),btn('Bỏ lượt',()=>send({t:'pass'}),!my||!gm.table),micBtn,btn('Ẩn bàn',close_));
  else bar.append(btn(`Sẵn sàng (cửa ${vnd(ban.stake)})`,()=>send({t:'ready'}),ban.seats[ban.you].ready),btn('Rời phòng',()=>send({t:'leave'})),micBtn,btn('Ẩn bàn',close_));
  if(!playing&&ban.you==ban.host){ // chỉ chủ phòng thấy phần đặt cược
