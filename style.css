@@ -23,7 +23,7 @@ nav{position:fixed;left:0;right:0;bottom:0;z-index:5;align-items:flex-end;pointe
 .exit9{position:absolute;z-index:2;top:calc(8px + env(safe-area-inset-top,0px));right:max(10px,env(safe-area-inset-right,0px));min-height:42px;margin:0;background:#fffaf0;color:#8c1420;border:2px solid #ffc83d}
 nav>div:not(#joy){display:none}
 #joy,#t{pointer-events:auto;touch-action:none}
-#joy{display:none;width:136px;height:136px;border-radius:50%;background:#3a0d1877;border:3px solid #ffc83dcc;position:relative}
+#joy{display:block;width:136px;height:136px;border-radius:50%;background:#3a0d1877;border:3px solid #ffc83dcc;position:relative}
 #knob{position:absolute;left:37px;top:37px;width:56px;height:56px;border-radius:50%;background:#ffc83d;box-shadow:0 3px 8px #0008;pointer-events:none}
 nav #t{margin:0 0 0 auto;min-width:0;font-size:15px;box-shadow:0 3px 10px #0006}
 nav #t::before{content:'E';display:inline-block;background:#3a1710;color:#ffc83d;border-radius:5px;padding:0 7px;margin-right:8px}
