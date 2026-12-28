@@ -12,11 +12,13 @@ const money=id=>q('SELECT money FROM players WHERE id=?').get(id).money;
 const addMoney=(id,n)=>q('UPDATE players SET money=money+? WHERE id=?').run(n,id);
 
 // Quán cafe: 6 bàn cố định, mỗi bàn tối đa 4 người; ai trong quán cũng thấy bàn nào có ai ngồi
-const cafes=Array.from({length:6},(_,ban)=>({ban,members:[],orders:new Map(),asked:new Map()})),SO_MON=8,PHA=+process.env.PHA_MS||10000;
+const cafes=Array.from({length:6},(_,ban)=>({ban,members:[],orders:new Map(),asked:new Map(),xin:new Map()})),GIA=[15000,18000,22000,30000,10000,35000,20000,3000],TRA_DA=7,PHA=+process.env.PHA_MS||10000;
 const cafeOf=id=>cafes.find(t=>t.members.includes(id));
 const nguoiNgoi=t=>t.members.map(s=>{const c=clients.get(s);return{id:s,sid:c.sid,name:c.name,gender:c.gender,mic:c.mic,online:true,order:t.orders.get(s)||null}});
-function showCafe(t,msg=''){const members=nguoiNgoi(t);t.members.forEach(id=>send(clients.get(id),{t:'cafe',you:id,ban:t.ban,msg,members}))}
-function cafeLeave(id){const t=cafeOf(id);if(!t)return;t.members=t.members.filter(s=>s!=id);t.orders.delete(id);
+// mỗi người nhận thêm số tiền của mình và danh sách người đang xin mình ly trà đá
+function showCafe(t,msg=''){const members=nguoiNgoi(t);t.members.forEach(id=>send(clients.get(id),{t:'cafe',you:id,ban:t.ban,msg,members,tien:money(id),
+ xin:[...t.xin].filter(([,cho])=>cho==id).map(([s])=>({id:s,name:clients.get(s).name}))}))}
+function cafeLeave(id){const t=cafeOf(id);if(!t)return;t.members=t.members.filter(s=>s!=id);t.orders.delete(id);t.xin.delete(id);for(const [a,b] of t.xin)if(b==id)t.xin.delete(a);
  if(!t.members.length)t.asked.clear();showCafe(t)}
 function cafe(c,m){
  const id=c.id,t=cafeOf(id),err=msg=>send(c,{t:'cafe_err',msg});
@@ -37,10 +39,26 @@ function cafe(c,m){
   if(Date.now()-(t.asked.get(o.id)||0)<10000)return err('Vừa mời rồi, chờ một chút');
   t.asked.set(o.id,Date.now());send(o,{t:'cafe_invite',from:c.name,ban:t.ban});return showCafe(t,'Đã mời '+o.name)}
  if(m.t=='cafe_order'){
-  if(!Number.isInteger(m.i)||m.i<0||m.i>=SO_MON)return;
+  if(!Number.isInteger(m.i)||m.i<0||m.i>=GIA.length)return;
   if(t.orders.get(id)?.done===false)return err('Món trước đang pha, chờ chút nhé');
+  if(money(id)<GIA[m.i])return err('Không đủ tiền gọi món này');
+  addMoney(id,-GIA[m.i]);t.xin.delete(id);
   const order={i:m.i,done:false,n:crypto.randomUUID().slice(0,8)};t.orders.set(id,order);showCafe(t);
-  setTimeout(()=>{if(t.orders.get(id)===order){order.done=true;showCafe(t)}},PHA)}}
+  setTimeout(()=>{if(t.orders.get(id)===order){order.done=true;showCafe(t)}},PHA)}
+ // hết tiền: xin ly trà đá kèm theo của người cùng bàn đã gọi nước; mỗi ly đã gọi chỉ cho được một lần
+ const choDuoc=s=>{const o=t.orders.get(s);return o&&!o.cho&&!o.tang};
+ if(m.t=='cafe_xin'){
+  if(money(id)>=Math.max(...GIA))return err('Bạn còn đủ tiền gọi nước mà');
+  if(t.orders.get(id)?.done===false)return err('Món trước đang pha, chờ chút nhé');
+  if(m.to==id||!choDuoc(m.to))return err('Người này không còn ly trà đá để cho');
+  if(t.xin.get(id)==m.to)return err('Đã xin rồi, chờ bạn ấy trả lời nhé');
+  t.xin.set(id,m.to);return showCafe(t,c.name+' đang xin ly trà đá của '+clients.get(m.to).name)}
+ if(m.t=='cafe_cho'){
+  if(t.xin.get(m.from)!==id)return;t.xin.delete(m.from);const ten=clients.get(m.from).name;
+  if(!m.ok)return showCafe(t,c.name+' chưa cho '+ten+' ly trà đá');
+  if(!choDuoc(id)||t.orders.get(m.from)?.done===false)return showCafe(t);
+  t.orders.get(id).cho=true;t.orders.set(m.from,{i:TRA_DA,done:true,tang:c.name,n:crypto.randomUUID().slice(0,8)});
+  return showCafe(t,c.name+' cho '+ten+' một ly trà đá')}}
 
 // Máy chủ kết nối mic: STUN công cộng, thêm TURN riêng qua biến môi trường cho mạng chặn nối thẳng
 const ICE=[{urls:['stun:stun.l.google.com:19302','stun:stun.cloudflare.com:3478']}];
