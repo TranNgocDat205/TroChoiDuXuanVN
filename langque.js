@@ -54,7 +54,7 @@ const villageCu=village;village=t=>{villageCu(t);if(place!='village')return;
 front=t=>{if(place=='village')things.forEach(([y,d])=>y>Y&&d())};
 blocked=(a,b)=>place=='village'&&(LANG.some(([,px,py,,,,,,w,h])=>w&&Math.abs(a-px)<w+8&&b>py-h&&b<py+4)||(Math.abs(a-BC[0])<108&&b>BC[1]-60&&b<BC[1]+34)||((a-720)/140)**2+((b-612)/52)**2<1||(Math.abs(a-210)<42&&b>572&&b<628));
 const spotQue=spot;spot=()=>{if(place!='village')return spotQue();const gan=(a,b,r)=>Math.hypot(x-a,Y-b)<r;
- if(gan(1180,420,80))return['Thắp hương đình',()=>{const lan1=!visited.has('đình');if(lan1){visited.add('đình');money+=20000;hud();boom();save()}talkBox('Ông từ giữ đình','Đầu năm con ra đình thắp nén hương, cầu mưa thuận gió hoà.'+(lan1?' Ông lì xì con 20.000đ!':''))}];
+ if(gan(1180,420,80))return['Thắp hương đình',()=>{const lan1=!visited.has('đình');if(lan1){visited.add('đình');money+=20000;hud();boom();mungLiXi(20000);save()}talkBox('Ông từ giữ đình','Đầu năm con ra đình thắp nén hương, cầu mưa thuận gió hoà.'+(lan1?' Ông lì xì con 20.000đ!':''))}];
  if(gan(1610,805,85))return['Hóng mát gốc đa',()=>talkBox('Gốc đa đầu làng','Gió mát rượi, tiếng ve chưa về mà đã nghe mùi bánh chưng thoảng qua.')];
  if(gan(937,1150,75))return['Hỏi chú lái đò',()=>talkBox('Chú lái đò','Ghe hoa xuôi về chợ Tết cả rồi con ơi. Ngồi bến ngắm sông chút đi!')];
  const i=NGUOI.findIndex(p=>gan(p[0],660,60));if(i>=0)return['Xem sạp hàng',()=>talkBox('Người bán hàng',['Bánh chưng, dưa hành đây!','Quýt ngọt đầu mùa, ăn thử một trái nè!','Mứt gừng, mứt dừa nhà làm!','Cam sành chưng Tết, trái nào cũng mọng!'][i])];

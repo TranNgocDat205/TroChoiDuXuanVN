@@ -27,6 +27,8 @@ function connect(){
  ws.onclose=e=>{if(mic&&login.style.display=='none')bubble('Mất kết nối, mic đã tắt',2500);window.duPresence={connected:false,count:0,near:0};others=[];ban=null;myId=null;endVoice();CAFE.left();chatError('Mất kết nối, hãy đợi kết nối lại.');note=e.code==4000?'Tài khoản đang mở ở nơi khác':'Mất kết nối, đang thử lại...';if(shown)draw();if(e.code!=4000)setTimeout(connect,2000)}}
 // Cho quán cafe dùng chung kết nối và mic. Rời bàn thì tắt mic, trừ khi mic đã bật sẵn từ lúc đi dạo
 globalThis.NET={ping:id=>ping(id),ready:()=>ws?.readyState==1&&myId!=null,micOn:()=>!!mic,mic:toggleMic,
+ // đang nối tiếng với ai đó và có người bật mic thì nhạc nền nhỏ lại (nhac.js)
+ coMic:()=>{if(!peers.size)return false;const n=nhom(),me=here();return !!mic||(n?n.some(s=>s.mic&&s.id!=myId):others.some(o=>o.v&&o.mic&&o.k==me.k&&doTo(Math.hypot(o.x-me.x,o.y-me.y))>0))},
  send:m=>{send(m);if(m.t=='cafe_leave')roiNhom()}};
 // Gửi vị trí của mình
 const here=()=>CAFE.seated()?{k:'cafe#'+myId,x,y:Y}:room!=null?{k:place+'|'+JSON.stringify(room),x:rx-vw/2,y:322}:{k:place,x,y:Y};
