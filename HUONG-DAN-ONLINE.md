@@ -13,6 +13,8 @@ Mức cược: người đứng đầu phòng (ghi "Chủ phòng") được ch�
 
 Mic: bấm "Bật mic" trong phòng. Trình duyệt chỉ cho dùng mic ở `https://` hoặc `localhost`, nên máy khác mở `http://<IP>:3000` sẽ nghe được nhưng không nói được; muốn nói phải chạy qua HTTPS (host như Render, Railway đã có sẵn). Server chỉ chuyển tín hiệu, âm thanh đi thẳng giữa các máy (WebRTC, STUN của Google). Một số mạng di động hoặc mạng công ty chặn kết nối thẳng, khi đó cần thêm máy chủ TURN vào `ICE` trong `online.js`.
 
+Quán cafe: vào "Cafe Quê" trong làng, bấm "Ngồi vào bàn", bấm "Mời bạn" để mời người đang online (tối đa 4 người một bàn). Gọi món xong khoảng 10 giây nhân viên bưng nước ra. Nước uống miễn phí. Mic dùng như ở phòng Tiến Lên. Mỗi lúc chỉ ngồi bàn cafe hoặc phòng Tiến Lên.
+
 Database là file `server/data.db` (tự tạo): bảng `players` (tên, ví online, số ván thắng) và `games` (lịch sử ván).
 
 Đưa lên mạng: cần host chạy được Node và giữ được WebSocket (Render, Railway, VPS...). GitHub Pages không chạy được server.

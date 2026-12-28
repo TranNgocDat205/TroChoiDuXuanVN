@@ -13,12 +13,19 @@ function connect(){
   if(m.t=='me'){myId=m.id;myMoney=m.money;localStorage.setItem(KEY,m.token)}
   if(m.t=='room'){if(!ban?.game||!m.game||String(m.game.hand)!=String(ban.game.hand))sel.clear();ban=m;ban.at=Date.now();myMoney=m.money;note='';syncVoice()}
   if(m.t=='rtc')return signal(m);
+  if(m.t=='cafe'){CAFE.state(m);return syncVoice()}
+  if(m.t=='cafe_online')return CAFE.list(m.list);
+  if(m.t=='cafe_invite')return CAFE.invite(m);
+  if(m.t=='cafe_err')return CAFE.err(m.msg);
   if(m.t=='left'){ban=null;endVoice()}
   if(m.t=='err')note=m.msg;
   if(shown)draw()};
- ws.onclose=e=>{others=[];ban=null;endVoice();note=e.code==4000?'Tài khoản đang mở ở nơi khác':'Mất kết nối, đang thử lại...';if(shown)draw();if(e.code!=4000)setTimeout(connect,2000)}}
+ ws.onclose=e=>{others=[];ban=null;endVoice();CAFE.left();note=e.code==4000?'Tài khoản đang mở ở nơi khác':'Mất kết nối, đang thử lại...';if(shown)draw();if(e.code!=4000)setTimeout(connect,2000)}}
+// Cho quán cafe dùng chung kết nối và mic. Rời bàn thì tắt mic
+globalThis.NET={ready:()=>ws?.readyState==1&&myId!=null,micOn:()=>!!mic,mic:toggleMic,
+ send:m=>{send(m);if(m.t=='cafe_leave')endVoice()}};
 // Gửi vị trí của mình
-const here=()=>room!=null?{k:place+'|'+JSON.stringify(room),x:rx,y:322}:{k:place,x,y:Y};
+const here=()=>CAFE.seated()?{k:'cafe#'+myId,x:450,y:520}:room!=null?{k:place+'|'+JSON.stringify(room),x:rx,y:322}:{k:place,x,y:Y};
 let last='';setInterval(()=>{if(login.style.display!='none')return;const m={t:'pos',...here(),d:dir,f:face,w:walk?walk:0},s=JSON.stringify(m);if(s!=last||Math.random()<.05){send(m);last=s}},100);
 // Vẽ người khác ngay trước khi vẽ mình, lệch theo khoảng cách giữa hai người
 const solo=person;
@@ -45,7 +52,7 @@ async function reply(p,id){await p.pc.setLocalDescription();send({t:'rtc',to:id,
 // Mỗi cặp chỉ một bên gọi (id nhỏ hơn) để không gọi chồng nhau
 function syncVoice(){
  if(!window.RTCPeerConnection)return;
- const list=ban?ban.seats.filter(s=>s.id!=myId&&s.online):[];
+ const list=(CAFE.members()||ban?.seats||[]).filter(s=>s.id!=myId&&s.online);
  for(const id of [...peers.keys()])if(!list.some(s=>s.id==id&&s.sid==peers.get(id).sid))drop(id);
  for(const s of list)if(!peers.has(s.id)&&myId<s.id){const p=peer(s.id,s.sid);
   step(p,async()=>{await p.pc.addTransceiver('audio').sender.replaceTrack(track());await reply(p,s.id)})}}
@@ -64,14 +71,14 @@ function setMic(stream){
  send({t:'mic',on:!!mic})}
 async function toggleMic(){
  for(const p of peers.values())p.audio.play().catch(()=>{}); // điện thoại có thể chặn tự phát tiếng
- if(mic){setMic(null);return draw()}
+ if(mic){setMic(null);CAFE.redraw();return draw()}
  if(asking)return;
- if(!navigator.mediaDevices?.getUserMedia){note='Trình duyệt chỉ cho dùng mic khi mở game bằng https:// hoặc localhost';return draw()}
+ if(!navigator.mediaDevices?.getUserMedia){note='Trình duyệt chỉ cho dùng mic khi mở game bằng https:// hoặc localhost';if(CAFE.seated())CAFE.err(note);return draw()}
  asking=true;
  try{const s=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
-  if(ban){setMic(s);note=''}else s.getTracks().forEach(t=>t.stop())}
+  if(ban||CAFE.seated()){setMic(s);note=''}else s.getTracks().forEach(t=>t.stop())}
  catch(e){note=e.name=='NotAllowedError'?'Bạn chưa cho phép dùng mic':'Không mở được mic'}
- asking=false;if(shown)draw()}
+ asking=false;if(CAFE.seated()){if(note)CAFE.err(note);note='';CAFE.redraw()}if(shown)draw()}
 function endVoice(){if(mic){mic.getTracks().forEach(t=>t.stop());mic=null;send({t:'mic',on:false})}for(const id of [...peers.keys()])drop(id)}
 // Giao diện phòng
 const vnd=n=>n.toLocaleString('vi-VN')+'đ';

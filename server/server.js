@@ -11,6 +11,38 @@ const q=s=>db.prepare(s),hash=t=>crypto.createHash('sha256').update(t).digest('h
 const money=id=>q('SELECT money FROM players WHERE id=?').get(id).money;
 const addMoney=(id,n)=>q('UPDATE players SET money=money+? WHERE id=?').run(n,id);
 
+// Quán cafe: mỗi bàn tối đa 4 người, vào bàn người khác phải được mời
+const cafes=new Map(),SO_MON=8,PHA=+process.env.PHA_MS||10000;
+const cafeOf=id=>[...cafes.values()].find(t=>t.members.includes(id));
+function showCafe(t,msg=''){t.members.forEach(id=>send(clients.get(id),{t:'cafe',you:id,msg,members:t.members.map(s=>{const c=clients.get(s);
+ return{id:s,sid:c.sid,name:c.name,gender:c.gender,mic:c.mic,online:true,order:t.orders.get(s)||null}})}))}
+function cafeLeave(id){const t=cafeOf(id);if(!t)return;t.members=t.members.filter(s=>s!=id);t.orders.delete(id);
+ if(!t.members.length)cafes.delete(t.code);else showCafe(t)}
+function cafe(c,m){
+ const id=c.id,t=cafeOf(id),err=msg=>send(c,{t:'cafe_err',msg});
+ if(m.t=='cafe_join'){
+  if(roomOf(id))return err('Hãy rời phòng Tiến Lên trước rồi mới vào bàn cafe');
+  let to=m.code?cafes.get(String(m.code)):null;
+  if(m.code&&(!to||!to.invited.has(id)))return err('Lời mời không còn hiệu lực');
+  if(to&&to==t)return showCafe(t);
+  if(to&&to.members.length>=4)return err('Bàn đã đủ 4 người');
+  if(t){if(!to)return showCafe(t);cafeLeave(id)}
+  if(!to){const code=crypto.randomUUID();cafes.set(code,to={code,members:[],orders:new Map(),invited:new Set(),asked:new Map()})}
+  to.invited.delete(id);to.members.push(id);return showCafe(to)}
+ if(!t)return;
+ if(m.t=='cafe_leave')return cafeLeave(id);
+ if(m.t=='cafe_online')return send(c,{t:'cafe_online',list:[...clients.values()].filter(o=>!t.members.includes(o.id)).slice(0,30).map(o=>({id:o.id,name:o.name}))});
+ if(m.t=='cafe_invite'){const o=clients.get(m.to);
+  if(!o||t.members.includes(o.id))return err('Người này không còn online');
+  if(t.members.length>=4)return err('Bàn đã đủ 4 người');
+  if(Date.now()-(t.asked.get(o.id)||0)<10000)return err('Vừa mời rồi, chờ một chút');
+  t.asked.set(o.id,Date.now());t.invited.add(o.id);send(o,{t:'cafe_invite',from:c.name,code:t.code});return showCafe(t,'Đã mời '+o.name)}
+ if(m.t=='cafe_order'){
+  if(!Number.isInteger(m.i)||m.i<0||m.i>=SO_MON)return;
+  if(t.orders.get(id)?.done===false)return err('Món trước đang pha, chờ chút nhé');
+  const order={i:m.i,done:false,n:crypto.randomUUID().slice(0,8)};t.orders.set(id,order);showCafe(t);
+  setTimeout(()=>{if(t.orders.get(id)===order){order.done=true;showCafe(t)}},PHA)}}
+
 const TYPES={'.html':'text/html','.js':'text/javascript','.css':'text/css'};
 const server=http.createServer((req,res)=>{
  let p=req.url.split('?')[0];if(p=='/')p='/index.html';
@@ -56,7 +88,12 @@ function next(r){const g=r.game;do g.turn=(g.turn+1)%4;while(g.passed.has(g.turn
 function handle(c,m){
  const id=c.id,r=roomOf(id),err=msg=>send(c,{t:'err',msg});
  if(m.t=='pos'){if(Number.isFinite(m.x)&&Number.isFinite(m.y))c.pos={k:String(m.k).slice(0,40),x:m.x,y:m.y,d:m.d<0?-1:1,f:['d','u','s'].includes(m.f)?m.f:'d',w:+m.w||0};return}
+ if(String(m.t).startsWith('cafe_'))return cafe(c,m);
+ if(m.t=='mic'){c.mic=!!m.on;const t=cafeOf(id);return t?showCafe(t):r&&show(r)}
+ if(m.t=='rtc'){const g=cafeOf(id)?.members||r?.seats; // chỉ chuyển tín hiệu giữa người cùng bàn/phòng
+  if(g&&g.includes(m.to)&&m.to!=id)send(clients.get(m.to),{t:'rtc',from:id,sid:c.sid,data:m.data});return}
  if(m.t=='join'){
+  if(cafeOf(id))return err('Hãy rời bàn cafe trước');
   if(r)return show(r);
   if(money(id)<STAKE)addMoney(id,20000-money(id)); // hết tiền ảo thì được tiếp vốn
   let room;const code=String(m.code||'').toUpperCase().slice(0,6);
@@ -68,8 +105,6 @@ function handle(c,m){
   room.seats.push(id);room.names[id]=c.name;return show(room)}
  if(!r)return;
  // Mic: server chỉ chuyển tín hiệu WebRTC giữa người cùng phòng, âm thanh đi thẳng giữa các máy
- if(m.t=='rtc'){if(r.seats.includes(m.to)&&m.to!=id)send(clients.get(m.to),{t:'rtc',from:id,sid:c.sid,data:m.data});return}
- if(m.t=='mic'){c.mic=!!m.on;return show(r)}
  if(m.t=='stake'){const v=m.v;
   if(r.seats[0]!=id)return err('Chỉ chủ phòng được đặt mức cược');
   if(r.game&&r.game.over==null)return err('Hết ván mới đổi được mức cược');
@@ -94,12 +129,12 @@ new WebSocketServer({server,maxPayload:16384}).on('connection',ws=>{
   const name=String(m.name||'Bạn').trim().slice(0,16)||'Bạn';
   if(!p){token=crypto.randomUUID();q('INSERT INTO players(token,name) VALUES(?,?)').run(hash(token),name);p=q('SELECT * FROM players WHERE token=?').get(hash(token))}
   else q('UPDATE players SET name=? WHERE id=?').run(name,p.id);
-  clients.get(p.id)?.ws.close(4000);
+  clients.get(p.id)?.ws.close(4000);cafeLeave(p.id);
   clients.set(p.id,c={id:p.id,sid:crypto.randomUUID().slice(0,8),mic:false,ws,name,gender:m.gender=='nam'?'nam':'nu',pos:null});
   send(c,{t:'me',id:p.id,token,money:p.money});
   const r=roomOf(p.id);if(r){r.names[p.id]=name;show(r)}
  }catch(e){console.error(e.message)}});
- ws.on('close',()=>{clearInterval(reset);if(c&&clients.get(c.id)==c){clients.delete(c.id);const r=roomOf(c.id);leave(c.id);if(r&&rooms.has(r.code))show(r)}})});
+ ws.on('close',()=>{clearInterval(reset);if(c&&clients.get(c.id)==c){clients.delete(c.id);const r=roomOf(c.id);cafeLeave(c.id);leave(c.id);if(r&&rooms.has(r.code))show(r)}})});
 setInterval(()=>{const all=[...clients.values()].filter(c=>c.pos);
  for(const c of all)send(c,{t:'world',list:all.filter(o=>o!=c&&o.pos.k==c.pos.k).slice(0,30).map(o=>({id:o.id,name:o.name,gender:o.gender,...o.pos}))})},100);
 server.listen(process.env.PORT||3000,()=>console.log('Mở http://localhost:'+(process.env.PORT||3000)));
