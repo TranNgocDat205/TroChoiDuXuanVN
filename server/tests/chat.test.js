@@ -45,4 +45,24 @@ test('chat toàn server, cùng map, cùng phòng; xác thực và giới hạn t
  a.send({t:'chat',scope:'room',text:'Trong phòng',room:'fake'});
  for(const p of [a,b])assert.equal((await p.wait(m=>m.t==='chat'&&m.text==='Trong phòng')).room,room.code);
  await sleep(150);assert(!c.messages.some(m=>m.t==='chat'&&m.text==='Trong phòng'));
+
+ // Giữ giao thức cafe, ICE và ghép mic của main khi tích hợp trang bị.
+ for(const p of [a,b]){p.send({t:'leave'});await p.wait(m=>m.t==='left')}
+ for(const p of [a,b])p.send({t:'pos',k:'cafe',x:600,y:400});
+ a.send({t:'mic',on:true});
+ const nearby=await b.wait(m=>m.t==='world'&&m.list.some(o=>o.id===a.id&&o.v&&o.mic));
+ assert.equal(nearby.count,3);
+ assert(a.messages.find(m=>m.t==='me').ice.length>0);
+ a.send({t:'rtc',to:b.id,data:{test:'hello'}});
+ await b.wait(m=>m.t==='rtc'&&m.from===a.id&&m.data.test==='hello');
+ for(const p of [a,b]){p.send({t:'cafe_join',ban:1});await p.wait(m=>m.t==='cafe'&&m.ban===1)}
+ a.send({t:'pos',k:'cafe#'+a.id,x:600,y:400,look:{hand:'mai-vang'}});
+ b.send({t:'pos',k:'cafe#'+b.id,x:600,y:400});
+ await b.wait(m=>m.t==='cafe'&&m.members.some(o=>o.id===a.id)&&m.members.some(o=>o.id===b.id));
+ await sleep(1050);
+ a.send({t:'chat',scope:'map',text:'Chào cafe'});
+ await b.wait(m=>m.t==='chat'&&m.text==='Chào cafe'&&m.k==='cafe');
+ assert(!c.messages.some(m=>m.t==='chat'&&m.text==='Chào cafe'));
+ a.send({t:'cafe_order',i:0});
+ await a.wait(m=>m.t==='cafe'&&m.members.some(o=>o.id===a.id&&o.order?.i===0));
 });

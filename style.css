@@ -211,3 +211,15 @@ body.turned .gear-layout{grid-template-columns:minmax(145px,.75fr) minmax(0,1.9f
 body.turned .gear-list{grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr))}
 body.turned .map-layout{grid-template-columns:1.6fr 1fr}
 body.turned .task-pill,body.turned .game-toast{top:58px}
+
+/* Giữ nút mic của main trong HUD mới mà không làm vỡ hàng trên điện thoại. */
+@media (max-width: 760px), (max-height: 520px) {
+  header .hud-actions #nutmic { padding-inline: 6px; }
+}
+@media (max-width: 760px) {
+  .hud-identity, body.turned .hud-identity { min-width: 0; flex: 1; overflow: hidden; }
+  .hud-location #location-value { overflow: hidden; text-overflow: ellipsis; }
+  .hud-brand, body.turned .hud-brand { overflow: hidden; text-overflow: ellipsis; }
+  .quest-stat, body.turned .quest-stat { display: none; }
+  .hud-actions { flex-shrink: 0; }
+}
