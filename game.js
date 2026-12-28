@@ -456,14 +456,13 @@ const SONG=[['Mai vàng nở trước hiên nhà',[7,9,12,9,7,4]],['Đào hồng
 let li=0,ni=0,due=0,muted=false;
 const unlock=()=>{ac=ac||new AudioContext();if(ac.state!='running')ac.resume()};addEventListener('pointerdown',unlock);addEventListener('keydown',unlock);
 const mute=btn('Nhạc: bật',()=>{muted=!muted;mute.textContent='Nhạc: '+(muted?'tắt':'bật')});clock.after(mute);
-setInterval(()=>{mute.style.display=place=='stage'?'':'none';if(now()>actT)act='';if(place!='stage'){li=ni=due=0;return}if(!ac||muted||ac.state!='running'||now()<due)return;
- const notes=SONG[li][1],f=262*2**(notes[ni]/12),last=ni==notes.length-1,d=last?.85:.42;
- tone(f,d+.25,act=='đàn'?'sawtooth':'triangle',act=='đàn'?.05:.11);tone(f*2,d*.6,'sine',.025);
- if(ni%2==0){tone(f/4,.4,'sine',.14);tone(95,.18,'sine',.22)}if(act=='trống'||act=='all'){tone(150,.12,'sine',.25);if(ni%2)tone(1100,.03,'square',.02)}
- due=now()+d*1000;if(++ni>=notes.length){ni=0;li=(li+1)%SONG.length;if(!li)due+=1200}},60);
-const sky0=sky;sky=t=>{sky0(t);if(place!='stage')return;const c=main,W=cv.width,H=cv.height,words=SONG[li][0].split(' ');g=main;c.setTransform(1,0,0,1,0,0);
- const z=Math.min(W/19,H/22),y=document.body.classList.contains('touch')?z*3.2+headPx*H/cv.clientHeight:H-z*1.2;box(W*.02,y-z*2.1,W*.96,z*2.9,z/2,'#000a');T('Xuân sum vầy'+(muted?' (đang tắt nhạc)':''),W/2,y-z*1.1,z*.6,'#ffd45c');
- c.font=`700 ${z*.85}px 'Be Vietnam Pro',sans-serif`;c.textAlign='left';let a=(W-c.measureText(words.join(' ')).width)/2;words.forEach((w,i)=>{c.fillStyle=i<ni?'#ff8fb3':'#fff';c.fillText(w,a,y);a+=c.measureText(w+' ').width})};
+// Nhạc sân khấu: trình phát YouTube, hiện khi vào khu biểu diễn, tự tắt khi rời đi
+const NHAC='gyoXuN_B7BI';let tv=null;
+setInterval(()=>{const o=place=='stage';mute.style.display=o?'':'none';if(now()>actT)act='';
+ if(o&&!muted&&!tv){tv=el('iframe','position:fixed;right:10px;bottom:170px;z-index:6;width:240px;height:200px;border:3px solid #ffc83d;border-radius:12px;background:#000');
+  tv.title='Nhạc sân khấu';tv.allow='autoplay; encrypted-media';tv.referrerPolicy='strict-origin-when-cross-origin';
+  tv.src=`https://www.youtube.com/embed/${NHAC}?autoplay=1&loop=1&playlist=${NHAC}&playsinline=1`;document.body.append(tv)}
+ else if((!o||muted)&&tv){tv.remove();tv=null}},200);
 const coarse=matchMedia('(pointer: coarse)');document.body.classList.toggle('touch',coarse.matches);
 addEventListener('pointerdown',e=>{if(e.pointerType=='touch')document.body.classList.add('touch')},true);
 const joy=el('div',''),knob=el('div','');joy.id='joy';knob.id='knob';joy.setAttribute('aria-label','Cần di chuyển');joy.append(knob);document.querySelector('nav').prepend(joy);
