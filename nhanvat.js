@@ -1,5 +1,6 @@
 // Bộ nhân vật chibi trang phục Việt: một khung vẽ chung, mỗi người chỉ khai báo tóc, áo, mũ, đồ cầm.
 // Khung hình: rộng -70..70, cao -175..5, bàn chân ở gốc (0, 0).
+let veVatPham;
 const veChibi=(()=>{
 const VIEN='#4b2622',DA='#ffe3cf',HONG='#ff8f8f',VANG='#ffd45c';
 // pha màu: am > 0 sáng hơn, am < 0 tối hơn
@@ -15,6 +16,16 @@ const sen=(x,y,k=1)=>`<g transform="translate(${x} ${y}) scale(${k})">`+p('M0 6Q
 // đồ cầm tay, gốc toạ độ là bàn tay
 const DO={
  dao:()=>n('M0 8Q4-14-2-34M1-10L13-24M1-20L-10-32','#7a4a30',3.4)+hoa(-2,-36,5,'#ff8fb3')+hoa(14,-26,4.6,'#ff7aa5')+hoa(-11,-33,4,'#ffb3cb')+hoa(5,-12,3.8,'#ff8fb3')+e(9,-17,2.4,2.4,'#ff6b98')+e(-6,-23,2,2,'#ff6b98'),
+ mai:()=>n('M-1 9Q3-17-2-38M0-11L15-27M0-22L-13-33','#765137',3.4)+hoa(-2,-39,5.5,'#ffdb47','#df7c16')+hoa(15,-28,5,'#ffe064','#df7c16')+hoa(-13,-34,5,'#ffcf38','#df7c16')+hoa(8,-15,4,'#ffe36e','#df7c16'),
+ bouquet:()=>n('M-2 8L-12-27M-2 8L3-33M-2 8L14-24','#568b4b',3)+p('M-14-22L15-22L4 10L-8 10Z','#f5d0a7',2)+m('M-14-22L2-11L15-22L4 10L-8 10Z','#d98981')+n('M-8 0Q2 8 8 0','#b52d47',2.3)+hoa(-13,-28,6,'#ffd84d')+hoa(1,-34,7,'#ff779e')+hoa(13,-24,5.5,'#fff4b8')+hoa(-1,-22,5,'#f9a9c7'),
+ banhgoi:()=>p('M-13-23H13V2H-13Z','#5f9d48',2.4)+m('M-13-5H13V2H-13Z','#3f7136')+n('M-4-23V2M5-23V2M-13-14H13M-13-6H13','#f5deb2',2.5),
+ mut:()=>p('M-15-24H15L13 5H-13Z','#b92d3c',2.4)+p('M-16-27H16V-17H-16Z','#e44d4c',2)+n('M0-27V5','#f7d579',3)+hoa(0,-9,4,'#ffd45c'),
+ fruit:()=>p('M-16-12H16L11 12H-11Z','#bc8652',2.5)+n('M-11-11Q0-36 11-11','#7e5130',3)+[-9,1,10].map((a,i)=>t(a,-14-(i%2)*5,6,'#ffac32',1.4)).join('')+n('M-12-5H12M-9 3H9','#e4b977',1.8),
+ fruitmix:()=>p('M-17-12H17L11 12H-11Z','#c08f58',2.5)+n('M-12-11Q0-38 12-11','#805434',3)+t(-11,-14,7,'#79a94e',1.4)+t(3,-23,8,'#f5c246',1.4)+t(12,-14,7,'#e85958',1.4)+t(0,-12,6,'#ef9c2f',1.4)+n('M-12-5H12M-9 3H9','#e4b977',1.8),
+ banhmi:()=>`<g transform="rotate(-28)">`+p('M-12-29Q0-39 12-29L12 6Q0 16-12 6Z','#dca047',2.4)+n('M-7-24L7-18M-7-13L7-7','#f6d793',3)+p('M-13 1H13L11 14H-11Z','#fff0ca',1.8)+'</g>',
+ tra:()=>p('M-11-23H11L8 8H-8Z','#dcaa78',2)+p('M-13-25H13V-19H-13Z','#fff4df',1.8)+p('M-10-10H10V1H-10Z','#db5753',1.8)+n('M3-24L7-35','#964333',2.7),
+ water:()=>p('M-12-18H11L8 9H-9Z','#9f7547',2.4)+e(-.5,-18,11,4,'#8bd8ed')+n('M9-16L15-29','#784e2b',3.5),
+ wood:()=>[-6,1,8].map((x,i)=>p(`M${x-3} -31L${x+4} -30L${x+5} 9L${x-3} 8Z`,'#a77744',2)).join('')+n('M-11-8L14-6M-11 0L14 2','#f0d19b',2),
  lixi:()=>`<g transform="rotate(10)">`+p('M-9-24h19v27h-19Z','#e8273a',2.4)+m('M-9-24h19l-9.5 9Z','#b9152a')+e(.5,-10,5,5,VANG)+hoa(.5,-10,2.2,'#e8273a','#fff3a0')+'</g>',
  chongchong:()=>n('M0 8L2-30','#a86b3c',3)+['#ff5a6e','#ffd23f','#3cc8b4','#5a9bff'].map((c,i)=>`<g transform="translate(2 -32) rotate(${i*90+18}) scale(.8)">`+p('M0 0Q3-16 17-15Q14-3 0 0Z',c,2)+'</g>').join('')+t(2,-32,3,'#fff',2),
  but:()=>n('M-3 10L8-26','#b87a3c',3.6)+p('M-3 9l-5 13 10-9Z','#2b2b33',2)+e(8,-27,2.4,2.4,'#e8273a'),
@@ -30,6 +41,8 @@ const OM={
  trong:()=>n('M-15-58Q0-66 15-58','#ffd45c',3)+p('M-22-46v18q22 13 44 0v-18Z','#e23a3a')+n('M-21-34q21 12 42 0','#ffd45c',2.4)+`<ellipse cx="0" cy="-46" rx="22" ry="8" fill="#fff0cf" stroke="${VIEN}" stroke-width="2.6"/>`+e(0,-46,8,3,'#e8b45c')+n('M-27-40L-9-52M27-40L9-52','#a86b3c',4)+e(-8,-53,3,3,'#e23a3a')+e(8,-53,3,3,'#e23a3a'),
  hoa:()=>p('M-22-42h44l-6 22q-16 7-32 0Z','#d9a05a')+n('M-19-34h38M-17-27h34M-10-41l3 21M10-41l-3 21','#a86b3c',1.5)+[[-16,-46],[-6,-51],[6,-51],[16,-46],[0,-44],[-10,-42],[10,-42]].map((q,i)=>hoa(q[0],q[1],4.6,i%3?'#ffd23f':'#ffe36e','#e8701a')).join('')+m('M-22-48q-7-4-6-10q7 2 6 10ZM22-48q7-4 6-10q-7 2-6 10Z','#5fb35a')};
 
+// Icon dùng cùng đường nét vẽ thật của đồ đang cầm, không phải emoji hay ảnh rời.
+veVatPham=cam=>DO[cam]?'<svg xmlns="http://www.w3.org/2000/svg" viewBox="-27 -48 54 73" width="100%" height="100%" aria-hidden="true">'+DO[cam]()+'</svg>':'';
 let dem=0;
 return(o,f=-1,mat='d',nham=0)=>{
  const id='c'+(++dem),w=f<0?0:Math.sin(f*Math.PI/4),lung=mat=='u',ben=mat=='s',lech=ben?9:0;

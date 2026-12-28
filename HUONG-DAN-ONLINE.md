@@ -17,3 +17,64 @@ Database là file `server/data.db` (tự tạo): bảng `players` (tên, ví onl
 
 Đưa lên mạng: cần host chạy được Node và giữ được WebSocket (Render, Railway, VPS...). GitHub Pages không chạy được server.
 Host không có ổ đĩa lưu lâu dài sẽ mất database khi khởi động lại; trỏ biến môi trường `DB` vào ổ đĩa bền.
+
+## Chat văn bản giữa người chơi
+
+Sau khi chọn nhân vật và đóng lời chào đầu game, bấm **Chat** trên thanh công cụ (hoặc phím Enter trên máy tính). Nhập nội dung rồi bấm **Gửi** hoặc Enter trong ô nhập tin. Bấm Đóng hoặc Esc để trở lại trò chơi.
+
+- **Toàn server:** mọi người đang kết nối đều nhận được thông báo.
+- **Cùng bản đồ:** chỉ người đang ở cùng cảnh với bạn nhận tin, kể cả Ngọ Môn, Chợ Bến Thành và từng căn nhà.
+- **Phòng bài:** chỉ thành viên phòng Tiến Lên hiện tại nhận tin. Nút Chat cũng có ngay trong màn hình phòng.
+- Tin mới hiện trong khung trò chuyện; nếu đang ở cùng map thì có bong bóng trên đầu nhân vật. Khi đóng khung, nút Chat hiển thị số tin chưa đọc.
+- Giới hạn 200 ký tự/tin, cách nhau ít nhất 1 giây. Tin được truyền trực tiếp qua WebSocket, lưu tối đa 100 tin trong bộ nhớ mỗi trình duyệt và không lưu vào SQLite. Không cần mở mic.
+- Nếu chỉ mở index.html hoặc dùng GitHub Pages, vẫn chơi được offline, mua và trang bị đồ, đi hai map mới, nhưng không có chat online.
+
+Để thử nhiều cửa sổ trên cùng máy: mở http://localhost:3000/?1 và http://localhost:3000/?2, chọn tên khác nhau, bấm Chat và gửi tin. Để kiểm tra kênh cùng bản đồ, đưa một nhân vật vào Ngọ Môn, để nhân vật còn lại ngoài phố, rồi gửi tin riêng trong kênh Cùng bản đồ.
+
+Kiểm thử tự động chat (đã cài npm install trong server):
+
+    npm test
+
+## Khám phá hai bản đồ mới
+
+- **Ngọ Môn – Huế:** đi đến chính giữa phía trước cổng Ngọ Môn, theo biển chỉ dẫn “Vào Ngọ Môn”, bấm E hoặc nút tương tác. Tham quan sảnh cung đình, khu trưng bày và trò chuyện với hướng dẫn viên, người giữ di tích, cô gái áo dài.
+- **Chợ Bến Thành – Sài Gòn:** đi đến chính giữa trước cổng chợ, theo biển “Vào Chợ Bến Thành”, bấm E hoặc nút tương tác. Bên trong có sáu quầy: bánh mứt, trái cây, vải áo dài, quà lưu niệm, hoa Tết và ẩm thực. Đứng phía trước quầy và bấm E để mở cửa hàng.
+- Cả hai bản đồ dùng phím WASD/phím mũi tên hoặc joystick. Đi xuống cuối bản đồ tới biển “LỐI RA”, bấm E hoặc nút tương tác để quay lại ngay trước cửa tương ứng của thành phố.
+- Bản đồ là thiết kế minh họa trò chơi, không tái hiện chính xác sơ đồ thực tế. Các quầy có cửa hàng để mua bằng lì xì trong game; vật phẩm có thể trang bị lên nhân vật.
+
+
+## Bản nâng cấp giao diện và trang bị
+
+- Thanh trên hiển thị khu đang đứng, ví lì xì, tiến độ 7 NPC, giờ trong game và trạng thái online.
+- **Bản đồ (M)** mở sơ đồ cảnh hiện tại, vị trí nhân vật và gợi ý đường đi.
+- **Túi đồ (I)** mở kho trang bị, xem trước nhân vật; các món đã mua có thể trang bị hoặc cất bất cứ lúc nào.
+- **Chat (Enter)** gửi tin nhắn văn bản. **Menu** tập hợp các chức năng cũ: hướng dẫn, đổi nhân vật, chơi chung, tua giờ, nhạc, nhà và cửa hàng, toàn màn hình.
+- Trong Menu có hai chế độ hiệu ứng: **Đầy đủ** và **Nhẹ**. Chế độ Nhẹ giảm hiệu ứng trang trí, pháo hoa và hoạt ảnh giao diện. Cài đặt nhạc/hiệu ứng được lưu.
+- Điện thoại dùng joystick và nút tương tác như trước. Menu, bản đồ, túi đồ và cửa hàng có bố cục thích ứng.
+
+### Mua đồ ở chợ Bến Thành
+
+Tiến đến trước quầy, bấm E (điện thoại bấm nút tương tác), chọn **Mua & trang bị**. Tiền lì xì sẽ bị trừ đúng giá, món đồ vào kho và tự trang bị. Mua một lần; đổi qua lại hoặc cất miễn phí. Có thể cầm một món, mặc một bộ áo dài và đội một mũ cùng lúc.
+
+| Quầy | Vật phẩm | Giá lì xì |
+|---|---|---|
+| Bánh & mứt | Bánh chưng / Hộp mứt xuân | 8.000đ / 12.000đ |
+| Trái cây | Giỏ quýt / Giỏ ngũ quả | 9.000đ / 18.000đ |
+| Vải & áo dài | Áo dài son / Áo dài ngọc | 24.000đ / 24.000đ |
+| Quà lưu niệm | Nón lá / Quạt gấm | 13.000đ / 11.000đ |
+| Hoa Tết | Cành mai vàng / Cành đào hồng / Bó hoa xuân | 10.000đ / 10.000đ / 15.000đ |
+| Ẩm thực | Bánh mì Sài Gòn / Ly trà xuân | 6.000đ / 5.000đ |
+
+- Khi đang cầm vật nhiệm vụ (nước, củi, bánh), vật nhiệm vụ được hiển thị ưu tiên. Hoàn thành nhiệm vụ sẽ thấy lại món cầm tay đã trang bị.
+- Kho cá nhân và ví lì xì tiếp tục dùng dữ liệu lưu tại trình duyệt như bản gốc. Bản nâng cấp tương thích dữ liệu lưu cũ ở URL chính. Các URL thử nghiệm /?1, /?2... giờ có dữ liệu cá nhân độc lập.
+- Online: máy chủ kiểm tra mã trang bị/ô trang bị hợp lệ và chuyển ngoại hình tới người cùng cảnh. Dữ liệu sở hữu và ví lì xì cá nhân chưa được kiểm chứng/lưu trên server. Ví Tiến Lên online là ví riêng như bản trước; không dùng nó để mua đồ ở chợ.
+- Mọi giá chỉ là tiền ảo trong game, vật phẩm mang tính trang trí (không tiêu hao khi cầm).
+
+### Kiểm thử
+
+Trong thư mục server:
+
+    npm install
+    npm test
+
+Các bài kiểm thử gồm phân luồng chat, mã ngoại hình gửi qua WebSocket, mua đồ đủ/thiếu tiền, không mua trùng, trang bị ba ô, lọc dữ liệu không hợp lệ và khôi phục kho. Đã thử nghiệm luồng mua hàng, đổi/cất đồ, reload, chat và menu trên Chromium (máy tính và màn hình cảm ứng ngang mô phỏng).
