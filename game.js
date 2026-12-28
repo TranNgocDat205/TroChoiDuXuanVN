@@ -114,9 +114,7 @@ function talk(){const i=near();if(i<0||open)return;const n=N[i];
  show(n.n,n.q,[...n.a.map((a,j)=>[a,()=>j==n.ok?win(i,n.y):show(n.n,'Chưa đúng rồi, thử lại nhé!',[['Thử lại',()=>{close();talk()}]])]),['Để sau',close]])}
 const map={ArrowLeft:'l',ArrowRight:'r',a:'l',d:'r'};
 onkeydown=e=>{const k=map[e.key];if(k){keys[k]=1;e.preventDefault()}if(e.key.toLowerCase()=='e')talk();if(e.key=='Escape')close()};
-// Bật Caps Lock hay giữ Shift thì phím chữ thành chữ hoa; bộ gõ tiếng Việt có khi báo 'Process' nên phải xem mã phím
-const phim=e=>{const k=e.key||'';return k.length==1?k.toLowerCase():/^(Process|Unidentified|Dead)$/.test(k)&&/^Key[A-Z]$/.test(e.code)?e.code[3].toLowerCase():k};
-onkeyup=e=>{const k=map[phim(e)];if(k)keys[k]=0};onblur=()=>keys.l=keys.r=0;
+onkeyup=e=>{if(map[e.key])keys[map[e.key]]=0};onblur=()=>keys.l=keys.r=0;
 ['l','r'].forEach(k=>{const b=$(k);b.onpointerdown=()=>keys[k]=1;b.onpointerup=b.onpointerleave=b.onpointercancel=()=>keys[k]=0;b.oncontextmenu=e=>e.preventDefault()});
 $('t').onclick=talk;
 const npcTalk=talk,visited=new Set();
@@ -289,7 +287,7 @@ spot=()=>{if(room)return roomSpot();
  if(near4(TM,60))return['Trộm xoài',()=>{const m=mango.find(m=>m.off<=0);if(!m)return bubble('Hết xoài rồi, chờ tí!');m.off=20000;money+=5000;hud();bubble('Xoài ngon! +5.000đ');if(!nap||Math.random()<.25){dog.chase=4500;bubble('Chó thấy rồi, chạy mau!')}}];
  return['Đi dạo',()=>{}]};
 Object.assign(map,{ArrowUp:'u',ArrowDown:'d',w:'u',s:'d'});
-onkeydown=e=>{if(e.ctrlKey||e.altKey||e.metaKey)return;const p=phim(e),k=map[p];if(k&&!open){keys[k]=1;e.preventDefault()}if(!e.repeat&&p=='e')talk();if(e.key=='Escape')close()};
+onkeydown=e=>{const k=map[e.key];if(k&&!open){keys[k]=1;e.preventDefault()}if(!e.repeat&&e.key.toLowerCase()=='e')talk();if(e.key=='Escape')close()};
 ['▲','▼'].forEach((l,i)=>{const b=btn(l,()=>{}),k='ud'[i];b.setAttribute('aria-label',i?'Đi xuống':'Đi lên');b.onpointerdown=()=>keys[k]=1;b.onpointerup=b.onpointerleave=b.onpointercancel=()=>keys[k]=0;b.oncontextmenu=e=>e.preventDefault();$('l').parentNode.append(b)});
 $('l').parentNode.querySelectorAll('button').forEach(b=>b.style.minWidth='52px');
 addEventListener('blur',()=>keys.u=keys.d=0);
@@ -392,7 +390,7 @@ function villageBg(){R(0,0,VW,VH,G(0,110,0,VH,'#a9d66a','#6fae45'));R(0,0,VW,130
 station=()=>{const k=Math.min(s*Math.min(devicePixelRatio||1,1.5),1.8);g.drawImage(cached('st'+k,0,0,900,700,k,stationBg),0,0,900,700);person(250,'',1,0,{n:9},last);box(160,192,180,48,5,'#7a4626');T('QUẦY VÉ',250,224,22,'#ffd45c');newBus(540,430,'#e0182d');T('Xe về quê',640,450,18,'#fff');newBus(70,430,'#2a9d55')};
 village=t=>{const k=Math.min(s*Math.min(devicePixelRatio||1,1.5),1.8);g.drawImage(cached('vl'+k,0,0,VW,VH,k,villageBg),0,0,VW,VH);
  for(let i=0;i<9;i++){const a=(i*210+t*.01)%1900-50;[[0,0,24],[22,-7,20],[42,1,18]].forEach(p=>E(a+p[0],30+i%3*18+p[1],p[2],p[2]*.5,'#fffc'))}
- danVit(t);
+ for(let i=0;i<3;i++){const a=650+i*55+Math.sin(t/900+i*2)*28,b=594+i*11;E(a,b+9,18,3,'#fff5');E(a,b,14,9,'#fff');E(a+11,b-9,6,6,'#fff');P([[a+16,b-10],[a+24,b-8],[a+16,b-6]],'#ffae1a');C(a+13,b-11,1.3,'#111')}
  const q=Math.sin(t/700)*3,H='#5d5d6a';E(455,452,75,9,'#0003');[405,425,480,500].forEach(a=>{box(a,418,12,32,4,'#484852');box(a,443,13,8,2,'#222')});L([[392,400],[378,425],[383+q*2,440]],4,H);E(450,412,65,33,H);E(440,400,42,14,'#70707e');E(522,398+q,25,21,H);E(537,410+q,15,11,'#8a7f86');C(532,410+q,2,'#222');C(544,410+q,2,'#222');E(503,386+q,11,5,H,-.5);C(526,393+q,3.5,'#111');C(527,392+q,1,'#fff');
  [-1,1].forEach(d=>L([[515+d*9,382+q],[515+d*32,366+q],[515+d*28,348+q]],5,'#e8e0cc'));g.save();g.beginPath();g.rect(380,300,100,86);g.clip();tuong({n:11},432,394,.62,t);g.restore();
  person(310,'',1,0,{n:7},t);person(365,'',-1,0,{n:8},t);for(let i=0;i<14;i++){const a=(rnd(i)*VW+t*.03)%VW,b=250+rnd(i+4)*800+Math.sin(t/300+i)*20,w=2+Math.abs(Math.sin(t/70+i))*5;E(a-w,b,w,4,'#ffd60a');E(a+w,b,w,4,'#ff9dbf')}
@@ -479,10 +477,6 @@ const release=()=>{jid=null;knob.style.transform='';keys.l=keys.r=keys.u=keys.d=
 joy.onpointerdown=e=>{e.preventDefault();jid=e.pointerId;joy.setPointerCapture(jid);steer(e)};
 joy.onpointermove=e=>{if(e.pointerId==jid)steer(e)};joy.onpointerup=joy.onpointercancel=joy.onlostpointercapture=release;joy.oncontextmenu=$('t').oncontextmenu=e=>e.preventDefault();
 addEventListener('blur',release);
-// Nút hành động: khi ngón kia còn giữ cần hoặc ngón chạm hơi trượt, trình duyệt không tạo 'click', nên phải tự nhận lúc nhấc ngón
-$('t').addEventListener('pointerup',e=>{if(e.pointerType!='touch')return;const r=$('t').getBoundingClientRect(),d=24;
- if(e.clientX>r.left-d&&e.clientX<r.right+d&&e.clientY>r.top-d&&e.clientY<r.bottom+d)talk()});
-$('t').addEventListener('touchend',e=>e.preventDefault(),{passive:false}); // không để 'click' tới sau bấm nhầm vào màn vừa mở
 setInterval(()=>{if(open&&jid!=null)release();document.body.classList.toggle('busy',open);$('t').classList.toggle('idle',$('t').textContent=='Đi dạo')},100);
 station=()=>{const k=Math.min(s*Math.min(devicePixelRatio||1,1.5),1.8),t=last;g.drawImage(cached('st'+k,0,0,900,700,k,stationBg),0,0,900,700);
  box(150,104,200,166,8,'#1f6f68');box(164,126,172,96,4,G(0,126,0,222,'#ffe9b8','#d9a868'));
@@ -573,7 +567,7 @@ function bgLoop(t){requestAnimationFrame(bgLoop);if(login.style.display=='none')
 requestAnimationFrame(bgLoop);
 const INFO=`<h3>Giới thiệu</h3><p><b>Du xuân Việt Nam</b> là trò chơi dạo Tết qua Hà Nội, Huế, Hội An, Sài Gòn và một làng quê, với bánh chưng, lì xì, đào mai, múa lân và pháo hoa.</p>
 <p>Dự án do <b>TranNgocDat</b> tạo, <b>chỉ nhằm mục đích giải trí</b>. Tiền, vé xe và cá cược trong game đều là ảo, không đổi được thành tiền thật. Game không khuyến khích cờ bạc; ngoài đời, đá gà, bầu cua hay đánh bài ăn tiền là trái luật.</p>`;
-const HOW=[['Điều khiển',['Máy tính: phím mũi tên hoặc WASD để đi, phím E (hoặc nhấp nút góc phải) để tương tác.','Điện thoại: game tự xoay ngang. Kéo cần tròn bên trái để đi, bấm nút tròn bên phải để tương tác.','Nút “Mic” ở thanh trên: bật để nói chuyện với người đang đứng gần. Đứng cạnh nhau nghe rõ nhất, đi xa thì nhỏ dần.']],
+const HOW=[['Điều khiển',['Máy tính: phím mũi tên hoặc WASD để đi, phím E (hoặc nhấp nút góc phải) để tương tác.','Điện thoại: game tự xoay ngang. Kéo cần tròn bên trái để đi, bấm nút tròn bên phải để tương tác.']],
 ['Kiếm lì xì',['Trò chuyện với người có dấu “!” và trả lời đúng.','Đứng trước cửa 5 ngôi nhà để vào: thắp hương, ăn bánh chưng, chúc Tết.','Nhà Lộc và nhà An có máy game: rắn săn mồi, xếp gạch, lật hình.']],
 ['Nhà và cửa hàng',['Bấm nút ở thanh trên để mua đồ, sơn tường và kéo thả bày trí.']],
 ['Khám phá',['Đi thẳng lên phía bắc để tới Bến xe Miền Đông, mua vé rồi lên xe đỏ về quê.','Ở quê: chúc ông bà, vỗ về trâu, vào sới chọi gà, ngồi chiếu đánh Tiến Lên (thua mất 5.000đ, thắng ăn 15.000đ tiền ảo).','Đi tiếp sang phải và xuống dưới làng để gặp đình làng, chợ quê, chiếu Bầu Cua, cây đa và bến đò.','Từ làng, đi hết đường ngang sang trái để ra quốc lộ xem xe máy chở đồ về quê, bé Vy đứng bên đường.','Trong làng có Cafe Quê (bên phải dãy sạp): có 6 bàn, vào ngồi, mời bạn đang online, gọi nước và tán gẫu, mỗi bàn tối đa 4 người.','Đi hết đường ngang sang phải để tới khu văn nghệ. Sau 18h chọn tiết mục để xem.','Bấm đồng hồ để tua 2 giờ. Đúng 12 giờ đêm có pháo hoa, nhớ đứng ngoài trời.']],
