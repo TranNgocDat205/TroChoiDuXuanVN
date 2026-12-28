@@ -15,8 +15,8 @@ const mapButton=action('Bản đồ',()=>duBanDo.mo());mapButton.id='map-btn';ma
 const micButton=$('nutmic');actions.append(mapButton,bag,chat,micButton,menuButton);header.replaceChildren(identity,h,status,actions);
 const taskPill=make('div','task-pill');taskPill.hidden=true;header.after(taskPill);
 const toast=make('div','game-toast');toast.hidden=true;toast.setAttribute('role','status');document.body.append(toast);let toastTimer;
-window.duToast=(txt,kind='')=>{
- clearTimeout(toastTimer);toast.textContent=txt;toast.dataset.kind=kind;toast.hidden=false;toastTimer=setTimeout(()=>{toast.hidden=true},3000)
+window.duToast=(txt,kind='',ms=3000)=>{
+ clearTimeout(toastTimer);toast.textContent=txt;toast.dataset.kind=kind;toast.hidden=false;toastTimer=setTimeout(()=>{toast.hidden=true},ms)
 };
 
 // Menu giữ tất cả tác vụ cũ; không mất chức năng khi thu gọn thanh HUD.

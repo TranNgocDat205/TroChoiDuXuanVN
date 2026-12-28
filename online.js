@@ -11,7 +11,7 @@ function connect(){
  ws.onopen=()=>{wasOn=true;khoiDongThoai();last='';lastProfile='';send({t:'hello',token:localStorage.getItem(KEY),name:pname,gender})};
  ws.binaryType='arraybuffer';ws.onmessage=e=>{if(typeof e.data!='string')return ngheVong(e.data);const m=JSON.parse(e.data);
   if(m.t=='world'){window.duPresence.count=m.count||1;window.duPresence.near=m.list.length;const old=new Map(others.map(o=>[o.id,o]));others=m.list.map(o=>({...o,sx:old.get(o.id)?.sx??o.x,sy:old.get(o.id)?.sy??o.y}));if(!nhom())syncVoice();return}
-  if(m.t=='me'){myId=m.id;myMoney=m.money;window.duPresence.connected=true;try{localStorage.setItem(KEY,m.token)}catch{};if(m.ice)ICE.iceServers=m.ice;send({t:'pos',...here(),d:dir,f:face,w:walk||0,look:gear.equip,task:hold});chatStatus()}
+  if(m.t=='me'){myId=m.id;myMoney=m.money;window.duPresence.connected=true;biThay=false;if(m.thoai!==2)baoNhanh('Máy chủ đang chạy bản cũ nên mic có thể không nghe được. Hãy tắt máy chủ rồi chạy lại npm start.',9000);try{localStorage.setItem(KEY,m.token)}catch{};if(m.ice)ICE.iceServers=m.ice;send({t:'pos',...here(),d:dir,f:face,w:walk||0,look:gear.equip,task:hold});chatStatus()}
   if(m.t=='chat'){receiveChat(m);return}
   if(m.t=='chat-error'){chatError(m.msg);return}
   if(m.t=='room'){if(!ban?.game||!m.game||String(m.game.hand)!=String(ban.game.hand))sel.clear();ban=m;ban.at=Date.now();myMoney=m.money;note='';syncVoice();chatStatus()}
@@ -26,7 +26,10 @@ function connect(){
   if(m.t=='left'){ban=null;roiNhom();chatStatus()}
   if(m.t=='err')note=m.msg;
   if(shown)draw()};
- ws.onclose=e=>{if(mic&&login.style.display=='none')bubble('Mất kết nối, mic đã tắt',2500);window.duPresence={connected:false,count:0,near:0};others=[];duBanDo.mat();ban=null;myId=null;endVoice();CAFE.left();chatError('Mất kết nối, hãy đợi kết nối lại.');note=e.code==4000?'Tài khoản đang mở ở nơi khác':'Mất kết nối, đang thử lại...';if(shown)draw();if(e.code!=4000)setTimeout(connect,2000)}}
+ ws.onclose=e=>{biThay=e.code==4000;if(login.style.display=='none'){if(biThay)baoNhanh(TRUNG,9000);else if(mic)baoNhanh('Mất kết nối, mic đã tắt',4000)}window.duPresence={connected:false,count:0,near:0};others=[];duBanDo.mat();ban=null;myId=null;endVoice();CAFE.left();chatError('Mất kết nối, hãy đợi kết nối lại.');note=e.code==4000?'Tài khoản đang mở ở nơi khác':'Mất kết nối, đang thử lại...';if(shown)draw();if(e.code!=4000)setTimeout(connect,2000)}}
+let biThay=false;const TRUNG='Người chơi này đang mở ở cửa sổ khác nên cửa sổ này bị ngắt. Muốn thử hai người trên một máy thì thêm /?2 vào cuối địa chỉ.';
+// Thông báo nổi trên mọi màn, kể cả khi đang chơi trò
+const baoNhanh=(s,ms=5000)=>window.duToast?window.duToast(s,'',ms):bubble(s,ms);
 // Cho quán cafe dùng chung kết nối và mic. Rời bàn thì tắt mic, trừ khi mic đã bật sẵn từ lúc đi dạo
 globalThis.NET={ping:id=>ping(id),xinBanDo:()=>send({t:'map'}),ready:()=>ws?.readyState==1&&myId!=null,micOn:()=>!!mic,mic:toggleMic,veNut:b=>veNut([b]),vong:()=>({nghe:nangLuong,gui:!!thu,cho:[...choNoi.keys()]}),
  // đang nối tiếng với ai đó và có người bật mic thì nhạc nền nhỏ lại (nhac.js)
@@ -71,7 +74,8 @@ function noiLai(p,id){if(peers.get(id)!=p||myId>id||p.pc.signalingState!='stable
  step(p,async()=>{p.pc.restartIce();await reply(p,id)})}
 // Độ trễ (khứ hồi) tới từng người
 const tre=new Map(),ping=id=>tre.has(id)?tre.get(id)+' ms':'';
-setInterval(async()=>{for(const [id,p] of peers){try{(await p.pc.getStats()).forEach(x=>{if(x.type=='candidate-pair'&&x.nominated&&x.state=='succeeded'&&x.currentRoundTripTime!=null)tre.set(id,Math.round(x.currentRoundTripTime*1000))})}catch(e){}}
+setInterval(async()=>{const noi=dangNoi();for(const [id,p] of peers){try{let goi=0;(await p.pc.getStats()).forEach(x=>{if(x.type=='inbound-rtp')goi+=x.packetsReceived||0;if(x.type=='candidate-pair'&&x.nominated&&x.state=='succeeded'&&x.currentRoundTripTime!=null)tre.set(id,Math.round(x.currentRoundTripTime*1000))});
+  p.im=noi.includes(id)&&goi<=(p.goi||0)?(p.im||0)+1:0;p.goi=goi}catch(e){}} // báo đã nối mà không có gói tiếng nào tới thì coi như chưa nối, chuyển sang đường vòng
  for(const e of onlineBox.querySelectorAll('[data-ping]'))e.textContent=ping(+e.dataset.ping)},2000);
 function drop(id){const p=peers.get(id);if(!p)return;p.nguon?.disconnect();tre.delete(id);peers.delete(id);p.pc.close();p.audio.remove()}
 // Mỗi cuộc nối có số riêng: tin của cuộc cũ tới trễ (mạng chậm, vừa vào ra bàn) thì bỏ, không áp nhầm vào cuộc mới
@@ -120,8 +124,9 @@ function signal({from,sid,data}){
 // ----- Đường vòng: mạng chặn nối thẳng (4G, wifi trường, công ty) thì tiếng đi qua máy chủ, vẫn chỉ tới người đang ở cạnh -----
 // Người nghe nhờ máy chủ chuyển tiếng của ai chưa nối thẳng được; nối thẳng xong thì thôi nhờ. Tiếng 16 kHz nén mu-law, mỗi gói 40 ms.
 const choNoi=new Map(),loaVong=new Map();let thu=null,vongDen=0,nangLuong=0; // choNoi: id -> lúc bắt đầu đợi nối thẳng
-const noiThang=id=>peers.get(id)?.pc.connectionState=='connected';
-setInterval(()=>{if(myId==null)return choNoi.clear();const n=nhom(),ds=(n?n.filter(s=>s.id!=myId&&s.online&&s.mic):others.filter(o=>o.v&&o.mic)).map(s=>s.id);
+const noiThang=id=>{const p=peers.get(id);return p?.pc.connectionState=='connected'&&!(p.im>1)};
+const dangNoi=()=>{const n=nhom();return(n?n.filter(s=>s.id!=myId&&s.online&&s.mic):others.filter(o=>o.v&&o.mic)).map(s=>s.id)}; // những người đang bật mic mà mình nghe được
+setInterval(()=>{if(myId==null)return choNoi.clear();const ds=dangNoi();
  for(const id of [...choNoi.keys()])if(!ds.includes(id)||noiThang(id))choNoi.delete(id);
  for(const id of ds){if(noiThang(id))continue;if(!choNoi.has(id))choNoi.set(id,now());if(now()-choNoi.get(id)>1500)send({t:'vong',id})}
  for(const [id,l] of loaVong)if(now()-l.luc>4000){l.loa.disconnect();loaVong.delete(id)}
@@ -145,22 +150,37 @@ function ngheVong(d){const id=new DataView(d).getUint32(0),o=nhom()?null:others.
 function setMic(stream){
  ngungThu();mic?.getTracks().forEach(t=>t.stop());mic=stream;
  if(mic){const t=mic.getAudioTracks()[0];t.contentHint='speech';t.onended=()=>{if(track()==t)tatMic()}} // rút tai nghe giữa chừng
- veNut();
+ veNut();doTieng();
  for(const p of peers.values())p.pc.getTransceivers()[0]?.sender.replaceTrack(track()).catch(()=>{});
  send({t:'mic',on:!!mic})}
 function tatMic(){micNgoai=false;setMic(null);CAFE.redraw();if(shown)draw()}
-function baoMic(loi){if(CAFE.seated())CAFE.err(loi);else if(shown){note=loi;draw()}else if(open)bubble('Mic: '+loi,3500);else talkBox('Mic',loi)}
+function baoMic(loi){if(CAFE.seated())CAFE.err(loi);else if(shown){note=loi;draw()}else if(open)baoNhanh('Mic: '+loi,7000);else talkBox('Mic',loi)}
+// Mở bằng http://<IP> thì trình duyệt cấm mic: chỉ sang bản https của cùng máy chủ
+let diaChiMic='';if(location.protocol=='http:'&&!isSecureContext)fetch('/mic-https').then(r=>r.json()).then(({cong})=>{if(!cong)return;diaChiMic=`https://${location.hostname}:${cong}/${location.search}`;
+ const c=document.querySelector('#card9');if(c&&login.style.display!='none'){const a=el('a','display:block;margin-top:8px;font-size:13px;line-height:1.4;color:#8c1420','Muốn nói chuyện bằng mic? Bấm vào đây để vào bằng https. Trình duyệt cảnh báo thì chọn Nâng cao rồi Tiếp tục.');a.id='sang-https';a.href=diaChiMic;c.append(a)}}).catch(()=>{});
+function baoHttp(){const s='Bạn đang mở game bằng http nên trình duyệt không cho dùng mic (vẫn nghe được người khác).';if(!diaChiMic)return baoMic(s+' Hãy mở bằng https:// hoặc localhost.');
+ if(CAFE.seated()||shown||open)return baoMic(s+' Hãy vào lại bằng '+diaChiMic);
+ show('Mic',s+' Hãy chuyển sang bản https; trình duyệt cảnh báo thì chọn Nâng cao rồi Tiếp tục. Địa chỉ mới có túi đồ và lì xì riêng, bắt đầu lại từ đầu.',[['Chuyển sang https',()=>location.href=diaChiMic],['Để sau',close]])}
+// Mic có thu được tiếng không: viền nút sáng theo giọng nói, im lâu quá thì nhắc kiểm tra
+let doMic=null;function doTieng(){if(doMic){clearInterval(doMic.gio);doMic.nguon.disconnect();doMic=null;for(const b of document.querySelectorAll('#nutmic,.mic9'))b.style.boxShadow=''}
+ if(!mic)return;try{ac=ac||new AudioContext();if(ac.state!='running')ac.resume();const nguon=ac.createMediaStreamSource(mic),an=ac.createAnalyser(),b=new Float32Array(an.fftSize=1024),luc=now();let co=false,nhac=false;nguon.connect(an);
+  doMic={nguon,gio:setInterval(()=>{an.getFloatTimeDomainData(b);let m=0;for(const v of b)m=Math.max(m,Math.abs(v));if(m>.004)co=true;const k=Math.min(1,m*5);for(const n of document.querySelectorAll('#nutmic,.mic9'))n.style.boxShadow=k>.04?`0 0 0 ${(1.5+k*5).toFixed(1)}px rgba(120,230,140,.75)`:'';
+   if(!co&&!nhac&&ac.state=='running'&&now()-luc>8000){nhac=true;baoNhanh('Mic đang bật nhưng chưa thu được tiếng. Nói thử, nếu nút Mic không sáng viền thì kiểm tra mic đã chọn trong cài đặt máy.',9000)}},120)}}catch(e){console.warn('mic:',e.message)}}
+// Vừa bật mic thì cho biết có ai nghe được không
+function baoNguoiNghe(){const n=nhom(),me=here(),so=n?n.filter(s=>s.id!=myId&&s.online).length:others.filter(o=>o.k==me.k&&doTo(Math.hypot(o.x-me.x,o.y-me.y))>0).length;baoNhanh(so?`Mic đã bật, ${so} người ${n?'cùng bàn':'ở gần'} nghe được bạn`:n?'Mic đã bật, chưa có ai cùng bàn':'Mic đã bật, nhưng chưa có ai đứng gần. Lại gần nhau, trong vòng nét đứt, thì mới nghe được.',5000)}
+// Điện thoại có thể chặn tự phát tiếng tới khi người chơi chạm màn hình
+for(const k of ['pointerdown','keydown'])addEventListener(k,()=>{for(const p of peers.values())if(p.audio.paused&&p.audio.srcObject)p.audio.play().catch(()=>{});if(peers.size&&ac&&ac.state!='running')ac.resume()},true);
 async function toggleMic(){
  for(const p of peers.values())p.audio.play().catch(()=>{}); // điện thoại có thể chặn tự phát tiếng
  if(mic)return tatMic();
  if(asking)return;
- if(ws?.readyState!=1||myId==null)return baoMic('Chưa kết nối server. Hãy mở game bằng địa chỉ của server để nói chuyện.');
- if(!navigator.mediaDevices?.getUserMedia)return baoMic('Trình duyệt chỉ cho dùng mic khi mở game bằng https:// hoặc localhost');
+ if(ws?.readyState!=1||myId==null)return baoMic(biThay?TRUNG:location.protocol=='file:'?'Bạn đang mở file index.html trực tiếp nên chỉ chơi một mình. Hãy chạy máy chủ rồi mở bằng địa chỉ của máy chủ.':'Chưa kết nối được máy chủ nên chưa nói chuyện được. Game đang tự thử nối lại.');
+ if(!navigator.mediaDevices?.getUserMedia)return baoHttp();
  asking=true;veNut();let loi='';
  try{const s=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true,channelCount:1,sampleRate:48000,voiceIsolation:true}});
   if(ws?.readyState==1){micNgoai=!nhom();if(micNgoai)tamDen=now()+4500;note='';setMic(s)}else{s.getTracks().forEach(t=>t.stop());loi='Mất kết nối server, hãy bật mic lại'}}
- catch(e){loi=e.name=='NotAllowedError'?'Bạn chưa cho phép dùng mic':'Không mở được mic'}
- asking=false;veNut();if(loi)return baoMic(loi);
+ catch(e){loi=e.name=='NotAllowedError'?'Trình duyệt đang chặn mic. Bấm biểu tượng cạnh thanh địa chỉ, cho phép Micrô rồi bật lại.':e.name=='NotFoundError'?'Máy này không có mic hoặc mic chưa cắm.':e.name=='NotReadableError'?'Mic đang bị ứng dụng khác giữ (Zoom, Discord...) hoặc bị khoá trong cài đặt máy.':'Không mở được mic ('+e.name+')'}
+ asking=false;veNut();if(loi)return baoMic(loi);baoNguoiNghe();
  if(CAFE.seated())CAFE.redraw();if(shown)draw()}
 function endVoice(){micNgoai=false;if(mic)setMic(null);for(const id of [...peers.keys()])drop(id)}
 // Rời bàn hoặc phòng: ngắt tiếng với người trong nhóm; mic bật từ trước lúc vào nhóm thì để nguyên

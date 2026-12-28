@@ -6,12 +6,12 @@ Cần Node.js 22.13 trở lên.
     npm install
     npm start
 
-Mở http://localhost:3000. Máy khác cùng Wi-Fi mở http://<IP máy bạn>:3000.
+Mở http://localhost:3000. Máy khác cùng Wi-Fi mở `https://<IP máy bạn>:3443` (địa chỉ đầy đủ hiện trong cửa sổ chạy máy chủ). Lần đầu trình duyệt cảnh báo vì chứng chỉ tự tạo: bấm Nâng cao rồi Tiếp tục. Không dùng mic thì vào `http://<IP máy bạn>:3000` cũng được. Windows hỏi tường lửa thì bấm Cho phép.
 Thử 4 người trên một máy: mở 4 cửa sổ với địa chỉ /?1, /?2, /?3, /?4.
 
 Mức cược: người đứng đầu phòng (ghi "Chủ phòng") được chọn từ 1.000đ đến 1.000.000đ (chẵn nghìn) giữa các ván. Đổi mức cược thì mọi người phải bấm Sẵn sàng lại. Chủ phòng rời đi thì người kế tiếp lên thay.
 
-Mic: bấm "Bật mic" trong phòng. Trình duyệt chỉ cho dùng mic ở `https://` hoặc `localhost`, nên máy khác mở `http://<IP>:3000` sẽ nghe được nhưng không nói được; muốn nói phải chạy qua HTTPS (host như Render, Railway đã có sẵn). Server chỉ chuyển tín hiệu, âm thanh đi thẳng giữa các máy (WebRTC, STUN của Google). Một số mạng di động hoặc mạng công ty chặn kết nối thẳng, khi đó cần máy chủ TURN, khai báo khi chạy server:
+Mic: bấm "Bật mic" trong phòng. Trình duyệt chỉ cho dùng mic ở `https://` hoặc `localhost`, nên máy khác mở `http://<IP>:3000` sẽ nghe được nhưng không nói được; muốn nói thì vào `https://<IP>:3443` (đổi cổng bằng `HTTPS_PORT`, đặt 0 để tắt). Host như Render, Railway đã có sẵn HTTPS. Server chỉ chuyển tín hiệu, âm thanh đi thẳng giữa các máy (WebRTC, STUN của Google). Một số mạng di động hoặc mạng công ty chặn kết nối thẳng, khi đó cần máy chủ TURN, khai báo khi chạy server:
 
     TURN_URL=turn:ten-may-chu:3478 TURN_USER=ten TURN_PASS=matkhau npm start
 
@@ -19,7 +19,7 @@ Mic: bấm "Bật mic" trong phòng. Trình duyệt chỉ cho dùng mic ở `htt
 
 Mic trong trò chơi: trò nào cũng có nút Mic ở góc phải trên, cạnh nút rời. Nếu mạng chặn nối thẳng giữa hai máy (hay gặp ở 4G, wifi trường, công ty) thì sau khoảng 2 giây tiếng tự đi vòng qua máy chủ, không cần cài TURN; mỗi người nghe tốn khoảng 16 KB/giây băng thông máy chủ lúc có người nói. Cả nhóm phải chạy bản máy chủ mới.
 
-Mic khi đi dạo: nút "Mic: tắt/bật" trên thanh trên cùng, dùng được ở mọi nơi trong game. Người đứng cùng khu vực nghe theo khoảng cách: trong khoảng 160 (chừng 2 thân người) nghe rõ hoàn toàn, xa hơn nhỏ dần và hết hẳn ở 480 (khoảng nửa màn hình). Vừa bật mic thì có vòng tròn quanh chân cho thấy tầm nghe. Chưa bật mic vẫn nghe được người khác. Đang ngồi bàn cafe hoặc trong phòng Tiến Lên thì chỉ người cùng bàn, cùng phòng nghe thấy. Muốn đổi tầm nghe: sửa `RO`, `XA` trong `online.js` và `NOI`, `GIU` trong `server/server.js` (`NOI` và `GIU` phải lớn hơn `XA`).
+Mic khi đi dạo: nút "Mic: tắt/bật" trên thanh trên cùng, dùng được ở mọi nơi trong game. Người đứng cùng khu vực nghe theo khoảng cách: trong khoảng 160 (chừng 2 thân người) nghe rõ hoàn toàn, xa hơn nhỏ dần và hết hẳn ở 480 (khoảng nửa màn hình). Viền nút Mic sáng lên theo giọng nói là mic đang thu được tiếng. Vừa bật mic thì có vòng tròn quanh chân cho thấy tầm nghe. Chưa bật mic vẫn nghe được người khác. Đang ngồi bàn cafe hoặc trong phòng Tiến Lên thì chỉ người cùng bàn, cùng phòng nghe thấy. Muốn đổi tầm nghe: sửa `RO`, `XA` trong `online.js` và `NOI`, `GIU` trong `server/server.js` (`NOI` và `GIU` phải lớn hơn `XA`).
 
 Nhạc nền: bấm nút nốt nhạc trên thanh trên cùng để chọn bản, chỉnh âm lượng, tắt, hoặc phát lần lượt. Mỗi người tự chọn trên máy mình. Nhạc nhỏ lại khi đang nối tiếng với người bật mic, và ngừng khi xem video ở sân khấu. Thêm nhạc riêng: chép file .mp3 vào thư mục `nhac/` rồi khai báo trong `nhac/danh-sach.js` (có hướng dẫn trong file). Chỉ dùng nhạc bạn có quyền sử dụng; đưa file lên GitHub công khai cũng là phát tán.
 

@@ -75,12 +75,15 @@ function guiNhac(req,res,ten){const f=path.join(ROOT,'nhac',ten);
    if(a>b)return res.writeHead(416,{'Content-Range':`bytes */${st.size}`}).end();h['Content-Range']=`bytes ${a}-${b}/${st.size}`}
   h['Content-Length']=b-a+1;res.writeHead(h['Content-Range']?206:200,h);if(req.method=='HEAD')return res.end();
   const s=fs.createReadStream(f,{start:a,end:b});s.on('error',()=>res.destroy());res.on('close',()=>s.destroy());s.pipe(res)})}
-const server=http.createServer((req,res)=>{
+let congHttps=0; // khác 0 khi bản https đang chạy
+const traLoi=(req,res)=>{
  let p=req.url.split('?')[0];if(p=='/')p='/index.html';
+ if(p=='/mic-https')return res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store'}).end(JSON.stringify({cong:congHttps})); // trang mở bằng http://<IP> hỏi địa chỉ dùng được mic
  if(p.startsWith('/nhac/')&&p!='/nhac/danh-sach.js'){let ten='';try{ten=decodeURIComponent(p.slice(6))}catch(e){}
   return /^[^\/\\:\0]+\.(mp3|m4a|ogg)$/i.test(ten)?guiNhac(req,res,ten):res.writeHead(404).end()}
  if(p!='/nhac/danh-sach.js'&&!/^\/[\w-]+\.(html|js|css)$/.test(p))return res.writeHead(404).end(); // chỉ phát file game ở thư mục gốc
- fs.readFile(path.join(ROOT,p),(e,d)=>e?res.writeHead(404).end():res.writeHead(200,{'Content-Type':TYPES[path.extname(p)]+'; charset=utf-8','Cache-Control':'no-cache'}).end(d))});
+ fs.readFile(path.join(ROOT,p),(e,d)=>e?res.writeHead(404).end():res.writeHead(200,{'Content-Type':TYPES[path.extname(p)]+'; charset=utf-8','Cache-Control':'no-cache'}).end(d))};
+const server=http.createServer(traLoi);
 
 const clients=new Map(),rooms=new Map(); // id -> client, mã -> phòng
 const send=(c,m)=>c&&c.ws.readyState==1&&c.ws.send(JSON.stringify(m));
@@ -192,7 +195,7 @@ function handle(c,m){
  if(m.t=='play'){const e=play(r,m.cards);if(e)err(e)}
  if(m.t=='pass'&&g.table)pass(r)}
 
-new WebSocketServer({server,maxPayload:16384}).on('connection',ws=>{
+const vao=ws=>{
  let c=null,count=0;const reset=setInterval(()=>count=0,1000);
  ws.on('message',(raw,nhiPhan)=>{try{
   if(++count>120)return;if(nhiPhan)return c&&clients.get(c.id)===c&&chuyenTieng(c,raw);const m=JSON.parse(raw);
@@ -204,12 +207,19 @@ new WebSocketServer({server,maxPayload:16384}).on('connection',ws=>{
   else q('UPDATE players SET name=? WHERE id=?').run(name,p.id);
   clients.get(p.id)?.ws.close(4000);cafeLeave(p.id);
   clients.set(p.id,c={id:p.id,sid:crypto.randomUUID().slice(0,8),mic:false,ws,name,gender:m.gender=='nam'?'nam':'nu',pos:null});
-  send(c,{t:'me',id:p.id,token,money:p.money,ice:ICE});
+  send(c,{t:'me',id:p.id,token,money:p.money,ice:ICE,thoai:2});
   const r=roomOf(p.id);if(r){r.names[p.id]=name;show(r)}
  }catch(e){console.error(e.message)}});
- ws.on('close',()=>{clearInterval(reset);if(c&&clients.get(c.id)==c){clients.delete(c.id);const r=roomOf(c.id);cafeLeave(c.id);leave(c.id);if(r&&rooms.has(r.code))show(r)}})});
+ ws.on('close',()=>{clearInterval(reset);if(c&&clients.get(c.id)==c){clients.delete(c.id);const r=roomOf(c.id);cafeLeave(c.id);leave(c.id);if(r&&rooms.has(r.code))show(r)}})};
+new WebSocketServer({server,maxPayload:16384}).on('connection',vao);
 setInterval(()=>{const all=[...clients.values()].filter(c=>c.pos);
  for(const c of all)c.nhom=coNhom(c.id);ghepThoai(all);
  for(const c of all){const v=o=>cap.has(khoa(c.id,o.id)); // v: đang nối tiếng với mình
   send(c,{t:'world',count:all.length,list:all.filter(o=>o!=c&&o.pos.k==c.pos.k.split('#')[0]).sort((a,b)=>v(b)-v(a)).slice(0,30).map(o=>({id:o.id,sid:o.sid,name:o.name,gender:o.gender,mic:o.mic&&!o.nhom,v:v(o),...o.pos}))})}},100);
-server.listen(process.env.PORT||3000,()=>console.log('Mở http://localhost:'+(process.env.PORT||3000)));
+const CONG=+process.env.PORT||3000,CONG_S=process.env.HTTPS_PORT!=null?+process.env.HTTPS_PORT:CONG+443; // HTTPS_PORT=0 để tắt
+server.listen(CONG,()=>console.log('Mở http://localhost:'+CONG));
+// Bản https cho máy khác trong mạng dùng được mic. Host có sẵn https (Render, Railway) thì không cần tới, lỗi ở đây không làm hỏng game
+if(CONG_S>0&&CONG_S<65536)try{const {layCert,ipMay}=require('./https.js'),{key,cert}=layCert(),s=require('https').createServer({key,cert},traLoi),w=new WebSocketServer({server:s,maxPayload:16384}).on('connection',vao);
+ w.on('error',()=>{});s.on('error',e=>{congHttps=0;console.log('Không mở được cổng https '+CONG_S+' ('+e.code+'), máy khác vào bằng http sẽ không bật được mic')});
+ s.listen(CONG_S,()=>{congHttps=CONG_S;for(const ip of ipMay().slice(1))console.log(`Máy khác cùng Wi-Fi, dùng được mic: https://${ip}:${CONG_S} (trình duyệt cảnh báo thì bấm Nâng cao rồi Tiếp tục)`)})
+}catch(e){console.log('Không chạy được https:',e.message)}
