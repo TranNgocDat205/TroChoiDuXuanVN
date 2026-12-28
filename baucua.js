@@ -48,27 +48,43 @@ const dia=el('div',''),khay=el('div',''),to=el('div',''),noi=el('div','');dia.cl
 const ban=el('div','');ban.className='ban';const oo=BC_MAT.map((n,i)=>{const b=btn('',()=>dat(i));b.className='o';ban.append(b);return b});
 const thanh=el('div','');thanh.className='bar';trong.append(dau,dia,ban,thanh);bc.append(exitBtn('Rời chiếu',roi),trong);
 const xucxac=[0,1,2].map(()=>{const d=el('div','');d.className='xx';khay.append(d);return d});khay.append(to);
+let online=false,het=0,van=0,treo=null;
+const dem=()=>{if(!online||loi)return;const s=Math.max(0,Math.ceil((het-Date.now())/1000));
+ if(pha=='dat')noi.textContent=`Còn ${s}s đặt cược`+(tong()?`, đang đặt ${vnd(tong())}`:'');
+ if(pha=='lac')noi.textContent='Lắc lắc lắc...'};
+setInterval(dem,200);
+window.bcOnline=m=>{if(!online&&pha=='lac')return;
+ const moiVan=!online||m.round!=van;online=true;het=Date.now()+m.left;
+ if(treo&&treo.round!=m.round){pay(treo.tong);treo=null} // lỡ mất kết quả thì hoàn tiền
+ if(moiVan){van=m.round;cuoc.fill(0);loi=''}
+ pha=m.pha;
+ if(pha=='lac'){loi='';const t=tong();if(t&&t<=money&&!treo){pay(-t);cu=[...cuoc];treo={round:van,cuoc:cu,tong:t}}else if(!treo)cuoc.fill(0)}
+ if(pha=='mo'){xx=m.xx;loi=`Ra ${xx.map(d=>BC_MAT[d]).join(', ')}. `;
+  if(treo){const nhan=bcTra(treo.cuoc,xx),lai=nhan-treo.tong;if(nhan)pay(nhan);loi+=lai>0?`Bạn lời ${vnd(lai)}!`:lai==0?'Bạn hoà vốn.':`Bạn mất ${vnd(-lai)}.`;treo=null}}
+ ve();dem()};
+window.bcOff=()=>{if(!online)return;online=false;if(treo){pay(treo.tong);treo=null}moi();ve()};
 function ve(){
  dau.innerHTML=`<b>Bầu Cua. Bạn có ${vnd(money)}</b><br><small>Tiền ảo trong game. Trúng 1, 2, 3 mặt: lời gấp 1, 2, 3 lần.</small>`;
  xucxac.forEach((d,i)=>{d.innerHTML=pha=='lac'?'':BC_HINH[xx[i]]});
  to.className='to'+(pha=='lac'?' lac':pha=='mo'?' mo':'');
- oo.forEach((b,i)=>{b.innerHTML=BC_HINH[i]+BC_MAT[i]+(cuoc[i]?`<i>${cuoc[i]/1000}k</i>`:'');b.disabled=pha=='lac';b.classList.toggle('trung',pha=='mo'&&xx.includes(i));b.setAttribute('aria-label',`Đặt ${BC_MAT[i]}, đang đặt ${vnd(cuoc[i])}`)});
+ oo.forEach((b,i)=>{b.innerHTML=BC_HINH[i]+BC_MAT[i]+(cuoc[i]?`<i>${cuoc[i]/1000}k</i>`:'');b.disabled=pha=='lac'||online&&pha!='dat';b.classList.toggle('trung',pha=='mo'&&xx.includes(i));b.setAttribute('aria-label',`Đặt ${BC_MAT[i]}, đang đặt ${vnd(cuoc[i])}`)});
  noi.textContent=loi||(tong()?`Đang đặt ${vnd(tong())}`:'Chọn mức tiền rồi chạm vào con muốn đặt');
- thanh.innerHTML='';if(pha=='lac')return;
+ thanh.innerHTML='';if(pha=='lac'||online&&pha=='mo')return;
  BC_PHINH.forEach(v=>{const b=btn(vnd(v),()=>{phinh=v;ve()});b.classList.add('phinh');b.setAttribute('aria-pressed',phinh==v);thanh.append(b)});
+ if(online){thanh.append(btn('Xoá cược',()=>{moi();ve();dem()},!tong()));if(cu&&!tong())thanh.append(btn('Đặt lại như cũ',()=>{cuoc=[...cu];ve();dem()},cu.reduce((a,b)=>a+b,0)>money));return}
  if(pha=='mo'){const t=cu.reduce((a,b)=>a+b,0);thanh.append(btn('Đặt lại như cũ',()=>{cuoc=[...cu];pha='dat';loi='';ve()},money<t),btn('Ván mới',()=>{moi();ve()}))}
  else{const l=btn('Lắc',lac,!tong()||tong()>money);l.classList.add('lacbtn');thanh.append(btn('Xoá cược',()=>{moi();ve()},!tong()),l)}}
 function moi(){cuoc.fill(0);pha='dat';loi=''}
-function dat(i){if(pha=='lac')return;if(pha=='mo')moi();
- if(tong()+phinh>money)loi=money<1000?'Hết tiền rồi! Đi chúc Tết kiếm lì xì nhé.':'Không đủ tiền để đặt thêm mức này.';else{cuoc[i]+=phinh;loi='';tone(520,.07,'triangle',.05)}ve()}
+function dat(i){if(pha=='lac'||online&&pha!='dat')return;if(pha=='mo')moi();
+ if(tong()+phinh>money)loi=money<1000?'Hết tiền rồi! Đi chúc Tết kiếm lì xì nhé.':'Không đủ tiền để đặt thêm mức này.';else{cuoc[i]+=phinh;loi='';tone(520,.07,'triangle',.05)}ve();dem()}
 function lac(){const t=tong();if(pha!='dat'||!t||t>money)return;
  pay(-t); // trừ tiền ngay: rời giữa chừng vẫn mất cược
  cu=[...cuoc];pha='lac';loi='Lắc lắc lắc...';ve();const keu=setInterval(()=>tone(700+Math.random()*500,.04,'square',.02),110);
  hen=setTimeout(()=>{clearInterval(keu);xx=[0,1,2].map(()=>Math.random()*6|0);const ve9=bcTra(cu,xx),lai=ve9-t;if(ve9)pay(ve9);pha='mo';
   loi=`Ra ${xx.map(d=>BC_MAT[d]).join(', ')}. `+(lai>0?`Bạn lời ${vnd(lai)}!`:lai==0?'Bạn hoà vốn.':`Bạn mất ${vnd(-lai)}.`);tone(lai>0?880:220,.3,'triangle',.08);ve()},1500);
  lac.keu=keu}
-function vao(){open=true;keys.l=keys.r=keys.u=keys.d=0;moi();bc.style.display='block';ve()}
-function roi(){askLeave(pha=='lac'?`Nhà cái đang lắc. Rời bây giờ là mất ${vnd(cu.reduce((a,b)=>a+b,0))} đã đặt.`:'Bạn sẽ đứng dậy khỏi chiếu Bầu Cua.',()=>{clearTimeout(hen);clearInterval(lac.keu);moi();bc.style.display='none';open=false;save()})}
+function vao(){open=true;keys.l=keys.r=keys.u=keys.d=0;if(!online)moi();bc.style.display='block';ve()}
+function roi(){askLeave(pha=='lac'&&!online?`Nhà cái đang lắc. Rời bây giờ là mất ${vnd(cu.reduce((a,b)=>a+b,0))} đã đặt.`:'Bạn sẽ đứng dậy khỏi chiếu Bầu Cua.',()=>{clearTimeout(hen);clearInterval(lac.keu);if(!online||pha=='dat')moi();bc.style.display='none';open=false;save()})}
 addEventListener('keydown',e=>{if(bc.style.display!='none'){e.stopPropagation();if(e.key=='Escape')roi()}},true);
 const spotBC=spot;spot=()=>place=='village'&&Math.hypot(x-BC[0],Y-BC[1]-10)<150?['Chơi Bầu Cua',vao]:spotBC();
 }

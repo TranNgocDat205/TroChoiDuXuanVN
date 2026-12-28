@@ -7,28 +7,41 @@ const tab=Math.random().toString(36).slice(2);
 const hello=()=>send({t:'hello',token,tab,name:pending??pname,gender});
 const send=m=>ws&&ws.readyState==1&&ws.send(JSON.stringify(m));
 function connect(){
+ if(ws&&ws.readyState<2)return;
  if(!location.protocol.startsWith('http'))return;
  ws=new WebSocket(location.origin.replace(/^http/,'ws'));
  ws.onopen=()=>{wasOn=true;if(pending!=null||login.style.display=='none')hello()};
  ws.onmessage=e=>{const m=JSON.parse(e.data);
-  if(m.t=='world'){const old=new Map(others.map(o=>[o.id,o]));others=m.list.map(o=>({...o,sx:old.get(o.id)?.sx??o.x,sy:old.get(o.id)?.sy??o.y}));return}
+  if(m.t=='world'){off=Math.max(off-.5,m.now-performance.now());const old=new Map(others.map(o=>[o.id,o]));
+   others=m.list.map(o=>{const p=old.get(o.id),buf=p&&p.k==o.k?p.buf:[];buf.push({at:m.now,x:o.x,y:o.y});if(buf.length>12)buf.shift();return {...o,buf}});return}
+  if(m.t=='clock'){const first=lech==null;lech=m.now-Date.now();skip=m.skip;if(first)hour=gioChung();return}
+  if(m.t=='bc')return bcOnline(m);
   if(m.t=='me'){myId=m.id;myMoney=m.money;token=m.token;joined=true;note='';if(!m.extra)localStorage.setItem(KEY,token);if(pending!=null)done()}
   if(m.t=='taken'){pending=null;go2.disabled=false;warn.textContent=m.msg;if(login.style.display=='none'){joined=false;open=true;keys.l=keys.r=keys.u=keys.d=0;login.style.display='flex'}return}
   if(m.t=='room'){if(!ban?.game||!m.game||String(m.game.hand)!=String(ban.game.hand))sel.clear();ban=m;ban.at=Date.now();myMoney=m.money;note=''}
   if(m.t=='left')ban=null;
   if(m.t=='err')note=m.msg;
   if(shown)draw()};
- ws.onclose=e=>{joined=false;others=[];ban=null;note=e.code==4000?'Tài khoản đang mở ở nơi khác':'Mất kết nối, đang thử lại...';if(shown)draw();if(e.code!=4000)setTimeout(connect,2000)}}
+ ws.onclose=e=>{joined=false;lech=null;off=-Infinity;bcOff();others=[];ban=null;note=e.code==4000?'Tài khoản đang mở ở nơi khác':'Mất kết nối, đang thử lại...';if(shown)draw();if(e.code!=4000)setTimeout(connect,2000)}}
+// Giờ lấy theo server
+let lech=null,skip=0,off=-Infinity;
+const gioChung=()=>(16+(Date.now()+lech)/60000+skip)%24;
+const tickRieng=tick;tick=dt=>{if(lech==null)return tickRieng(dt);const h=gioChung(),d=(h-hour+24)%24;if(d<12)advance(d);else if(d<23.9)hour=h};
+clock.onclick=()=>lech==null?advance(2):send({t:'skip'});
+// Vẽ người khác trễ 120ms và nội suy giữa hai lần nhận, nên không bị giật
+const viTri=p=>{const at=performance.now()+off-120,b=p.buf;let i=b.length-1;while(i>0&&b[i-1].at>at)i--;
+ const c=b[i],a=b[i-1]||c,k=c.at>a.at?Math.max(0,Math.min(1,(at-a.at)/(c.at-a.at))):1;
+ return [a.x+(c.x-a.x)*k,a.y+(c.y-a.y)*k,k<1&&Math.hypot(c.x-a.x,c.y-a.y)>1]};
 // Gửi vị trí của mình
 const here=()=>room!=null?{k:place+'|'+JSON.stringify(room),x:rx,y:322}:{k:place,x,y:Y};
-let last='';setInterval(()=>{if(!joined||login.style.display!='none')return;const m={t:'pos',...here(),d:dir,f:face,w:walk?walk:0},s=JSON.stringify(m);if(s!=last||Math.random()<.05){send(m);last=s}},100);
+let last='';setInterval(()=>{if(!joined||login.style.display!='none')return;const m={t:'pos',...here(),d:dir,f:face,w:walk?walk:0},s=JSON.stringify(m);if(s!=last||Math.random()<.05){send(m);last=s}},50);
 // Vẽ người khác ngay trước khi vẽ mình, lệch theo khoảng cách giữa hai người
 const solo=person;
 person=(a,c,d,st,o,t)=>{
  if(o.me&&!drawing&&g===main){drawing=true;const me=here(),mine=gender;
-  for(const p of others){if(p.k!=me.k)continue;p.sx+=(p.x-p.sx)*.25;p.sy+=(p.y-p.sy)*.25;
-   const moving=Math.abs(p.x-p.sx)+Math.abs(p.y-p.sy)>2;
-   g.save();g.translate(p.sx-me.x,p.sy-me.y);gender=p.gender;solo(a,c,p.f=='s'?p.d:1,moving?t/110:0,{me:1,face:p.f},t);T(p.name,a,190,14,'#ffe27a');g.restore()}
+  for(const p of others){if(p.k!=me.k)continue;
+   const[sx,sy,moving]=viTri(p);
+   g.save();g.translate(sx-me.x,sy-me.y);gender=p.gender;solo(a,c,p.f=='s'?p.d:1,moving?t/110:0,{me:1,face:p.f},t);T(p.name,a,190,14,'#ffe27a');g.restore()}
   gender=mine;drawing=false}
  solo(a,c,d,st,o,t)};
 // Giao diện phòng

@@ -54,7 +54,19 @@ function pass(r){r.game.passed.add(r.game.turn);r.msg=`${r.names[r.seats[r.game.
 function next(r){const g=r.game;do g.turn=(g.turn+1)%4;while(g.passed.has(g.turn));
  if(g.turn==g.by){g.table=null;g.passed.clear()}arm(r);show(r)}
 
+// Giờ chung: 1 giờ game = 60 giây, ai tua thì cả server cùng tua
+let skip=0,skipAt=0;
+const gio=()=>({t:'clock',now:Date.now(),skip});
+// Bầu cua chung: mỗi ván 10s đặt cược, 3s lắc, 5s xem kết quả
+let van=0,xx=null,pha='';
+const bcNow=()=>{const ms=Date.now()%18000,n=Math.floor(Date.now()/18000),p=ms<10000?'dat':ms<13000?'lac':'mo';
+ if(n!=van){van=n;xx=[0,1,2].map(()=>crypto.randomInt(6))}
+ return {t:'bc',round:n,pha:p,left:(p=='dat'?10000:p=='lac'?13000:18000)-ms,xx:p=='mo'?xx:null}};
+setInterval(()=>{const m=bcNow();if(m.pha!=pha){pha=m.pha;for(const c of clients.values())send(c,m)}},100);
+setInterval(()=>{for(const c of clients.values())send(c,gio())},5000);
+
 function handle(c,m){
+ if(m.t=='skip'){if(Date.now()-skipAt>3000){skipAt=Date.now();skip=(skip+2)%24;for(const o of clients.values())send(o,gio())}return}
  const id=c.id,r=roomOf(id),err=msg=>send(c,{t:'err',msg});
  if(m.t=='pos'){if(Number.isFinite(m.x)&&Number.isFinite(m.y))c.pos={k:String(m.k).slice(0,40),x:m.x,y:m.y,d:m.d<0?-1:1,f:['d','u','s'].includes(m.f)?m.f:'d',w:+m.w||0};return}
  if(m.t=='join'){
@@ -95,9 +107,10 @@ new WebSocketServer({server,maxPayload:1024}).on('connection',ws=>{
   if(c)Object.assign(c,{name,gender});
   else{clients.get(p.id)?.ws.close(4000);clients.set(p.id,c={id:p.id,ws,name,gender,tab,pos:null})}
   send(c,{t:'me',id:p.id,token:c.token=token||c.token,money:p.money,extra:c.extra=c.extra||extra});
+  send(c,gio());send(c,bcNow());
   const r=roomOf(p.id);if(r){r.names[p.id]=name;show(r)}
  }catch(e){console.error(e.message)}});
  ws.on('close',()=>{clearInterval(reset);if(c&&clients.get(c.id)==c){clients.delete(c.id);const r=roomOf(c.id);leave(c.id);if(r&&rooms.has(r.code))show(r)}})});
 setInterval(()=>{const all=[...clients.values()].filter(c=>c.pos);
- for(const c of all)send(c,{t:'world',list:all.filter(o=>o!=c&&o.pos.k==c.pos.k).slice(0,30).map(o=>({id:o.id,name:o.name,gender:o.gender,...o.pos}))})},100);
+ for(const c of all)send(c,{t:'world',now:Date.now(),list:all.filter(o=>o!=c&&o.pos.k==c.pos.k).slice(0,30).map(o=>({id:o.id,name:o.name,gender:o.gender,...o.pos}))})},50);
 server.listen(process.env.PORT||3000,()=>console.log('Mở http://localhost:'+(process.env.PORT||3000)));

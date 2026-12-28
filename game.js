@@ -405,7 +405,7 @@ const f0=frame;let boomAt=0;frame=t=>{if(place=='city'&&!room&&!open&&t>boomAt){
 let hour=16,act='',actT=0,hold='',bloomT=0,fireT=0,crackT=0,fw=[],fwEnd=0,fwNext=0,prevT=0,ac=null,beat=0;
 const isNight=()=>hour>=18||hour<5,now=()=>performance.now();
 const advance=h=>{const b=hour;hour=(hour+h)%24;if(hour<b)fwEnd=now()+25000};
-const clock=btn('',()=>advance(2));$('hud').after(clock);
+const clock=btn('',()=>advance(2));let tick=dt=>{if(!open)advance(dt/60000)};$('hud').after(clock);
 function tone(f,d,type='triangle',vol=.08){if(!ac)return;const o=ac.createOscillator(),a=ac.createGain();o.type=type;o.frequency.value=f;a.gain.setValueAtTime(vol,ac.currentTime);a.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(a).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}
 
 const who=(a,b,n,t,d=1,hop=0)=>{g.save();g.translate(0,b-322-hop);person(a,'',d,0,{n},t);g.restore()};
@@ -449,7 +449,7 @@ function sky(t){const c=main,W=cv.width,H=cv.height,u=W/800,n=now();g=main;c.set
   L([[ox-p.vx*40,oy-p.vy*40],[p.x,p.y]],(p.rocket?3:2.4)*u,`hsla(${p.h},100%,${p.rocket?85:65}%,${Math.min(1,p.l/600)})`);
   if(p.rocket&&p.l<=0){for(let i=0;i<80;i++){const q=i/80*6.283,sp=(p.k==1?1:.4+Math.random()*.6)*u*.28;let vx=Math.cos(q)*sp,vy=Math.sin(q)*sp;if(p.k==2){vx=u*.017*16*Math.sin(q)**3;vy=-u*.017*(13*Math.cos(q)-5*Math.cos(2*q)-2*Math.cos(3*q)-Math.cos(4*q))}born.push({x:p.x,y:p.y,vx,vy,l:p.k==3?2000:1300,h:p.k==3?45:p.h+(i%2)*40,k:p.k})}return false}return p.l>0}).concat(born);
  c.globalCompositeOperation='source-over';if(n<fwEnd&&!room)T('Chúc Mừng Năm Mới',W/2,H*.16+headPx*H/cv.clientHeight,Math.min(64*u,W*.085),'#ffe28a','Dancing Script')}
-const f5=frame;frame=t=>{const dt=Math.min(100,t-prevT||16);if(!open)advance(dt/10000);f5(t);sky(t);prevT=t;
+const f5=frame;frame=t=>{const dt=Math.min(100,t-prevT||16);tick(dt);f5(t);sky(t);prevT=t;
  const s5=`${String(hour|0).padStart(2,'0')}:${String(hour%1*6|0)}0 ${isNight()?'Tối':'Ngày'} (tua 2h)`+(hold?' | Cầm '+hold:'');if(clock.textContent!=s5)clock.textContent=s5};
 // bài hát tự sáng tác: mỗi âm tiết một nốt
 const SONG=[['Mai vàng nở trước hiên nhà',[7,9,12,9,7,4]],['Đào hồng đón gió xuân qua ngõ này',[4,7,9,7,4,2,4,2]],['Bánh chưng xanh, bếp lửa đầy',[0,2,4,7,4,7]],['Cả nhà sum họp, sum vầy bên nhau',[9,7,4,2,4,2,0,0]],['Trống lân rộn rã đầu làng',[7,12,14,12,9,12]],['Em thơ áo mới xênh xang tiếng cười',[14,12,9,7,9,12,9,7]],['Chúc cho năm mới vui tươi',[4,7,9,12,9,7]],['Bình an gõ cửa mọi người gần xa',[9,7,4,7,2,4,2,0]]];
