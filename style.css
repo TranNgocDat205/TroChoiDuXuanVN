@@ -32,4 +32,4 @@ body:not(.touch) #t.idle,body:not(.touch) .pad,body.busy nav{display:none}
 .touch nav #t{width:96px;height:96px;border-radius:50%;padding:6px;font-size:13px;line-height:1.25;border:3px solid #fff8}
 .touch nav #t::before{content:none}
 .touch nav #t.idle{opacity:.45}
-@media(max-width:620px),(max-height:500px){h1{display:none}header{justify-content:center;padding:4px 6px;gap:4px;font-size:13px}header button{font-size:12px;padding:8px 9px}#hud{padding:6px 9px}#dlg{top:calc(46px + env(safe-area-inset-top,0px));max-height:calc(100% - 54px)}}
+@media(max-width:620px),(max-height:500px){h1{display:none}header{justify-content:center;padding:4px 6px;gap:4px;font-size:13px}header button{font-size:12px;padding:8px 7px}#hud{padding:6px 7px}#dlg{top:calc(46px + env(safe-area-inset-top,0px));max-height:calc(100% - 54px)}}

@@ -107,7 +107,8 @@ const hud=()=>$('hud').textContent=` ${money.toLocaleString('vi-VN')}đ   Đã t
 function show(title,text,btns,chu){open=true;keys.l=keys.r=0;dlg.hidden=false;dlg.innerHTML=`<b>${title}</b>${chu?`<div class="chu">${chu}</div>`:''}<p>${text}</p>`;btns.forEach(([l,f])=>{const b=document.createElement('button');b.textContent=l;b.onclick=f;dlg.append(b)})}
 const close=()=>{open=false;dlg.hidden=true};
 function boom(){for(let i=0;i<90;i++)fx.push({x:x+(Math.random()-.5)*80,y:140,vx:(Math.random()-.5)*.4,vy:(Math.random()-.7)*.35,l:600+Math.random()*900,c:['#ff2e3f','#ffc83d','#fff','#ff7a00'][i%4]})}
-function win(i,text,chu){const first=!done.has(i);let got='';if(first){done.add(i);const v=[10,20,50][Math.random()*3|0]*1000;money+=v;got=` +${v.toLocaleString('vi-VN')}đ`;boom();hud()}
+const mungLiXi=n=>globalThis.tiengLiXi?.(n); // tiếng vui khi nhận lì xì, xem nhac.js
+function win(i,text,chu){const first=!done.has(i);let got='';if(first){done.add(i);const v=[10,20,50][Math.random()*3|0]*1000;money+=v;got=` +${v.toLocaleString('vi-VN')}đ`;boom();hud();mungLiXi(v)}
  show(N[i].n,text+got,[[done.size==N.length&&first?'Xem tổng kết':'Đi tiếp',()=>done.size==N.length&&first?(boom(),show('Chúc mừng năm mới!',`Bạn đã du xuân trọn Bắc, Trung, Nam và gom được ${money.toLocaleString('vi-VN')}đ lì xì. An khang thịnh vượng!`,[['Dạo tiếp',close],['Chơi lại',()=>restart()]])):close()]],chu)}
 function talk(){const i=near();if(i<0||open)return;const n=N[i];
  if(n.chu)return show(n.n,n.q,['Phúc','Lộc','Thọ','An','Tâm'].map(c=>[c,()=>win(i,`Chúc con một năm mới có chữ “${c}” bên mình.`,c)]));
@@ -124,7 +125,7 @@ function spot(){if(room){const d=rx-vw/2;const say=(a,b)=>()=>show(a,b,[['Đóng
   if(d<-135)return['Ra ngoài',()=>next=()=>{room=null;v=0}];
   if(d<-35)return['Ăn bánh chưng',say('Mâm bánh chưng','Bánh dẻo thơm, ăn kèm dưa hành thì đúng vị Tết!')];
   if(d<100)return['Thắp hương',()=>{smoke=8000}];
-  return['Chúc Tết',()=>{if(visited.has(room))return say('Chủ nhà','Ngồi chơi uống chén trà nhé cháu!')();visited.add(room);money+=20000;hud();boom();say('Chủ nhà','Cảm ơn lời chúc! Nhà mình lì xì cháu 20.000đ.')()}]}
+  return['Chúc Tết',()=>{if(visited.has(room))return say('Chủ nhà','Ngồi chơi uống chén trà nhé cháu!')();visited.add(room);money+=20000;hud();boom();mungLiXi(20000);say('Chủ nhà','Cảm ơn lời chúc! Nhà mình lì xì cháu 20.000đ.')()}]}
  if(near()>=0)return['Trò chuyện',npcTalk];
  const h=doors.find(h=>Math.abs(h[0]-x)<55);if(h)return['Vào nhà '+h[1],()=>next=()=>{room=h[1];rx=vw/2-150;dir=1;v=0;fx=[]}];
  return['Đi dạo',()=>{}]}
@@ -307,7 +308,7 @@ function village(t){R(0,0,900,700,'#8fc75a');R(0,0,900,110,'#bfe9f7');P([[0,110]
  person(310,'#7a4a2b',1,0,{n:7},t);person(365,'#2f6b57',-1,0,{n:8},t);bus(660,520,'#e0182d');T('Xe lên phố',760,548,17,'#fff')}
 function atSpot(){const near=(a,b,r=70)=>Math.hypot(x-a,Y-b)<r,say=(a,b)=>()=>show(a,b,[['Đóng',close]]);
  if(place=='station'){if(near(250,295))return['Mua vé',buy];if(near(640,440,90))return['Lên xe',()=>ticket?ride():say('Lơ xe','Chưa có vé con ơi, ra quầy mua trước nhé!')()]}
- else{if(near(335,340,80))return['Chào ông bà',()=>{if(!visited.has('quê')){visited.add('quê');money+=50000;hud();boom()}say('Ông bà','Cháu về là vui nhất! Ông bà lì xì cho 50.000đ lấy lộc. Vào ăn cơm thôi.')()}];if(near(760,540,90))return['Về lại phố',()=>next=()=>go('city')];if(near(450,450))return['Vỗ về trâu',say('Trâu','Nghé ọ…')]}
+ else{if(near(335,340,80))return['Chào ông bà',()=>{if(!visited.has('quê')){visited.add('quê');money+=50000;hud();boom();mungLiXi(50000)}say('Ông bà','Cháu về là vui nhất! Ông bà lì xì cho 50.000đ lấy lộc. Vào ăn cơm thôi.')()}];if(near(760,540,90))return['Về lại phố',()=>next=()=>go('city')];if(near(450,450))return['Vỗ về trâu',say('Trâu','Nghé ọ…')]}
  return['Đi dạo',()=>{}]}
 function buy(){if(ticket)return show('Cô bán vé',`Con đã có vé ${ticket} rồi, ra xe đỏ nhé!`,[['Đóng',close]]);
  show('Cô bán vé','Con về quê đi loại ghế nào?',[['Ghế ngồi 30.000đ',()=>seats('ngồi',30000)],['Giường nằm 60.000đ',()=>seats('nằm',60000)],['Để sau',close]])}
@@ -421,10 +422,10 @@ function moPhim(){
  const f=el('iframe','width:100%;height:100%;border:0;display:block');f.src=`https://www.youtube.com/embed/${VIDEO}?enablejsapi=1&autoplay=1&playsinline=1&rel=0&cc_load_policy=1`;
  f.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';f.allowFullscreen=true;f.title='Video sân khấu';f.referrerPolicy='strict-origin-when-cross-origin';
  f.onload=()=>setTimeout(tieng,800);phim.append(f);dlg.before(phim)}
-// nút "Nhạc" bật/tắt tiếng video
+// nút "Tiếng phim" bật/tắt tiếng video
 let tatTieng=false;
 const tieng=()=>phim?.firstChild.contentWindow.postMessage(JSON.stringify({event:'command',func:tatTieng?'mute':'unMute',args:[]}),'https://www.youtube.com');
-const mute=btn('Nhạc: bật',()=>{tatTieng=!tatTieng;mute.textContent='Nhạc: '+(tatTieng?'tắt':'bật');tieng()});clock.after(mute);
+const mute=btn('Tiếng phim: bật',()=>{tatTieng=!tatTieng;mute.textContent='Tiếng phim: '+(tatTieng?'tắt':'bật');tieng()});clock.after(mute);
 function datPhim(){ // đặt video trùng khít khung vẽ trên canvas
  if(!phim)return;const m=g.getTransform(),q=cv.width/cv.clientWidth,[a,b,w,h]=MAN;
  const css=[(m.a*a+m.e)/q,(m.d*b+m.f)/q,m.a*w/q,m.d*h/q].map(v=>Math.round(v)+'px'),k=css.join();
@@ -573,7 +574,7 @@ function bgLoop(t){requestAnimationFrame(bgLoop);if(login.style.display=='none')
 requestAnimationFrame(bgLoop);
 const INFO=`<h3>Giới thiệu</h3><p><b>Du xuân Việt Nam</b> là trò chơi dạo Tết qua Hà Nội, Huế, Hội An, Sài Gòn và một làng quê, với bánh chưng, lì xì, đào mai, múa lân và pháo hoa.</p>
 <p>Dự án do <b>TranNgocDat</b> tạo, <b>chỉ nhằm mục đích giải trí</b>. Tiền, vé xe và cá cược trong game đều là ảo, không đổi được thành tiền thật. Game không khuyến khích cờ bạc; ngoài đời, đá gà, bầu cua hay đánh bài ăn tiền là trái luật.</p>`;
-const HOW=[['Điều khiển',['Máy tính: phím mũi tên hoặc WASD để đi, phím E (hoặc nhấp nút góc phải) để tương tác.','Điện thoại: game tự xoay ngang. Kéo cần tròn bên trái để đi, bấm nút tròn bên phải để tương tác.','Nút “Mic” ở thanh trên: bật để nói chuyện với người đang đứng gần. Đứng cạnh nhau nghe rõ nhất, đi xa thì nhỏ dần.']],
+const HOW=[['Điều khiển',['Máy tính: phím mũi tên hoặc WASD để đi, phím E (hoặc nhấp nút góc phải) để tương tác.','Điện thoại: game tự xoay ngang. Kéo cần tròn bên trái để đi, bấm nút tròn bên phải để tương tác.','Nút “Mic” ở thanh trên: bật để nói chuyện với người đang đứng gần. Đứng cạnh nhau nghe rõ nhất, đi xa thì nhỏ dần.','Nút nốt nhạc ở thanh trên: chọn nhạc nền, chỉnh âm lượng hoặc tắt. Mỗi người tự chọn nhạc trên máy mình.']],
 ['Kiếm lì xì',['Trò chuyện với người có dấu “!” và trả lời đúng.','Đứng trước cửa 5 ngôi nhà để vào: thắp hương, ăn bánh chưng, chúc Tết.','Nhà Lộc và nhà An có máy game: rắn săn mồi, xếp gạch, lật hình.']],
 ['Nhà và cửa hàng',['Bấm nút ở thanh trên để mua đồ, sơn tường và kéo thả bày trí.']],
 ['Khám phá',['Đi thẳng lên phía bắc để tới Bến xe Miền Đông, mua vé rồi lên xe đỏ về quê.','Ở quê: chúc ông bà, vỗ về trâu, vào sới chọi gà, ngồi chiếu đánh Tiến Lên (thua mất 5.000đ, thắng ăn 15.000đ tiền ảo).','Đi tiếp sang phải và xuống dưới làng để gặp đình làng, chợ quê, chiếu Bầu Cua, cây đa và bến đò.','Từ làng, đi hết đường ngang sang trái để ra quốc lộ xem xe máy chở đồ về quê, bé Vy đứng bên đường.','Trong làng có Cafe Quê (bên phải dãy sạp): có 6 bàn, vào ngồi, mời bạn đang online, gọi nước và tán gẫu, mỗi bàn tối đa 4 người.','Đi hết đường ngang sang phải để tới khu văn nghệ. Sau 18h chọn tiết mục để xem.','Bấm đồng hồ để tua 2 giờ. Đúng 12 giờ đêm có pháo hoa, nhớ đứng ngoài trời.']],

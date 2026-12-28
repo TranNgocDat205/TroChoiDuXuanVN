@@ -64,10 +64,20 @@ function cafe(c,m){
 const ICE=[{urls:['stun:stun.l.google.com:19302','stun:stun.cloudflare.com:3478']}];
 if(process.env.TURN_URL)ICE.push({urls:process.env.TURN_URL.split(','),username:process.env.TURN_USER,credential:process.env.TURN_PASS});
 
-const TYPES={'.html':'text/html','.js':'text/javascript','.css':'text/css'};
+const TYPES={'.html':'text/html','.js':'text/javascript','.css':'text/css'},NHAC={'.mp3':'audio/mpeg','.m4a':'audio/mp4','.ogg':'audio/ogg'};
+// Nhạc của người dùng trong thư mục nhac/; Safari đòi tải từng đoạn (Range)
+function guiNhac(req,res,ten){const f=path.join(ROOT,'nhac',ten);
+ fs.stat(f,(e,st)=>{if(e||!st.isFile()||!st.size)return res.writeHead(404).end();
+  const h={'Content-Type':NHAC[path.extname(ten).toLowerCase()],'Accept-Ranges':'bytes','Cache-Control':'no-cache'},m=/^bytes=(\d*)-(\d*)$/.exec(req.headers.range||'');let a=0,b=st.size-1;
+  if(m&&(m[1]||m[2])){if(m[1]){a=+m[1];if(m[2])b=Math.min(b,+m[2])}else a=Math.max(0,st.size-+m[2]);
+   if(a>b)return res.writeHead(416,{'Content-Range':`bytes */${st.size}`}).end();h['Content-Range']=`bytes ${a}-${b}/${st.size}`}
+  h['Content-Length']=b-a+1;res.writeHead(h['Content-Range']?206:200,h);if(req.method=='HEAD')return res.end();
+  const s=fs.createReadStream(f,{start:a,end:b});s.on('error',()=>res.destroy());res.on('close',()=>s.destroy());s.pipe(res)})}
 const server=http.createServer((req,res)=>{
  let p=req.url.split('?')[0];if(p=='/')p='/index.html';
- if(!/^\/[\w-]+\.(html|js|css)$/.test(p))return res.writeHead(404).end(); // chỉ phát file game ở thư mục gốc
+ if(p.startsWith('/nhac/')&&p!='/nhac/danh-sach.js'){let ten='';try{ten=decodeURIComponent(p.slice(6))}catch(e){}
+  return /^[^\/\\:\0]+\.(mp3|m4a|ogg)$/i.test(ten)?guiNhac(req,res,ten):res.writeHead(404).end()}
+ if(p!='/nhac/danh-sach.js'&&!/^\/[\w-]+\.(html|js|css)$/.test(p))return res.writeHead(404).end(); // chỉ phát file game ở thư mục gốc
  fs.readFile(path.join(ROOT,p),(e,d)=>e?res.writeHead(404).end():res.writeHead(200,{'Content-Type':TYPES[path.extname(p)]+'; charset=utf-8','Cache-Control':'no-cache'}).end(d))});
 
 const clients=new Map(),rooms=new Map(); // id -> client, mã -> phòng
