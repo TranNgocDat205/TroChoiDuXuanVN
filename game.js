@@ -304,7 +304,6 @@ function village(t){R(0,0,900,700,'#8fc75a');R(0,0,900,110,'#bfe9f7');P([[0,110]
  const q=Math.sin(t/700)*3;[405,425,475,495].forEach(a=>R(a,420,10,32,'#4a4a55'));E(450,412,62,30,'#62626e');E(520,398+q,24,20,'#62626e');L([[510,382+q],[495,365+q],[475,372+q]],5,'#ddd');L([[532,382+q],[550,365+q],[568,372+q]],5,'#ddd');C(528,394+q,3,'#111');
  person(310,'#7a4a2b',1,0,{n:7},t);person(365,'#2f6b57',-1,0,{n:8},t);bus(660,520,'#e0182d');T('Xe lên phố',760,548,17,'#fff')}
 function atSpot(){const near=(a,b,r=70)=>Math.hypot(x-a,Y-b)<r,say=(a,b)=>()=>show(a,b,[['Đóng',close]]);
- if(place=='stage')return['Đang xem',()=>{}];
  if(place=='station'){if(near(250,295))return['Mua vé',buy];if(near(640,440,90))return['Lên xe',()=>ticket?ride():say('Lơ xe','Chưa có vé con ơi, ra quầy mua trước nhé!')()]}
  else{if(near(335,340,80))return['Chào ông bà',()=>{if(!visited.has('quê')){visited.add('quê');money+=50000;hud();boom()}say('Ông bà','Cháu về là vui nhất! Ông bà lì xì cho 50.000đ lấy lộc. Vào ăn cơm thôi.')()}];if(near(760,540,90))return['Về lại phố',()=>next=()=>go('city')];if(near(450,450))return['Vỗ về trâu',say('Trâu','Nghé ọ…')]}
  return['Đi dạo',()=>{}]}
@@ -328,9 +327,9 @@ let headPx=0,front=()=>{},blocked=()=>false; // front: vật đứng trước ng
 const cityFrame=frame,citySpot=spot;spot=()=>place=='city'?citySpot():atSpot();
 frame=t=>{if(place=='city')return cityFrame(t);const dt=Math.min(34,t-last||16);last=t;const q=Math.min(devicePixelRatio||1,1.5),W0=Math.round(cv.clientWidth*q),H0=Math.round(cv.clientHeight*q);if(cv.width!=W0||cv.height!=H0){cv.width=W0;cv.height=H0;objs={}}
  const[DW,DH]=dim();s=Math.max(.55,Math.min(cv.clientHeight/520,cv.clientWidth/430));if(place=='village')s=Math.max(s,cv.clientWidth/DW,cv.clientHeight/DH);vw=cv.clientWidth/s;const vh=cv.clientHeight/s,k=s*q,stop=open||next,mx=stop?0:(keys.r?1:0)-(keys.l?1:0),my=stop?0:(keys.d?1:0)-(keys.u?1:0);
- v=mx*.19;vy=my*.19;if(mx){dir=mx;face='s'}else if(my)face=my<0?'u':'d';walk=mx||my?walk+dt*.01:0;const nx=Math.max(30,Math.min(DW-30,x+v*dt)),ny=Math.max(place=='station'?292:place=='stage'?665:300,Math.min(place=='village'?1165:680,Y+vy*dt));if(!blocked(nx,Y))x=nx;if(!blocked(x,ny))Y=ny;
+ v=mx*.19;vy=my*.19;if(mx){dir=mx;face='s'}else if(my)face=my<0?'u':'d';walk=mx||my?walk+dt*.01:0;const nx=Math.max(30,Math.min(DW-30,x+v*dt)),ny=Math.max(place=='station'?292:300,Math.min(place=='village'?1165:680,Y+vy*dt));if(!blocked(nx,Y))x=nx;if(!blocked(x,ny))Y=ny;
  if(place=='station'&&Y>=679&&Math.abs(x-450)<90&&my>0&&!next)next=()=>go('city');
- const cx=vw>DW?(DW-vw)/2:Math.max(0,Math.min(DW-vw,x-vw/2)),cy=place=='stage'?DH-vh:vh>DH?(DH-vh)/2:Math.max(0,Math.min(DH-vh,Y-vh*(place=='stage'?.85:.6)));
+ const cx=vw>DW?(DW-vw)/2:Math.max(0,Math.min(DW-vw,x-vw/2)),cy=vh>DH?(DH-vh)/2:Math.max(0,Math.min(DH-vh,Y-vh*(place=='stage'?.85:.6)));
  g.setTransform(1,0,0,1,0,0);g.fillStyle='#3d5a30';g.fillRect(0,0,W0,H0);g.setTransform(k,0,0,k,-cx*k,-cy*k);if(cx<0||cy<0)sides();place=='station'?station():village(t);
  g.save();g.translate(0,Y-322);person(x,'#d0142a',face=='s'?dir:1,walk,{me:1,face},t);g.restore();front(t);
  fx=fx.filter(p=>(p.l-=dt)>0);fx.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;C(p.x,p.y,3,p.c)});
@@ -406,17 +405,27 @@ const f0=frame;let boomAt=0;frame=t=>{if(place=='city'&&!room&&!open&&t>boomAt){
 let hour=16,act='',actT=0,hold='',bloomT=0,fireT=0,crackT=0,fw=[],fwEnd=0,fwNext=0,prevT=0,ac=null,beat=0;
 const isNight=()=>hour>=18||hour<5,now=()=>performance.now();
 const advance=h=>{const b=hour;hour=(hour+h)%24;if(hour<b)fwEnd=now()+25000};
-const clock=btn('',()=>advance(2));let tick=dt=>{if(!open)advance(dt/60000)};$('hud').after(clock);
+const clock=btn('',()=>advance(2));$('hud').after(clock);
 function tone(f,d,type='triangle',vol=.08){if(!ac)return;const o=ac.createOscillator(),a=ac.createGain();o.type=type;o.frequency.value=f;a.gain.setValueAtTime(vol,ac.currentTime);a.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(a).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}
 
 const who=(a,b,n,t,d=1,hop=0)=>{g.save();g.translate(0,b-322-hop);person(a,'',d,0,{n},t);g.restore()};
-function stage(t){R(-1500,-900,3900,2500,'#1d0f1c');R(-1500,640,3900,960,'#5a2a12');R(-1500,640,3900,5,'#b5713c');
- T('⬅ Về phố',70,625,20,'#fff');if(x<=35&&keys.l&&!next)next=back}
+function stage(t){const night=isNight(),on=k=>night&&(!act||act=='all'||act==k);R(0,0,900,700,'#7a5a8a');for(let i=0;i<300;i++)C(rnd(i)*900,300+rnd(i+2)*400,2,'#fff3');
+ box(80,90,740,270,10,'#3a0d18');for(let i=0;i<18;i++)box(92+i*40,100,38,210,12,i%2?'#8c0f18':'#b3121f');box(60,300,780,70,8,G(0,300,0,370,'#b5713c','#5a2a12'));for(let a=70;a<830;a+=38)L([[a,302],[a,366]],1,'#0004');
+ box(200,56,500,56,10,'#ffd45c');T('ĐÊM VĂN NGHỆ XUÂN',450,95,32,'#8c0f18');for(let i=0;i<20;i++)C(90+i*38,122,6,night&&(t/250+i|0)%2?'#fff3a0':'#c9984a');
+ if(night){g.globalAlpha=.18;[150,450,750].forEach((a,i)=>P([[a-8,110],[a+8,110],[a+Math.sin(t/700+i)*160+70,360],[a+Math.sin(t/700+i)*160-70,360]],['#fff3a0','#7ff5e0','#ff8fd0'][i]));g.globalAlpha=1}
+ if(on('đàn')){who(190,345,3,t);box(135,322,115,18,8,'#8a4a24');for(let i=0;i<5;i++)L([[142,325+i*3],[243,325+i*3]],.8,'#ffe9a0');[0,1].forEach(i=>C(165+i*45+Math.sin(t/90+i*3)*8,324,5,'#ffe0c8'))}
+ if(on('trống')){who(700,335,5,t,-1,Math.abs(Math.sin(t/160))*5);E(650,325,38,32,'#b3121f');E(650,325,28,24,'#f4e4c0');T('福',650,333,22,'#b3121f');const s=Math.sin(t/120)*14;L([[680,296+s],[655,316]],4,'#6b3f22')}
+ if(on('hát')){who(450,340,4,t,1,Math.sin(t/300)*3);L([[466,345],[466,296]],3,'#222');C(466,292,7,'#555')}
+ if(on('múa'))[330,570].forEach((a,i)=>{const p=t/420+i*3.14;who(a+Math.sin(p)*40,350,i?1:3,t,Math.cos(p)>0?1:-1,Math.abs(Math.sin(t/210))*14)});
+ if(night)for(let i=0;i<10;i++){const p=(t/20+i*47)%200;T(i%2?'♪':'♫',150+i*66+Math.sin(p/20)*14,290-p,22,'#ffe28a')}else T('Trời tối (18h) sẽ mở màn',450,230,24,'#fff');
+ for(let r=0;r<3;r++)for(let i=0;i<9;i++){const a=130+i*80+r%2*30,b=520+r*60,j=night?Math.sin(t/200+i+r)*3:0;if(night)tuong({n:(i*5+r*3)%12,face:'u'},a,b+42+j,.78,t);box(a-24,b+8,48,30,6,'#5a2a12');box(a-24,b+8,48,5,3,'#8a4a24')}
+ T('⬅ Về phố',70,450,20,'#fff');if(x<=35&&keys.l&&!next)next=back}
 const back=()=>{act='';go('city');x=1540;Y=665;face='s'};
 const vil=village;village=t=>place=='stage'?stage(t):vil(t);
 const pick=k=>()=>{act=k;actT=now()+30000;ac=ac||new AudioContext();ac.resume();close()};
 const near5=(a,b,r=55)=>Math.hypot(x-a,Y-b)<r,talkBox=(a,b)=>show(a,b,[['Đóng',close]]);
 const spot5=spot;spot=()=>{
+ if(place=='stage')return Y<480?['Chọn tiết mục',()=>isNight()?show('Sân khấu','Bạn muốn xem tiết mục nào?',[['Đàn tranh',pick('đàn')],['Trống hội',pick('trống')],['Hát xuân',pick('hát')],['Múa quạt',pick('múa')],['Cả đoàn',()=>{pick('all')()}],['Để sau',close]]):talkBox('Chú bảo vệ','Đoàn đang nghỉ. 18 giờ mới diễn, bạn bấm đồng hồ để tua giờ nhé.')]:['Đi dạo',()=>{}];
  if(place=='city'&&!room&&hold=='bánh'&&near5(dog.x,dog.y))return['Cho chó ăn bánh',()=>{hold='';dog.chase=0;money+=15000;hud();talkBox('Chó vàng','Gâu! Nó ngoan ngoãn vẫy đuôi và tha về cho bạn 15.000đ.')}];
  const r=spot5();if(room||place!='city'||r[0]!='Đi dạo')return r;
  if(near5(480,540))return['Múc nước giếng',()=>{hold='nước';talkBox('Giếng làng','Bạn đang cầm gáo nước. Đem tưới cây đào héo đi!')}];
@@ -440,25 +449,21 @@ function sky(t){const c=main,W=cv.width,H=cv.height,u=W/800,n=now();g=main;c.set
   L([[ox-p.vx*40,oy-p.vy*40],[p.x,p.y]],(p.rocket?3:2.4)*u,`hsla(${p.h},100%,${p.rocket?85:65}%,${Math.min(1,p.l/600)})`);
   if(p.rocket&&p.l<=0){for(let i=0;i<80;i++){const q=i/80*6.283,sp=(p.k==1?1:.4+Math.random()*.6)*u*.28;let vx=Math.cos(q)*sp,vy=Math.sin(q)*sp;if(p.k==2){vx=u*.017*16*Math.sin(q)**3;vy=-u*.017*(13*Math.cos(q)-5*Math.cos(2*q)-2*Math.cos(3*q)-Math.cos(4*q))}born.push({x:p.x,y:p.y,vx,vy,l:p.k==3?2000:1300,h:p.k==3?45:p.h+(i%2)*40,k:p.k})}return false}return p.l>0}).concat(born);
  c.globalCompositeOperation='source-over';if(n<fwEnd&&!room)T('Chúc Mừng Năm Mới',W/2,H*.16+headPx*H/cv.clientHeight,Math.min(64*u,W*.085),'#ffe28a','Dancing Script')}
-const f5=frame;frame=t=>{const dt=Math.min(100,t-prevT||16);tick(dt);f5(t);sky(t);prevT=t;
+const f5=frame;frame=t=>{const dt=Math.min(100,t-prevT||16);if(!open)advance(dt/10000);f5(t);sky(t);prevT=t;
  const s5=`${String(hour|0).padStart(2,'0')}:${String(hour%1*6|0)}0 ${isNight()?'Tối':'Ngày'} (tua 2h)`+(hold?' | Cầm '+hold:'');if(clock.textContent!=s5)clock.textContent=s5};
 // bài hát tự sáng tác: mỗi âm tiết một nốt
 const SONG=[['Mai vàng nở trước hiên nhà',[7,9,12,9,7,4]],['Đào hồng đón gió xuân qua ngõ này',[4,7,9,7,4,2,4,2]],['Bánh chưng xanh, bếp lửa đầy',[0,2,4,7,4,7]],['Cả nhà sum họp, sum vầy bên nhau',[9,7,4,2,4,2,0,0]],['Trống lân rộn rã đầu làng',[7,12,14,12,9,12]],['Em thơ áo mới xênh xang tiếng cười',[14,12,9,7,9,12,9,7]],['Chúc cho năm mới vui tươi',[4,7,9,12,9,7]],['Bình an gõ cửa mọi người gần xa',[9,7,4,7,2,4,2,0]]];
 let li=0,ni=0,due=0,muted=false;
 const unlock=()=>{ac=ac||new AudioContext();if(ac.state!='running')ac.resume()};addEventListener('pointerdown',unlock);addEventListener('keydown',unlock);
 const mute=btn('Nhạc: bật',()=>{muted=!muted;mute.textContent='Nhạc: '+(muted?'tắt':'bật')});clock.after(mute);
-// Màn chiếu lớn ở khu biểu diễn: chiếm phần màn hình giữa thanh nút và nhân vật, tự co theo cửa sổ
-const NHAC='gyoXuN_B7BI';let tv=null;
-const chieu=()=>{const o=place=='stage';mute.style.display=o?'':'none';if(now()>actT)act='';
- if(!o){if(tv){tv.remove();tv=null}return}
- if(!tv){tv=el('div','position:absolute;background:#000;color:#fff;display:flex;align-items:center;justify-content:center;text-align:center;box-shadow:0 0 0 5px #111,0 0 0 8px #ffc83d,0 0 50px #ffc83d55');$('stage').insertBefore(tv,dlg)}
- const off=muted?'1':'';if(tv.dataset.off!==off){tv.dataset.off=off;tv.textContent=muted?'Bấm “Nhạc: tắt” để bật màn chiếu':'';
-  if(!muted){const f=el('iframe','width:100%;height:100%;border:0');f.title='Màn chiếu';f.allow='autoplay; encrypted-media; fullscreen';f.referrerPolicy='strict-origin-when-cross-origin';
-   f.src=`https://www.youtube.com/embed/${NHAC}?autoplay=1&loop=1&playlist=${NHAC}&playsinline=1`;tv.append(f)}}
- const h=document.querySelector('header'),top=h.offsetTop+h.offsetHeight+14,cw=cv.clientWidth,con=cv.clientHeight-top-175*s;
- const w=Math.max(200,Math.min(cw-24,con*16/9)),cao=w*9/16;
- Object.assign(tv.style,{width:w+'px',height:cao+'px',left:(cw-w)/2+'px',top:top+Math.max(0,(con-cao)/2)+'px'})};
-setInterval(chieu,200);
+setInterval(()=>{mute.style.display=place=='stage'?'':'none';if(now()>actT)act='';if(place!='stage'){li=ni=due=0;return}if(!ac||muted||ac.state!='running'||now()<due)return;
+ const notes=SONG[li][1],f=262*2**(notes[ni]/12),last=ni==notes.length-1,d=last?.85:.42;
+ tone(f,d+.25,act=='đàn'?'sawtooth':'triangle',act=='đàn'?.05:.11);tone(f*2,d*.6,'sine',.025);
+ if(ni%2==0){tone(f/4,.4,'sine',.14);tone(95,.18,'sine',.22)}if(act=='trống'||act=='all'){tone(150,.12,'sine',.25);if(ni%2)tone(1100,.03,'square',.02)}
+ due=now()+d*1000;if(++ni>=notes.length){ni=0;li=(li+1)%SONG.length;if(!li)due+=1200}},60);
+const sky0=sky;sky=t=>{sky0(t);if(place!='stage')return;const c=main,W=cv.width,H=cv.height,words=SONG[li][0].split(' ');g=main;c.setTransform(1,0,0,1,0,0);
+ const z=Math.min(W/19,H/22),y=document.body.classList.contains('touch')?z*3.2+headPx*H/cv.clientHeight:H-z*1.2;box(W*.02,y-z*2.1,W*.96,z*2.9,z/2,'#000a');T('Xuân sum vầy'+(muted?' (đang tắt nhạc)':''),W/2,y-z*1.1,z*.6,'#ffd45c');
+ c.font=`700 ${z*.85}px 'Be Vietnam Pro',sans-serif`;c.textAlign='left';let a=(W-c.measureText(words.join(' ')).width)/2;words.forEach((w,i)=>{c.fillStyle=i<ni?'#ff8fb3':'#fff';c.fillText(w,a,y);a+=c.measureText(w+' ').width})};
 const coarse=matchMedia('(pointer: coarse)');document.body.classList.toggle('touch',coarse.matches);
 addEventListener('pointerdown',e=>{if(e.pointerType=='touch')document.body.classList.add('touch')},true);
 const joy=el('div',''),knob=el('div','');joy.id='joy';knob.id='knob';joy.setAttribute('aria-label','Cần di chuyển');joy.append(knob);document.querySelector('nav').prepend(joy);
