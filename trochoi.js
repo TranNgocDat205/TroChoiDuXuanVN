@@ -174,16 +174,16 @@ TRO.sap=(()=>{let nhac9,ke,dung9,combo,nhay,tu,toi9,huong9,vap,meo,xg;const CAP=
  function truot(n,s){n.kq=-1;combo=0;meo=1;bay(s,330,U0+112,'#ffb3a0',22);keu('senh',0,.25)}})();
 
 // ===== 4. Kéo co =====
-TRO.keo=(()=>{let vt,vd,suc,ke,k9,bui,nga,ng1,ng2,di,trong9,daBam;const GH=165,GIO9=35;
+TRO.keo=(()=>{let vt,vd,suc,ke,k9,bui,nga,ng1,ng2,di,trong9,daBam,nhip9;const GH=165,GIO9=35;
  const chuKy=()=>.86-.2*mem(0,25,T);
- return{ten:'Kéo co',nut:'Kéo',nhip:1,thuong:'Thắng được 15.000đ',cach:['Đội bạn ở bên trái. Bấm Kéo (phím E, phím cách hoặc chạm màn hình) đúng lúc vòng tròn khép lại, theo tiếng trống.','Kéo đúng nhịp thì cả đội cùng ghì. Bấm loạn thì đội mất sức.','Đưa khăn đỏ qua vạch bên mình trước khi hết 35 giây.'],
+ return{ten:'Kéo co',nut:'Kéo',nhip:1,thuong:'Thắng được 15.000đ',cach:['Đội bạn ở bên trái. Bấm Kéo (phím E, phím cách hoặc chạm màn hình) đúng lúc vòng tròn khép lại, theo tiếng trống.','Kéo đúng nhịp thì cả đội cùng ghì. Bấm loạn thì đội mất sức.','Đưa khăn đỏ qua vạch bên mình là thắng. Hết 35 giây thì khăn nghiêng về bên nào, bên đó thắng.'],
   nen(){E(480,430,470,88,'#b9854e');E(480,428,462,82,'#d9ab72')},
-  bat(){vt=0;vd=0;suc=1;ke=1.6;k9=.86;bui=[];nga=0;ng1=ng2=.26;di=0;trong9=0;daBam=false},
-  nhan(){if(nga)return;const d=ke-T,dt2=d<k9/2?d:d-k9,z=Math.abs(d)<Math.abs(ke-k9-T)?Math.abs(d):Math.abs(ke-k9-T);if(daBam===(d<k9/2?ke:ke-k9)){suc=Math.max(.15,suc-.14);return bay('Loạn nhịp!',480,300,'#ffb3a0',22)}
-   if(z<=.17&&T>.8){const f=z<=.09?1:.62;daBam=d<k9/2?ke:ke-k9;vd-=.46*f*(.35+.65*suc);vui=Math.min(1,vui+.3);trong9=1;ng1+=.12*f;bay(f==1?'Dô ta!':'Dô!',250,300,f==1?'#ffe28a':'#fff',f==1?32:24);keu('con',0,.6);for(let i=0;i<6;i++)bui.push([170+i*22+Math.random()*20,462,0])}
+  bat(){vt=0;vd=0;suc=1;ke=1.6;k9=.86;bui=[];nga=0;ng1=ng2=.26;di=0;trong9=0;daBam=-9;nhip9=0},
+  nhan(){if(nga)return;const d=ke-T,dt2=d<k9/2?d:d-k9,z=Math.abs(d)<Math.abs(ke-k9-T)?Math.abs(d):Math.abs(ke-k9-T);const nay=d<k9/2?nhip9:nhip9-1;if(daBam===nay){suc=Math.max(.15,suc-.14);return bay('Loạn nhịp!',480,300,'#ffb3a0',22)}
+   if(z<=.17&&T>.8){const f=z<=.09?1:.62;daBam=nay;vd-=.46*f*(.15+.85*suc);vui=Math.min(1,vui+.3);trong9=1;ng1+=.12*f;bay(f==1?'Dô ta!':'Dô!',250,300,f==1?'#ffe28a':'#fff',f==1?32:24);keu('con',0,.6);for(let i=0;i<6;i++)bui.push([170+i*22+Math.random()*20,462,0])}
    else{suc=Math.max(.15,suc-.16);bay('Lệch nhịp!',480,300,'#ffb3a0',22);keu('senh',0,.2)}},
   buoc(dt){if(nga){nga+=dt;const s=vt<0?-1:1;ng1=em(ng1,s<0?.95:-.9,dt,260);ng2=em(ng2,s<0?-.9:.95,dt,260);if(nga>1.7)xong(vt<0?15000:0,vt<0,vt<0?'Cả đội cùng ghì, dây về hẳn sân mình!':'Đội bạn khoẻ quá, giữ nhịp trống đều hơn nhé.');return}
-   if(T>=ke){keu('cai',0,.6);trong9=1;k9=chuKy();ke+=k9}trong9=em(trong9,0,dt,160);suc=Math.min(1,suc+dt*.09);
+   if(T>=ke){keu('cai',0,.6);trong9=1;k9=chuKy();ke+=k9;nhip9++}trong9=em(trong9,0,dt,160);suc=Math.min(1,suc+dt*.09);
    if(T>1.6)vd+=(.215+.05*Math.sin(T*1.7)+.04*Math.sin(T*3.1))*dt;vd*=Math.exp(-dt/.42);const cu=vt;vt=kep(vt+vd*dt*1.0,-1,1);di+=Math.abs(vt-cu)*GH*.12;ng1=em(ng1,.25-vd*.35,dt,170);ng2=em(ng2,.25+vd*.35,dt,170);
    if(Math.abs(vt)>=1||T>GIO9){if(Math.abs(vt)<1)vt=vt<-.02?vt:Math.max(vt,.02);nga=.001;rung=14;keu('choe',0,.4);bay(vt<0?'Thắng rồi!':'Thua mất rồi!',480,250,vt<0?'#ffe28a':'#ffb3a0',44)}},
   ve(t,dt){khanGia(t);coHoi(t);const p=vt*GH;for(const [a,c] of [[480-GH,'#e0182d'],[480+GH,'#1f6fb0'],[480,'#fff']])L([[a+10,392],[a-10,484]],5,c+'cc');
@@ -222,7 +222,7 @@ TRO.banh=(()=>{const MON=[['la','Lá dong'],['gao','Gạo nếp'],['dau','Đậu
 HOIXUAN.TRO=TRO;HOIXUAN.xem=()=>({mo:!lop.hidden,pha,id:tro?.id,T,so,r:tro?._t?.()});
 document.head.append(el('style','',`#hoi-game{position:fixed;inset:0;z-index:13;background:#6fae45;overflow:hidden;touch-action:none}#hoi-game[hidden],#hoi-game [hidden]{display:none!important}#hoi-game canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 #hoi-nut{position:absolute;right:max(26px,env(safe-area-inset-right,0px));bottom:calc(26px + env(safe-area-inset-bottom,0px));width:112px;height:112px;margin:0;padding:8px;border-radius:50%;font-size:17px;line-height:1.2;background:radial-gradient(circle at 40% 32%,#ff6a55,#c4161f 70%);color:#fff3d0;border:4px solid #ffd45c;box-shadow:0 6px 0 #7a0f16,0 10px 20px #0006;touch-action:none}#hoi-nut:active{transform:translateY(5px);box-shadow:0 1px 0 #7a0f16}
-#hoi-bang{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(92%,470px);max-height:calc(100% - 24px);overflow:auto;box-sizing:border-box;padding:16px 20px;color:#492c24;background:linear-gradient(150deg,#fff9ed,#faecd0);border:3px solid #d9a94f;border-radius:18px;box-shadow:0 0 0 5px #8c1f24,0 18px 44px #0007;touch-action:pan-y;animation:panelIn .22s ease-out}
+#hoi-bang{position:absolute;inset:0;margin:auto;height:fit-content;width:min(92%,470px);max-height:calc(100% - 24px);overflow:auto;box-sizing:border-box;padding:16px 20px;color:#492c24;background:linear-gradient(150deg,#fff9ed,#faecd0);border:3px solid #d9a94f;border-radius:18px;box-shadow:0 0 0 5px #8c1f24,0 18px 44px #0007;touch-action:pan-y;animation:panelIn .22s ease-out}
 #hoi-bang h3{font:700 31px/1.15 'Dancing Script',cursive;color:#9c2529;text-align:center;margin:0 0 8px}#hoi-bang ul{margin:0 0 10px;padding-left:20px;font-size:14px;line-height:1.55}#hoi-bang p{margin:6px 0;text-align:center;line-height:1.5;font-size:15px}#hoi-bang .tien{font-size:24px;font-weight:700;color:#c4161f}#hoi-bang .thuong{font-size:13px;color:#7d5636}
 #hoi-bang .hang{display:flex;gap:10px;margin-top:12px}#hoi-bang .hang button{flex:1;margin:0;min-height:44px;font-size:15px}
 @media(max-height:460px){#hoi-bang{padding:10px 16px;width:min(92%,560px)}#hoi-bang h3{font-size:25px;margin-bottom:4px}#hoi-bang ul{font-size:13px;line-height:1.45;margin-bottom:6px}#hoi-bang .hang{margin-top:8px}#hoi-nut{width:96px;height:96px;font-size:15px}}`));
