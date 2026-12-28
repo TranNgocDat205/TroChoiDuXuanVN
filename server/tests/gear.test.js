@@ -2,7 +2,8 @@ const {test}=require('node:test'), assert=require('node:assert/strict');
 const {GEAR_ITEMS,restoreGear,purchaseGear,equipGear,validLook,validTask,avatarAppearance}=require('../../catalog.js');
 test('danh mục, mua, trừ tiền, không mua trùng, ba ô trang bị',()=>{
  const g=restoreGear(null);
- assert.equal(Object.keys(GEAR_ITEMS).length,13);
+ assert.equal(Object.keys(GEAR_ITEMS).length,14);
+ assert.equal(purchaseGear(g,'khan-hoi',99999).ok,false); // quà Hội xuân, không bán
  assert.equal(purchaseGear(g,'mai-vang',9999).ok,false);
  assert.equal(g.owned.length,0);
  assert.equal(purchaseGear(g,'mai-vang',60000).balance,50000);
@@ -21,6 +22,11 @@ test('danh mục, mua, trừ tiền, không mua trùng, ba ô trang bị',()=>{
  assert.equal(avatar.cam,'mai');assert.equal(avatar.ao,'#269a87');assert.equal(avatar.mu,'non');
  assert.equal(avatarAppearance({ao:'#fff'},g.equip,'nước').cam,'water');
  assert.equal(g.equip.hand,'mai-vang');
+});
+test('khăn hội làng: quà riêng, đội được, có màu riêng',()=>{
+ const g=restoreGear({owned:['khan-hoi'],equip:{hat:'khan-hoi'}});
+ assert.equal(g.equip.hat,'khan-hoi');assert.deepEqual(validLook({hat:'khan-hoi'}),{hand:null,outfit:null,hat:'khan-hoi'});
+ const a=avatarAppearance({ao:'#fff',mu:'man'},g.equip);assert.equal(a.mu,'dong');assert.equal(a.mauMu,'#c4161f');
 });
 test('dữ liệu cũ, sai slot hoặc mã không hợp lệ được lọc',()=>{
  assert.deepEqual(restoreGear({owned:['mai-vang','mai-vang','abc'],equip:{hand:'mai-vang',outfit:'mai-vang',hat:'non-la'}}),{owned:['mai-vang'],equip:{hand:'mai-vang',outfit:null,hat:null}});

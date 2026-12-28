@@ -146,12 +146,15 @@ function handle(c,m){
   for(const other of clients.values())if(scope=='all'||(scope=='map'&&chatMap(other.pos?.k)===chatMap(c.pos.k))||(scope=='room'&&r.seats.includes(other.id)))send(other,msg);
   return;
  }
+ // Bản đồ: vị trí của mọi người đang chơi, ở mọi khu; chỉ gửi khi có người mở bản đồ
+ if(m.t=='map'){const now=Date.now();if(now-(c.mapAt||0)<200)return;c.mapAt=now;
+  return send(c,{t:'map',list:[...clients.values()].filter(o=>o!=c&&o.pos).slice(0,200).map(o=>({id:o.id,name:o.name,k:chatMap(o.pos.k),x:Math.round(o.pos.x),y:Math.round(o.pos.y)}))})}
  if(m.t=='profile'){
   const name=String(m.name||'Bạn').trim().slice(0,16)||'Bạn';
   if(c.name!==name){c.name=name;q('UPDATE players SET name=? WHERE id=?').run(name,id);if(r){r.names[id]=name;show(r)}}
   c.gender=m.gender=='nam'?'nam':'nu';const table=cafeOf(id);if(table)showCafe(table);return;
  }
- if(m.t=='pos'){if(typeof m.k==='string'&&/^(city(?:\|"(?:Phúc|Lộc|Thọ|An|Khang)")?|station|stage|village|highway|ngo-mon|ben-thanh|cafe(?:#\d+)?)$/.test(m.k)&&(!m.k.includes('#')||(m.k==='cafe#'+id&&cafeOf(id)))&&Number.isFinite(m.x)&&Number.isFinite(m.y)&&Math.abs(m.x)<5000&&Math.abs(m.y)<5000)c.pos={k:String(m.k).slice(0,40),x:m.x,y:m.y,d:m.d<0?-1:1,f:['d','u','s'].includes(m.f)?m.f:'d',w:Number.isFinite(m.w)?Math.max(0,Math.min(m.w,10000)):0,look:validLook(m.look),task:validTask(m.task)};return}
+ if(m.t=='pos'){if(typeof m.k==='string'&&/^(city(?:\|"(?:Phúc|Lộc|Thọ|An|Khang)")?|station|stage|village|highway|hoi-xuan|ngo-mon|ben-thanh|cafe(?:#\d+)?)$/.test(m.k)&&(!m.k.includes('#')||(m.k==='cafe#'+id&&cafeOf(id)))&&Number.isFinite(m.x)&&Number.isFinite(m.y)&&Math.abs(m.x)<5000&&Math.abs(m.y)<5000)c.pos={k:String(m.k).slice(0,40),x:m.x,y:m.y,d:m.d<0?-1:1,f:['d','u','s'].includes(m.f)?m.f:'d',w:Number.isFinite(m.w)?Math.max(0,Math.min(m.w,10000)):0,look:validLook(m.look),task:validTask(m.task)};return}
  if(String(m.t).startsWith('cafe_'))return cafe(c,m);
  if(m.t=='mic'){c.mic=!!m.on;const t=cafeOf(id);return t?showCafe(t):r&&show(r)}
  if(m.t=='rtc'){const g=cafeOf(id)?.members||r?.seats; // chỉ chuyển tín hiệu giữa người cùng bàn/phòng, hoặc đứng gần nhau khi đi dạo

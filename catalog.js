@@ -14,7 +14,9 @@ const GEAR_ITEMS=Object.freeze({
  'dao-hong':{name:'Cành đào hồng',category:4,slot:'hand',price:10000,cam:'dao',desc:'Nhánh đào hồng bừng nở.'},
  'bo-hoa':{name:'Bó hoa xuân',category:4,slot:'hand',price:15000,cam:'bouquet',desc:'Bó cúc và hoa hồng gói giấy lụa.'},
  'banh-mi':{name:'Bánh mì Sài Gòn',category:5,slot:'hand',price:6000,cam:'banhmi',desc:'Ổ bánh mì thơm giòn mang theo khi dạo chợ.'},
- 'tra-xuan':{name:'Ly trà xuân',category:5,slot:'hand',price:5000,cam:'tra',desc:'Ly trà ấm trong ngày đầu năm.'}
+ 'tra-xuan':{name:'Ly trà xuân',category:5,slot:'hand',price:5000,cam:'tra',desc:'Ly trà ấm trong ngày đầu năm.'},
+ // quà riêng của Hội xuân, không bán ở chợ
+ 'khan-hoi':{name:'Khăn đóng hội làng',category:null,slot:'hat',price:0,mu:'dong',mauMu:'#c4161f',desc:'Quà của trùm hội, dành cho người thắng đủ năm trò ở Hội xuân.'}
 });
 const EMPTY_LOOK=()=>({hand:null,outfit:null,hat:null});
 function validLook(value){
@@ -33,6 +35,7 @@ function restoreGear(value){
 function purchaseGear(state,id,balance){
  const item=Object.hasOwn(GEAR_ITEMS,id)?GEAR_ITEMS[id]:null;
  if(!item)return {ok:false,reason:'Vật phẩm không tồn tại.'};
+ if(item.category===null)return {ok:false,reason:'Vật phẩm này không bán.'};
  if(state.owned.includes(id))return {ok:false,reason:'Bạn đã sở hữu vật phẩm này.'};
  if(!Number.isFinite(balance)||balance<item.price)return {ok:false,reason:'Bạn chưa đủ lì xì.'};
  state.owned.push(id);state.equip[item.slot]=id;return {ok:true,balance:balance-item.price};
@@ -46,7 +49,7 @@ const validTask=task=>['nước','củi','bánh'].includes(task)?task:'';
 function avatarAppearance(base,look,task=''){
  const q={...base,cam:''},eq=validLook(look);
  if(eq.outfit){const {ao,hoa,hoatiet}=GEAR_ITEMS[eq.outfit];Object.assign(q,{ao,hoa,hoatiet,mauMu:ao});}
- if(eq.hat){const {mu,quai}=GEAR_ITEMS[eq.hat];Object.assign(q,{mu,quai});}
+ if(eq.hat){const {mu,quai,mauMu}=GEAR_ITEMS[eq.hat];Object.assign(q,{mu,quai});if(mauMu)q.mauMu=mauMu;}
  q.cam=eq.hand?GEAR_ITEMS[eq.hand].cam:'';
  // Vật phẩm nhiệm vụ được ưu tiên tạm thời, không thay đổi trang bị đã chọn.
  if(validTask(task))q.cam={'nước':'water','củi':'wood','bánh':'banhgoi'}[task];

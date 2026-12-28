@@ -16,6 +16,7 @@ function connect(){
   if(m.t=='chat-error'){chatError(m.msg);return}
   if(m.t=='room'){if(!ban?.game||!m.game||String(m.game.hand)!=String(ban.game.hand))sel.clear();ban=m;ban.at=Date.now();myMoney=m.money;note='';syncVoice();chatStatus()}
   if(m.t=='rtc')return signal(m);
+  if(m.t=='map')return duBanDo.nhan(m.list);
   if(m.t=='cafe'){myMoney=m.tien;CAFE.state(m);return syncVoice()}
   if(m.t=='cafe_look')return CAFE.look(m.tables);
   if(m.t=='cafe_online')return CAFE.list(m.list);
@@ -24,9 +25,9 @@ function connect(){
   if(m.t=='left'){ban=null;roiNhom();chatStatus()}
   if(m.t=='err')note=m.msg;
   if(shown)draw()};
- ws.onclose=e=>{if(mic&&login.style.display=='none')bubble('Mất kết nối, mic đã tắt',2500);window.duPresence={connected:false,count:0,near:0};others=[];ban=null;myId=null;endVoice();CAFE.left();chatError('Mất kết nối, hãy đợi kết nối lại.');note=e.code==4000?'Tài khoản đang mở ở nơi khác':'Mất kết nối, đang thử lại...';if(shown)draw();if(e.code!=4000)setTimeout(connect,2000)}}
+ ws.onclose=e=>{if(mic&&login.style.display=='none')bubble('Mất kết nối, mic đã tắt',2500);window.duPresence={connected:false,count:0,near:0};others=[];duBanDo.mat();ban=null;myId=null;endVoice();CAFE.left();chatError('Mất kết nối, hãy đợi kết nối lại.');note=e.code==4000?'Tài khoản đang mở ở nơi khác':'Mất kết nối, đang thử lại...';if(shown)draw();if(e.code!=4000)setTimeout(connect,2000)}}
 // Cho quán cafe dùng chung kết nối và mic. Rời bàn thì tắt mic, trừ khi mic đã bật sẵn từ lúc đi dạo
-globalThis.NET={ping:id=>ping(id),ready:()=>ws?.readyState==1&&myId!=null,micOn:()=>!!mic,mic:toggleMic,
+globalThis.NET={ping:id=>ping(id),xinBanDo:()=>send({t:'map'}),ready:()=>ws?.readyState==1&&myId!=null,micOn:()=>!!mic,mic:toggleMic,
  // đang nối tiếng với ai đó và có người bật mic thì nhạc nền nhỏ lại (nhac.js)
  coMic:()=>{if(!peers.size)return false;const n=nhom(),me=here();return !!mic||(n?n.some(s=>s.mic&&s.id!=myId):others.some(o=>o.v&&o.mic&&o.k==me.k&&doTo(Math.hypot(o.x-me.x,o.y-me.y))>0))},
  send:m=>{send(m);if(m.t=='cafe_leave')roiNhom()}};
@@ -175,7 +176,7 @@ addEventListener('keydown',e=>{if(shown&&!chatShown){e.stopPropagation();if(e.ke
 // Chat văn bản: toàn server, cùng map hoặc chỉ phòng Tiến Lên.
 // Toàn bộ tên người gửi/nội dung từ mạng dùng textContent (không chèn HTML).
 const MAIL={all:'Toàn server',map:'Cùng bản đồ',room:'Phòng bài'};
-const AREAS={city:'Thành phố',station:'Bến xe Miền Đông',village:'Làng quê',highway:'Quốc lộ',stage:'Sân khấu',cafe:'Cafe Quê','ngo-mon':'Ngọ Môn','ben-thanh':'Chợ Bến Thành'};
+const AREAS={city:'Thành phố',station:'Bến xe Miền Đông',village:'Làng quê',highway:'Quốc lộ',stage:'Sân khấu',cafe:'Cafe Quê','ngo-mon':'Ngọ Môn','ben-thanh':'Chợ Bến Thành','hoi-xuan':'Hội xuân'};
 const chatMap=k=>String(k||'').split('#')[0];
 function area(k){const [p,r]=chatMap(k).split('|');if(r){try{return 'Nhà '+JSON.parse(r)}catch{}}return AREAS[p]||'Du xuân'}
 let chatShown=false,unread=0,chatPreviousOpen=false,chatWaiting=false,chatTimer;const history=[],bubbles=new Map();

@@ -2,7 +2,7 @@
 (()=>{
 const make=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
 const action=(text,fn,cls='')=>{const b=make('button',cls,text);b.type='button';b.onclick=fn;return b};
-const areas={station:'Bến xe Miền Đông',village:'Làng quê',highway:'Quốc lộ',stage:'Sân khấu xuân',cafe:'Cafe Quê','ngo-mon':'Ngọ Môn','ben-thanh':'Chợ Bến Thành'};
+const areas={station:'Bến xe Miền Đông',village:'Làng quê',highway:'Quốc lộ',stage:'Sân khấu xuân',cafe:'Cafe Quê','ngo-mon':'Ngọ Môn','ben-thanh':'Chợ Bến Thành','hoi-xuan':'Hội xuân'};
 const locationName=()=>room?'Nhà '+room:place==='city'?(Y<650?(x<800?'Hà Nội':'Huế'):(x<800?'Hội An':'Sài Gòn')):areas[place]||'Du xuân';
 const clockText=()=>String(Math.floor(hour)).padStart(2,'0')+':'+String(Math.floor((hour%1)*60)).padStart(2,'0');
 const header=document.querySelector('header'),oldButtons=[...header.querySelectorAll('button')],brand=header.querySelector('h1'),h=$('hud');
@@ -11,7 +11,7 @@ h.className='hud-stats';h.innerHTML='<div class="hud-stat wallet"><span class="c
 const status=make('div','hud-status');status.innerHTML='<div id="world-clock"></div><div id="world-status"><span class="online-dot"></span><span>Offline</span></div>';
 const actions=make('div','hud-actions');const bag=$('inventory-btn'),chat=$('chat-btn');chat.title='Chat với người chơi (Enter)';
 const menuButton=action('Menu',()=>showMenu(),'hud-menu');menuButton.id='menu-btn';menuButton.setAttribute('aria-label','Menu trò chơi');
-const mapButton=action('Bản đồ',()=>showMap());mapButton.id='map-btn';mapButton.title='Bản đồ (M)';
+const mapButton=action('Bản đồ',()=>duBanDo.mo());mapButton.id='map-btn';mapButton.title='Bản đồ (M)';
 const micButton=$('nutmic');actions.append(mapButton,bag,chat,micButton,menuButton);header.replaceChildren(identity,h,status,actions);
 const taskPill=make('div','task-pill');taskPill.hidden=true;header.after(taskPill);
 const toast=make('div','game-toast');toast.hidden=true;toast.setAttribute('role','status');document.body.append(toast);let toastTimer;
@@ -40,47 +40,8 @@ function showMenu(){if(open||next||login.style.display!=='none')return;open=true
 }
 menu.querySelector('.menu-close').onclick=()=>closeMenu();menu.addEventListener('click',e=>{if(e.target===menu)closeMenu()});menu.addEventListener('keydown',e=>e.stopPropagation());
 
-// Sổ bản đồ: sơ đồ dựa trực tiếp trên tọa độ của các cảnh trong trò chơi, không phải bản đồ địa lý thật.
-const mapOverlay=make('section','festival-overlay');mapOverlay.id='map-overlay';mapOverlay.hidden=true;mapOverlay.setAttribute('role','dialog');mapOverlay.setAttribute('aria-modal','true');mapOverlay.setAttribute('aria-labelledby','map-title');
-mapOverlay.innerHTML='<div class="festival-window map-window"><div class="festival-heading"><div><small>Khám phá</small><h2 id="map-title">Bản đồ du xuân</h2></div><button class="subtle-btn map-close" aria-label="Đóng bản đồ">✕</button></div><div class="map-layout"><div class="map-preview"><canvas id="overview" width="640" height="480" aria-label="Sơ đồ vị trí người chơi"></canvas><div class="map-legend"><span><i class="legend-player"></i> Bạn</span><span><i class="legend-quest"></i> Điểm tương tác</span></div></div><div class="map-guide"><small>Vị trí hiện tại</small><h3 id="map-area"></h3><div id="map-objectives"></div></div></div></div>';
-document.body.append(mapOverlay);
-function closeMap(){mapOverlay.hidden=true;open=false;keys.l=keys.r=keys.u=keys.d=0;mapButton.focus({preventScroll:true})}
-mapOverlay.querySelector('.map-close').onclick=closeMap;mapOverlay.addEventListener('click',e=>{if(e.target===mapOverlay)closeMap()});mapOverlay.addEventListener('keydown',e=>e.stopPropagation());
-function showMap(){if(open||next||login.style.display!=='none')return;open=true;keys.l=keys.r=keys.u=keys.d=0;mapOverlay.hidden=false;
- $('map-area').textContent=locationName();drawMap();mapOverlay.querySelector('.map-close').focus({preventScroll:true})
-}
-function drawMap(){
- const c=$('overview'),ctx=c.getContext('2d'),W=c.width,H=c.height,city=place==='city'&&!room,inside=isInterior(),[dw,dh]=city?[MW,MH]:room?[400,370]:dim();
- const scale=Math.min((W-42)/dw,(H-34)/dh),ox=(W-dw*scale)/2,oy=(H-dh*scale)/2,px=a=>ox+a*scale,py=b=>oy+b*scale;
- ctx.fillStyle='#f5e7ce';ctx.fillRect(0,0,W,H);ctx.fillStyle='#d2e2ac';ctx.fillRect(ox,oy,dw*scale,dh*scale);
- const rect=(x,y,w,h,color)=>{ctx.fillStyle=color;ctx.beginPath();ctx.roundRect(px(x),py(y),w*scale,h*scale,9);ctx.fill()};
- const label=(s,x,y,fs=15,col='#5a3524')=>{ctx.fillStyle=col;ctx.textAlign='center';ctx.font='700 '+fs+'px sans-serif';ctx.fillText(s,px(x),py(y))};
- const pin=(x,y,done=false)=>{ctx.fillStyle=done?'#5b8b63':'#ac3441';ctx.beginPath();ctx.arc(px(x),py(y),6,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#fff8e8';ctx.lineWidth=2;ctx.stroke()};
- const hints=[];
- if(city){rect(20,20,760,610,'#ecd1a8');rect(820,20,760,610,'#d8c9dd');rect(20,650,760,630,'#c8b3a2');rect(820,650,760,630,'#d3e4b0');rect(0,610,1600,110,'#be906e');rect(745,0,110,1300,'#be906e');
-  label('HÀ NỘI',380,90);label('HUẾ',1200,90);label('HỘI AN',380,780);label('SÀI GÒN',1200,780);
-  rect(1000,160,400,130,'#a8432c');label('Ngọ Môn',1200,240,14,'#fff3d6');
-  rect(1050,865,420,122,'#e3b971');label('Chợ Bến Thành',1260,955,13);
-  POS.forEach((p,i)=>pin(...p,done.has(i)));label('BẾN XE',800,45,12);label('Sân khấu →',1470,675,12);
-  hints.push('Tìm NPC chưa trò chuyện (chấm đỏ).','Huế: vào Ngọ Môn ở phía trên bên phải.','Sài Gòn: vào Chợ Bến Thành để mua và thử đồ.','Lối phía bắc đến bến xe; đường ngang bên phải đến sân khấu.');
- }else if(inside){rect(0,0,dw,dh,'#e6c5a0');rect(510,220,180,560,'#f8e7c5');
-  if(place==='ben-thanh'){for(let i=0;i<6;i++){const x=i%2?780:106,y=175+Math.floor(i/2)*190;rect(x,y,310,175,['#b62735','#34734c','#26637a','#ba7721','#a43b73','#b64c29'][i]);label(GEAR_CATEGORIES[i],x+155,y+94,12,'#fff8e8');pin(x+155,y+200)}hints.push('Tiến đến phía trước quầy, bấm E để mua.','Mua xong sẽ tự trang bị. Bấm I để mở túi đồ.')}
-  else{rect(500,225,200,550,'#a8432c');[185,600,1015].forEach(a=>pin(a,360));label('SẢNH CUNG ĐÌNH',600,100);hints.push('Khám phá sảnh, khu trưng bày và ba NPC.')}
-  rect(500,795,200,80,'#8a5a38');label('Lối ra',600,845,12,'#fff8dc');hints.push('Đi xuống cuối bản đồ và bấm E để ra ngoài.');
- }else if(room){rect(0,0,400,370,'#ebcb91');rect(15,305,80,40,'#99724d');label('Lối ra',55,332,11);hints.push('Đi về bên trái và tương tác để ra ngoài.');}
- else if(place==='village'){rect(0,0,dw,dh,'#c5de9c');rect(0,470,dw,80,'#be906e');rect(0,1180,dw,120,'#69b1c4');[[1180,404,'Đình làng'],[1250,800,'Bầu Cua'],[430,628,'Sới gà'],[635,385,'Tiến Lên'],[1610,800,'Cây đa']].forEach(([a,b,l])=>{pin(a,b);label(l,a,b-22,11)});hints.push('Dạo làng, thăm đình và các trò chơi dân gian.','Lối trái đường dưới để ra quốc lộ.','Cafe Quê ở bên phải dãy sạp.');}
- else if(place==='cafe'){rect(25,70,1150,dh-100,'#e9c29b');for(const [a,b] of [[250,400],[600,400],[950,400],[250,610],[600,610],[950,610]]){rect(a-70,b-30,140,60,'#9f4d36');pin(a,b)}rect(980,220,190,70,'#a2391f');label('Quầy nước',1075,255,13,'#fff3d6');hints.push('Tiến đến một trong sáu bàn và bấm E để ngồi.','Mời bạn online, gọi nước hoặc trò chuyện.');}
- else if(place==='station'){rect(0,0,900,700,'#c7beb0');rect(150,120,180,120,'#487c74');label('Quầy vé',250,180,12,'#fff');pin(250,295);pin(640,440);label('Xe đỏ',640,410,12);hints.push('Mua vé tại quầy, rồi đến xe đỏ để về quê.','Lối ra ở giữa mép dưới.');}
- else if(place==='stage'){rect(60,80,780,290,'#9b4a4e');label('Sân khấu',450,230,15,'#fff2d2');hints.push('Tua giờ đến 18h để chọn video văn nghệ.','Đi hết mép trái để ra phố.');}
- else if(place==='highway'){rect(0,296,1600,238,'#777780');pin(1250,590);label('Vy',1250,570,12);hints.push('Gặp bé Vy bên đường. Đi về mép phải để vào làng.');}
- const meX=room?rx-vw/2+200:x,meY=room?322:Y;ctx.fillStyle='#128a79';ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.beginPath();ctx.arc(px(meX),py(meY),8,0,7);ctx.fill();ctx.stroke();
- const box=$('map-objectives');box.replaceChildren();hints.forEach((l,i)=>{const line=make('div','map-tip');line.append(make('span','tip-dot',String(i+1)),make('span','',l));box.append(line)});
-}
-addEventListener('keydown',e=>{
- if(!menu.hidden||!mapOverlay.hidden){if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();!menu.hidden?closeMenu():closeMap()}return}
- if(e.repeat||open||next||login.style.display!=='none'||['INPUT','TEXTAREA','SELECT','BUTTON'].includes(e.target?.tagName))return;
- if(e.key.toLowerCase()==='m'){e.preventDefault();e.stopImmediatePropagation();showMap()}
-},true);
+// Bản đồ và phím M nằm trong bando.js
+addEventListener('keydown',e=>{if(!menu.hidden&&e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();closeMenu()}},true);
 
 // Thông tin nhỏ, không che nhân vật. Các thay đổi trạng thái không cần vẽ lại toàn bộ DOM.
 let previousArea='',previousMoney=money,previousDone=done.size;

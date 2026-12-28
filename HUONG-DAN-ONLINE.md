@@ -56,7 +56,8 @@ Kiểm thử tự động chat (đã cài npm install trong server):
 ## Bản nâng cấp giao diện và trang bị
 
 - Thanh trên hiển thị khu đang đứng, ví lì xì, tiến độ 7 NPC, giờ trong game và trạng thái online.
-- **Bản đồ (M)** mở sơ đồ cảnh hiện tại, vị trí nhân vật và gợi ý đường đi.
+- **Bản đồ (M)** vẽ như tranh giấy dó, có hai chế độ: Toàn cảnh (mọi khu) và từng khu. Mình là chấm đỏ có ngôi sao, mỗi người chơi khác là một chấm màu riêng kèm tên, ở khu nào cũng thấy. Bấm tên người chơi để tới khu họ đang đứng. Người trong nhà hiện ở cửa nhà. Cần chạy qua server mới thấy người khác.
+- **Hội xuân** ở cuối đường ngang bên trái thành phố: đập niêu, ném còn, nhảy sạp, kéo co, gói bánh chưng. Mỗi trò thưởng đầy đủ 3 lượt trong 4 phút. Thắng đủ năm trò thì gặp Trùm hội nhận 50.000đ và Khăn đóng hội làng.
 - **Túi đồ (I)** mở kho trang bị, xem trước nhân vật; các món đã mua có thể trang bị hoặc cất bất cứ lúc nào.
 - **Chat (Enter)** gửi tin nhắn văn bản; nút **Mic** vẫn ở thanh trên, kể cả khi đang đi dạo. **Menu** tập hợp các chức năng cũ: hướng dẫn, đổi nhân vật, chơi chung, tua giờ, nhạc, nhà và cửa hàng, toàn màn hình.
 - Trong Menu có hai chế độ hiệu ứng: **Đầy đủ** và **Nhẹ**. Chế độ Nhẹ giảm hiệu ứng trang trí, pháo hoa và hoạt ảnh giao diện. Cài đặt nhạc/hiệu ứng được lưu.

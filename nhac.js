@@ -113,7 +113,7 @@ function mo(b){ngung();
 function sau(){const n=DS.length;let i=DS.findIndex(b=>b.id==cd.id);for(let k=0;k<n;k++){i=(i+1)%n;if(!hong.has(DS[i].id))break}cd.id=DS[i].id;luu();ve()}
 // có được phát lúc này không: đã vào chơi, đang bật, không xem video sân khấu, trang đang hiện
 const duocPhat=()=>cd.bat&&!phim&&!document.hidden&&login.style.display=='none';
-const mucTo=()=>duocPhat()?(cd.to/10)**1.6*.9*(globalThis.NET?.coMic?.()?.28:1)*(performance.now()<nhuong?.35:1):0;
+const mucTo=()=>duocPhat()&&!globalThis.HOIXUAN?.nhip?.()?(cd.to/10)**1.6*.9*(globalThis.NET?.coMic?.()?.28:1)*(performance.now()<nhuong?.35:1):0;
 function nhip(){if(!ac||ac.state!='running'||!dung())return;const b=banNay();if(hong.size>=DS.length)return;
  const phat=duocPhat(),to=mucTo(),T=ac.currentTime;
  tong.gain.setTargetAtTime(to,T,phat?.25:.08);
