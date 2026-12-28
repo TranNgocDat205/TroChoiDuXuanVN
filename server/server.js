@@ -1,5 +1,6 @@
 // Du xuân online: web tĩnh + WebSocket (gặp nhau trong game, phòng Tiến Lên 4 người) + SQLite
 const http=require('http'),fs=require('fs'),path=require('path'),vm=require('vm'),crypto=require('crypto');
+const {validLook,validTask}=require('../catalog.js');
 const {DatabaseSync}=require('node:sqlite'),{WebSocketServer}=require('ws');
 const ROOT=path.join(__dirname,'..'),STAKE=5000,MIN_STAKE=1000,MAX_STAKE=1000000,TURN=+process.env.TURN_MS||30000;
 // Dùng chung luật bài với bản chơi máy
@@ -13,6 +14,7 @@ const addMoney=(id,n)=>q('UPDATE players SET money=money+? WHERE id=?').run(n,id
 
 // Quán cafe: 6 bàn cố định, mỗi bàn tối đa 4 người; ai trong quán cũng thấy bàn nào có ai ngồi
 const cafes=Array.from({length:6},(_,ban)=>({ban,members:[],orders:new Map(),asked:new Map(),xin:new Map()})),GIA=[15000,18000,22000,30000,10000,35000,20000,3000],TRA_DA=7,PHA=+process.env.PHA_MS||10000;
+const chatMap=k=>String(k||'').split('#')[0];
 const cafeOf=id=>cafes.find(t=>t.members.includes(id));
 const nguoiNgoi=t=>t.members.map(s=>{const c=clients.get(s);return{id:s,sid:c.sid,name:c.name,gender:c.gender,mic:c.mic,online:true,order:t.orders.get(s)||null}});
 // mỗi người nhận thêm số tiền của mình và danh sách người đang xin mình ly trà đá
@@ -118,7 +120,28 @@ function ghepThoai(all){const ds=all.filter(c=>!c.nhom),ung=[],so=new Map(),moi=
 
 function handle(c,m){
  const id=c.id,r=roomOf(id),err=msg=>send(c,{t:'err',msg});
- if(m.t=='pos'){if(Number.isFinite(m.x)&&Number.isFinite(m.y))c.pos={k:String(m.k).slice(0,40),x:m.x,y:m.y,d:m.d<0?-1:1,f:['d','u','s'].includes(m.f)?m.f:'d',w:+m.w||0};return}
+ // Chat is relayed only to authenticated connected players; never trust a client-supplied sender or room.
+ if(m.t=='chat'){
+  const fail=msg=>send(c,{t:'chat-error',msg}),scope=m.scope;
+  if(!['all','map','room'].includes(scope))return fail('Kênh chat không hợp lệ.');
+  if(typeof m.text!='string')return fail('Tin nhắn không hợp lệ.');
+  const text=m.text.replace(/[\u0000-\u001f\u007f]/g,' ').trim();
+  if(!text||[...text].length>200)return fail('Nhập từ 1 đến 200 ký tự.');
+  if(scope=='map'&&!c.pos)return fail('Đang đồng bộ vị trí, hãy thử lại.');
+  if(scope=='room'&&!r)return fail('Bạn chưa vào phòng bài.');
+  const now=Date.now();
+  if(now-(c.chatAt||0)<1000)return fail('Đợi 1 giây trước khi gửi tin tiếp theo.');
+  c.chatAt=now;
+  const msg={t:'chat',id, name:c.name,text,scope,k:chatMap(c.pos?.k),room:scope=='room'?r.code:null,at:now};
+  for(const other of clients.values())if(scope=='all'||(scope=='map'&&chatMap(other.pos?.k)===chatMap(c.pos.k))||(scope=='room'&&r.seats.includes(other.id)))send(other,msg);
+  return;
+ }
+ if(m.t=='profile'){
+  const name=String(m.name||'Bạn').trim().slice(0,16)||'Bạn';
+  if(c.name!==name){c.name=name;q('UPDATE players SET name=? WHERE id=?').run(name,id);if(r){r.names[id]=name;show(r)}}
+  c.gender=m.gender=='nam'?'nam':'nu';const table=cafeOf(id);if(table)showCafe(table);return;
+ }
+ if(m.t=='pos'){if(typeof m.k==='string'&&/^(city(?:\|"(?:Phúc|Lộc|Thọ|An|Khang)")?|station|stage|village|highway|ngo-mon|ben-thanh|cafe(?:#\d+)?)$/.test(m.k)&&(!m.k.includes('#')||(m.k==='cafe#'+id&&cafeOf(id)))&&Number.isFinite(m.x)&&Number.isFinite(m.y)&&Math.abs(m.x)<5000&&Math.abs(m.y)<5000)c.pos={k:String(m.k).slice(0,40),x:m.x,y:m.y,d:m.d<0?-1:1,f:['d','u','s'].includes(m.f)?m.f:'d',w:Number.isFinite(m.w)?Math.max(0,Math.min(m.w,10000)):0,look:validLook(m.look),task:validTask(m.task)};return}
  if(String(m.t).startsWith('cafe_'))return cafe(c,m);
  if(m.t=='mic'){c.mic=!!m.on;const t=cafeOf(id);return t?showCafe(t):r&&show(r)}
  if(m.t=='rtc'){const g=cafeOf(id)?.members||r?.seats; // chỉ chuyển tín hiệu giữa người cùng bàn/phòng, hoặc đứng gần nhau khi đi dạo
@@ -154,7 +177,7 @@ new WebSocketServer({server,maxPayload:16384}).on('connection',ws=>{
  let c=null,count=0;const reset=setInterval(()=>count=0,1000);
  ws.on('message',raw=>{try{
   if(++count>120)return;const m=JSON.parse(raw);
-  if(c)return handle(c,m);
+  if(c){if(clients.get(c.id)===c)return handle(c,m);return;}
   if(m.t!='hello')return;
   let token=String(m.token||''),p=token&&q('SELECT * FROM players WHERE token=?').get(hash(token));
   const name=String(m.name||'Bạn').trim().slice(0,16)||'Bạn';
@@ -169,5 +192,5 @@ new WebSocketServer({server,maxPayload:16384}).on('connection',ws=>{
 setInterval(()=>{const all=[...clients.values()].filter(c=>c.pos);
  for(const c of all)c.nhom=coNhom(c.id);ghepThoai(all);
  for(const c of all){const v=o=>cap.has(khoa(c.id,o.id)); // v: đang nối tiếng với mình
-  send(c,{t:'world',list:all.filter(o=>o!=c&&o.pos.k==c.pos.k.split('#')[0]).sort((a,b)=>v(b)-v(a)).slice(0,30).map(o=>({id:o.id,sid:o.sid,name:o.name,gender:o.gender,mic:o.mic&&!o.nhom,v:v(o),...o.pos}))})}},100);
+  send(c,{t:'world',count:all.length,list:all.filter(o=>o!=c&&o.pos.k==c.pos.k.split('#')[0]).sort((a,b)=>v(b)-v(a)).slice(0,30).map(o=>({id:o.id,sid:o.sid,name:o.name,gender:o.gender,mic:o.mic&&!o.nhom,v:v(o),...o.pos}))})}},100);
 server.listen(process.env.PORT||3000,()=>console.log('Mở http://localhost:'+(process.env.PORT||3000)));
