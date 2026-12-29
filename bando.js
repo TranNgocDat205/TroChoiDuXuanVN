@@ -4,7 +4,7 @@ globalThis.duBanDo=(()=>{
 const make=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e};
 // o: ô của khu trên bản đồ toàn cảnh [x, y, rộng], diem: chỗ đáng ghé [x, y, tên], mo: gợi ý
 const KHU={
- city:{ten:'Thành phố',o:[350,232,260],diem:[[1200,250,'Ngọ Môn'],[1260,950,'Chợ Bến Thành'],[200,1165,'Chùa Cầu'],[800,60,'Bến xe'],[1530,665,'Sân khấu'],[70,665,'Hội xuân']],mo:['Gặp người có dấu “!” để trò chuyện và nhận lì xì.','Lên bắc ra bến xe, sang đông tới sân khấu, sang tây vào Hội xuân.','Huế có Ngọ Môn, Sài Gòn có chợ Bến Thành để mua đồ.']},
+ city:{ten:'Thành phố',o:[350,232,260],diem:[[1200,250,'Ngọ Môn'],[1260,950,'Chợ Bến Thành'],[200,1165,'Chùa Cầu'],[800,60,'Bến xe'],[1530,665,'Sân khấu'],[70,665,'Hội xuân'],[800,1255,'Khu dân cư']],mo:['Gặp người có dấu “!” để trò chuyện và nhận lì xì.','Lên bắc ra bến xe, sang đông tới sân khấu, sang tây vào Hội xuân.','Huế có Ngọ Môn, Sài Gòn có chợ Bến Thành để mua đồ.']},
  station:{ten:'Bến xe Miền Đông',o:[398,42,166],diem:[[250,255,'Quầy vé'],[640,425,'Xe về quê']],mo:['Mua vé ở quầy rồi ra xe đỏ để về quê.','Lối về phố ở giữa mép dưới.']},
  highway:{ten:'Quốc lộ',o:[600,62,128],diem:[[1250,560,'Bé Vy']],mo:['Gặp bé Vy đứng xem xe bên đường.','Đi về mép phải để vào làng.']},
  village:{ten:'Làng quê',o:[752,38,180],diem:[[1180,380,'Đình làng'],[1250,770,'Bầu Cua'],[430,600,'Sới gà'],[335,330,'Cô chú'],[1610,770,'Cây đa'],[937,1150,'Bến đò']],mo:['Chào cô chú, thắp hương ở đình để nhận lì xì.','Cafe Quê ở bên phải dãy sạp.','Đường dưới đi hết sang trái là ra quốc lộ.']},
@@ -14,7 +14,8 @@ const KHU={
  'ben-thanh':{ten:'Chợ Bến Thành',o:[566,470,130],diem:[[260,315,'Bánh mứt'],[940,315,'Trái cây'],[260,525,'Áo dài'],[940,525,'Quà'],[260,735,'Hoa Tết'],[940,735,'Ẩm thực'],[600,835,'Lối ra']],mo:['Đứng trước quầy để mua đồ mặc, đồ cầm tay.','Bấm I để mở túi đồ.']},
  'hoi-xuan':{ten:'Hội xuân',o:[46,262,236],diem:[[255,236,'Đập niêu'],[525,380,'Ném còn'],[1090,288,'Nhảy sạp'],[330,740,'Kéo co'],[905,800,'Gói bánh chưng'],[700,790,'Trùm hội']],mo:['Chơi năm trò dân gian để nhận lì xì.','Thắng đủ năm trò thì gặp ông trùm hội nhận quà lớn.']}
 };
-const NOI=[['city','station'],['station','village'],['village','highway'],['village','cafe'],['city','stage'],['city','ngo-mon'],['city','ben-thanh'],['city','hoi-xuan']];
+KHU['dan-cu']={ten:'Khu dân cư',o:[352,474,190],diem:[[800,260,'Lối về phố']],mo:['Mỗi người một căn nhà, chỉ hiện khi chủ nhà đang ở trong khu.','Đi lên đầu đường để về phố.']};
+const NOI=[['city','dan-cu'],['city','station'],['station','village'],['village','highway'],['village','cafe'],['city','stage'],['city','ngo-mon'],['city','ben-thanh'],['city','hoi-xuan']];
 const CO=()=>Object.keys(KHU).filter(k=>k!='hoi-xuan'||globalThis.HOIXUAN);
 const MAU=['#1f7a8c','#7b3fa0','#2f7d32','#c2570c','#1d4fa8','#a31d6b','#5b6b12','#6d4326'],mauCua=id=>MAU[(id*5+3)%MAU.length];
 const co=p=>{const giu=place;place=p;try{return p=='city'?[MW,MH]:dim()}finally{place=giu}};
@@ -62,7 +63,7 @@ let xem='all',nguoi=[],chon=null,truoc=0,hoi=0,nen=null,nenKey='',o=[],dsKey='',
 const thu=new Map(); // vị trí đang vẽ của từng người, trượt dần tới vị trí mới
 
 // người trong nhà thì chấm nằm ở cửa nhà đó
-const viTri=(k,a,b)=>{const [p,nha]=String(k).split('#')[0].split('|');let ten='';if(nha)try{ten=JSON.parse(nha)}catch(e){}const h=ten&&HOUSE.find(h=>h[0]==ten);return{p,x:h?h[1]:a,y:h?h[2]+14:b,nha:ten?'Nhà '+ten:''}};
+const viTri=(k,a,b)=>{const [p,nha]=String(k).split('#')[0].split('|');if(p.startsWith('nha:'))return{p:'dan-cu',x:800,y:360,nha:'trong nhà'};let ten='';if(nha)try{ten=JSON.parse(nha)}catch(e){}const h=ten&&HOUSE.find(h=>h[0]==ten);return{p,x:h?h[1]:a,y:h?h[2]+14:b,nha:ten?'Nhà '+ten:''}};
 const toi=()=>({id:0,toi:true,ten:pname||'Bạn',mau:'#c4161f',...viTri(room!=null?place+'|'+JSON.stringify(room):place,x,Y)});
 // ô vẽ của từng khu: toàn cảnh thì mọi khu, còn lại một khu phủ kín
 function xepO(w,h){if(xem=='all'){const k=Math.min(w/976,h/656),dx=(w-960*k)/2,dy=(h-640*k)/2;return CO().map(p=>{const [W,H]=co(p),[a,b,r]=KHU[p].o;return{p,a:dx+a*k,b:dy+b*k,w:r*k,h:r*H/W*k,k:r*k/W,z:k}})}

@@ -8,10 +8,13 @@ const send=m=>ws&&ws.readyState==1&&ws.send(JSON.stringify(m));
 function connect(){
  if(!location.protocol.startsWith('http'))return;
  ws=new WebSocket(location.origin.replace(/^http/,'ws'));
- ws.onopen=()=>{wasOn=true;khoiDongThoai();last='';lastProfile='';send({t:'hello',token:localStorage.getItem(KEY),name:pname,gender})};
+ ws.onopen=()=>{wasOn=true;khoiDongThoai();last='';lastProfile='';send({t:'hello',token:localStorage.getItem(KEY),name:pname,pin:maPin,gender})};
  ws.binaryType='arraybuffer';ws.onmessage=e=>{if(typeof e.data!='string')return ngheVong(e.data);const m=JSON.parse(e.data);
   if(m.t=='world'){window.duPresence.count=m.count||1;window.duPresence.near=m.list.length;const old=new Map(others.map(o=>[o.id,o]));others=m.list.map(o=>({...o,sx:old.get(o.id)?.sx??o.x,sy:old.get(o.id)?.sy??o.y}));if(!nhom())syncVoice();return}
-  if(m.t=='me'){myId=m.id;myMoney=m.money;window.duPresence.connected=true;biThay=false;if(m.thoai!==2)baoNhanh('Máy chủ đang chạy bản cũ nên mic có thể không nghe được. Hãy tắt máy chủ rồi chạy lại npm start.',9000);try{localStorage.setItem(KEY,m.token)}catch{};if(m.ice)ICE.iceServers=m.ice;send({t:'pos',...here(),d:dir,f:face,w:walk||0,look:gear.equip,task:hold});chatStatus()}
+  if(m.t=='login_err'){ // máy chủ từ chối: quên tài khoản vừa ghi nhầm trên máy này rồi về màn đăng nhập
+   try{const k=sessionStorage.getItem('tet-moi');if(k){const a=JSON.parse(localStorage.getItem(ACC_KEY))||{};delete a[k];localStorage.setItem(ACC_KEY,JSON.stringify(a));if(taiKhoanMoi){localStorage.removeItem(SAVE_KEY);SAVE_KEY=null}}sessionStorage.setItem('tet-loi',m.msg)}catch(e){}return location.reload()}
+  if(/^(dancu|nha)/.test(m.t))return DANCU.nhan(m);
+  if(m.t=='me'){try{sessionStorage.removeItem('tet-moi')}catch(e){}DANCU.nhan(m);myId=m.id;myMoney=m.money;window.duPresence.connected=true;biThay=false;if(m.thoai!==2)baoNhanh('Máy chủ đang chạy bản cũ nên mic có thể không nghe được. Hãy tắt máy chủ rồi chạy lại npm start.',9000);try{localStorage.setItem(KEY,m.token)}catch{};if(m.ice)ICE.iceServers=m.ice;send({t:'pos',...here(),d:dir,f:face,w:walk||0,look:gear.equip,task:hold});chatStatus()}
   if(m.t=='chat'){receiveChat(m);return}
   if(m.t=='chat-error'){chatError(m.msg);return}
   if(m.t=='room'){if(!ban?.game||!m.game||String(m.game.hand)!=String(ban.game.hand))sel.clear();ban=m;ban.at=Date.now();myMoney=m.money;note='';syncVoice();chatStatus()}
@@ -26,7 +29,7 @@ function connect(){
   if(m.t=='left'){ban=null;roiNhom();chatStatus()}
   if(m.t=='err')note=m.msg;
   if(shown)draw()};
- ws.onclose=e=>{biThay=e.code==4000;if(login.style.display=='none'){if(biThay)baoNhanh(TRUNG,9000);else if(mic)baoNhanh('Mất kết nối, mic đã tắt',4000)}window.duPresence={connected:false,count:0,near:0};others=[];duBanDo.mat();ban=null;myId=null;endVoice();CAFE.left();chatError('Mất kết nối, hãy đợi kết nối lại.');note=e.code==4000?'Tài khoản đang mở ở nơi khác':'Mất kết nối, đang thử lại...';if(shown)draw();if(e.code!=4000)setTimeout(connect,2000)}}
+ ws.onclose=e=>{biThay=e.code==4000;if(login.style.display=='none'){if(biThay)baoNhanh(TRUNG,9000);else if(mic)baoNhanh('Mất kết nối, mic đã tắt',4000)}window.duPresence={connected:false,count:0,near:0};others=[];duBanDo.mat();DANCU.mat();ban=null;myId=null;endVoice();CAFE.left();chatError('Mất kết nối, hãy đợi kết nối lại.');note=e.code==4000?'Tài khoản đang mở ở nơi khác':'Mất kết nối, đang thử lại...';if(shown)draw();if(e.code!=4000)setTimeout(connect,2000)}}
 let biThay=false;const TRUNG='Người chơi này đang mở ở cửa sổ khác nên cửa sổ này bị ngắt. Muốn thử hai người trên một máy thì thêm /?2 vào cuối địa chỉ.';
 // Thông báo nổi trên mọi màn, kể cả khi đang chơi trò
 const baoNhanh=(s,ms=5000)=>window.duToast?window.duToast(s,'',ms):bubble(s,ms);
@@ -36,7 +39,7 @@ globalThis.NET={ping:id=>ping(id),xinBanDo:()=>send({t:'map'}),ready:()=>ws?.rea
  coMic:()=>{if(!peers.size)return false;const n=nhom(),me=here();return !!mic||(n?n.some(s=>s.mic&&s.id!=myId):others.some(o=>o.v&&o.mic&&o.k==me.k&&doTo(Math.hypot(o.x-me.x,o.y-me.y))>0))},
  send:m=>{send(m);if(m.t=='cafe_leave')roiNhom()}};
 // Gửi vị trí của mình
-const here=()=>CAFE.seated()?{k:'cafe#'+myId,x,y:Y}:room!=null?{k:place+'|'+JSON.stringify(room),x:rx-vw/2,y:322}:{k:place,x,y:Y};
+const here=()=>CAFE.seated()?{k:'cafe#'+myId,x,y:Y}:room!=null?{k:place+'|'+JSON.stringify(room),x:rx-vw/2,y:322}:{k:place=='nha'?DANCU.khoa():place,x,y:Y};
 let last='',lastProfile='';setInterval(()=>{if(login.style.display!='none'||ws?.readyState!==1||myId==null)return;const profile=JSON.stringify({t:'profile',name:pname,gender});if(profile!==lastProfile){ws.send(profile);lastProfile=profile}const m={t:'pos',...here(),d:dir,f:face,w:walk?walk:0,look:gear.equip,task:hold},s=JSON.stringify(m);if(s!=last||Math.random()<.05){send(m);last=s}},100);
 // Vẽ người khác ngay trước khi vẽ mình, lệch theo khoảng cách giữa hai người
 const solo=person;
@@ -222,9 +225,9 @@ addEventListener('keydown',e=>{if(shown&&!chatShown){e.stopPropagation();if(e.ke
 // Chat văn bản: toàn server, cùng map hoặc chỉ phòng Tiến Lên.
 // Toàn bộ tên người gửi/nội dung từ mạng dùng textContent (không chèn HTML).
 const MAIL={all:'Toàn server',map:'Cùng bản đồ',room:'Phòng bài'};
-const AREAS={city:'Thành phố',station:'Bến xe Miền Đông',village:'Làng quê',highway:'Quốc lộ',stage:'Sân khấu',cafe:'Cafe Quê','ngo-mon':'Ngọ Môn','ben-thanh':'Chợ Bến Thành','hoi-xuan':'Hội xuân'};
+const AREAS={city:'Thành phố',station:'Bến xe Miền Đông',village:'Làng quê',highway:'Quốc lộ',stage:'Sân khấu',cafe:'Cafe Quê','ngo-mon':'Ngọ Môn','ben-thanh':'Chợ Bến Thành','hoi-xuan':'Hội xuân','dan-cu':'Khu dân cư'};
 const chatMap=k=>String(k||'').split('#')[0];
-function area(k){const [p,r]=chatMap(k).split('|');if(r){try{return 'Nhà '+JSON.parse(r)}catch{}}return AREAS[p]||'Du xuân'}
+function area(k){const [p,r]=chatMap(k).split('|');if(p.startsWith('nha:'))return 'Trong nhà';if(r){try{return 'Nhà '+JSON.parse(r)}catch{}}return AREAS[p]||'Du xuân'}
 let chatShown=false,unread=0,chatPreviousOpen=false,chatWaiting=false,chatTimer;const history=[],bubbles=new Map();
 const chatBtn=btn('Chat',()=>showChat());chatBtn.id='chat-btn';chatBtn.setAttribute('aria-label','Chat với người chơi');$('hud').after(chatBtn);
 const overlay=document.createElement('section');overlay.id='chat-overlay';overlay.hidden=true;
