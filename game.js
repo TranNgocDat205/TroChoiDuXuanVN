@@ -539,7 +539,7 @@ try{const d=JSON.parse(localStorage.getItem(PROFILE_KEY));if(d){gender=d.gender=
 const login=el('div','position:fixed;inset:0;z-index:20;overflow:auto;background:linear-gradient(#8c0f18,#4a0a12);display:flex;padding:calc(12px + env(safe-area-inset-top,0px)) 12px calc(12px + env(safe-area-inset-bottom,0px))');
 login.onkeydown=e=>{e.stopPropagation();if(e.key=='Enter'&&e.target.tagName=='INPUT')enter()};
 const card=el('div','margin:auto;width:min(100%,420px);background:#fffaf0;color:#3a1710;border:4px solid #ffc83d;border-radius:18px;padding:16px;text-align:center');login.append(card);
-card.append(el('div','font-weight:700;font-size:14px;letter-spacing:1px;color:#8c1420;margin-bottom:4px','Create by TranNgocDat, NguyenDucHau'));
+card.append(el('div','font-weight:700;font-size:13px;white-space:nowrap;color:#8c1420;margin-bottom:4px','Create by TranNgocDat, NguyenDucHau, ThaiDangNguyen'));
 card.append(el('div',"font:700 34px 'Dancing Script',cursive;color:#b3121f",'Du xuân Việt Nam'),el('div','margin:4px 0 10px','Chọn nhân vật của bạn'));
 const row=el('div','display:flex;gap:10px;justify-content:center'),picks={};card.append(row);
 const mark=()=>Object.entries(picks).forEach(([k,b])=>{b.style.borderColor=k==gender?'#d0142a':'#e8d3a8';b.style.background=k==gender?'#ffe9b0':'#fff';b.setAttribute('aria-pressed',k==gender)});
@@ -633,7 +633,7 @@ let turned=false,khoaHong=0,tuThuNho=false;
 card.id='card9';pc.id='cock';document.body.classList.toggle('phone',isPhone);
 document.head.append(el('style','',`.phone #card9{width:min(100%,660px)!important;display:grid;grid-template-columns:1.1fr 1fr;column-gap:14px;align-content:center;padding:10px 14px!important}.phone #card9>*{grid-column:2}.phone #card9>:nth-child(4){grid-column:1;grid-row:1/span 6;align-items:center}.phone #card9 button>div{width:100%!important}.phone #card9 svg{max-height:calc(var(--lh)*.5)}.phone #card9 input{margin:5px 0!important;padding:7px!important}.phone #card9 button{padding-top:6px;padding-bottom:6px}
 /* màn thấp: bớt chữ trang trí, ô nhập sát nhau để thấy ngay nút Đăng ký */
-.phone #card9>:first-child{font-size:10px!important;margin:0!important;line-height:1.2}.phone #card9>:nth-child(3){display:none}.phone #card9>:nth-child(2){font-size:24px!important;line-height:1.1}.phone #card9>:nth-child(4){grid-row:1/span 9!important}.phone #card9>:nth-child(5){margin-top:4px!important}.phone #card9 input{margin:4px 0!important;padding:5px!important}.phone #card9>button{margin-top:4px!important}.phone #cock{width:min(100%,calc(var(--lh)*.8))!important}.phone canvas.mg{max-height:calc(var(--lh)*.52)!important}
+.phone #card9>:first-child{font-size:9.5px!important;margin:0!important;line-height:1.2}.phone #card9>:nth-child(3){display:none}.phone #card9>:nth-child(2){font-size:24px!important;line-height:1.1}.phone #card9>:nth-child(4){grid-row:1/span 9!important}.phone #card9>:nth-child(5){margin-top:4px!important}.phone #card9 input{margin:4px 0!important;padding:5px!important}.phone #card9>button{margin-top:4px!important}.phone #cock{width:min(100%,calc(var(--lh)*.8))!important}.phone canvas.mg{max-height:calc(var(--lh)*.52)!important}
 body.turned{position:fixed;left:0;top:0;margin:0;transform-origin:0 0;padding:0 env(safe-area-inset-bottom,0px) 0 env(safe-area-inset-top,0px)}`));
 // Trên điện thoại game luôn nằm ngang: máy đang để dọc thì tự xoay hình, kể cả lúc gõ chữ (khi đó dùng bàn phím trong banphim.js)
 function turn(){const w=innerWidth,h=innerHeight;turned=isPhone&&h>w;const b=document.body;b.classList.toggle('turned',turned);
