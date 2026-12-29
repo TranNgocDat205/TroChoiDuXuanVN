@@ -83,7 +83,9 @@ const traLoi=(req,res)=>{
  if(p.startsWith('/nhac/')&&p!='/nhac/danh-sach.js'){let ten='';try{ten=decodeURIComponent(p.slice(6))}catch(e){}
   return /^[^\/\\:\0]+\.(mp3|m4a|ogg)$/i.test(ten)?guiNhac(req,res,ten):res.writeHead(404).end()}
  if(p!='/nhac/danh-sach.js'&&!/^\/[\w-]+\.(html|js|css)$/.test(p))return res.writeHead(404).end(); // chỉ phát file game ở thư mục gốc
- fs.readFile(path.join(ROOT,p),(e,d)=>e?res.writeHead(404).end():res.writeHead(200,{'Content-Type':TYPES[path.extname(p)]+'; charset=utf-8','Cache-Control':'no-cache'}).end(d))};
+ // file không đổi từ lần trước thì trả lời 304, trình duyệt dùng lại bản đã có, khỏi tải lại
+ fs.readFile(path.join(ROOT,p),(e,d)=>{if(e)return res.writeHead(404).end();const dau={'Content-Type':TYPES[path.extname(p)]+'; charset=utf-8','Cache-Control':'no-cache',ETag:'W/"'+hash(d).slice(0,20)+'"'};
+  if(String(req.headers['if-none-match']||'').replace(/^W\//,'')==dau.ETag.slice(2))return res.writeHead(304,dau).end();res.writeHead(200,dau).end(d)})};
 const server=http.createServer((q,s)=>kenh(q,s)||traLoi(q,s));
 
 const clients=new Map(),rooms=new Map(); // id -> client, mã -> phòng
@@ -209,7 +211,7 @@ function handle(c,m){
   if(c.name!==name){c.name=name;q('UPDATE players SET name=? WHERE id=?').run(name,id);if(r){r.names[id]=name;show(r)}}
   c.gender=m.gender=='nam'?'nam':'nu';const table=cafeOf(id);if(table)showCafe(table);return;
  }
- if(m.t=='pos'){if(typeof m.k==='string'&&/^(city(?:\|"(?:Phúc|Lộc|Thọ|An|Khang)")?|station|stage|village|highway|hoi-xuan|dan-cu|nha:\d+|ngo-mon|ben-thanh|cafe(?:#\d+)?)$/.test(m.k)&&(!m.k.includes('#')||(m.k==='cafe#'+id&&cafeOf(id)))&&Number.isFinite(m.x)&&Number.isFinite(m.y)&&Math.abs(m.x)<5000&&Math.abs(m.y)<5000)c.pos={k:String(m.k).slice(0,40),x:m.x,y:m.y,d:m.d<0?-1:1,f:['d','u','s'].includes(m.f)?m.f:'d',w:Number.isFinite(m.w)?Math.max(0,Math.min(m.w,10000)):0,look:validLook(m.look),task:validTask(m.task)};return}
+ if(m.t=='pos'){if(typeof m.k==='string'&&/^(city(?:\|"(?:Phúc|Lộc|Thọ|An|Khang)")?|station|stage|village|highway|hoi-xuan|dan-cu|nha:\d+|ngo-mon|ben-thanh|cafe(?:#\d+)?)$/.test(m.k)&&(!m.k.includes('#')||(m.k==='cafe#'+id&&cafeOf(id)))&&Number.isFinite(m.x)&&Number.isFinite(m.y)&&Math.abs(m.x)<5000&&Math.abs(m.y)<5000)c.pos={k:String(m.k).slice(0,40),x:m.x,y:m.y,d:m.d<0?-1:1,f:['d','u','s'].includes(m.f)?m.f:'d',w:Number.isFinite(m.w)?Math.max(0,Math.min(m.w,10000)):0,c:Number.isFinite(m.c)?m.c:Date.now(),look:validLook(m.look),task:validTask(m.task)};return}
  if(String(m.t).startsWith('cafe_'))return cafe(c,m);
  if(String(m.t).startsWith('nha_'))return dancu(c,m);
  if(m.t=='mic'){c.mic=!!m.on;const t=cafeOf(id);return t?showCafe(t):r&&show(r)}
@@ -257,7 +259,7 @@ const vao=ws=>{
   else if(!p){token=crypto.randomUUID();q('INSERT INTO players(token,name) VALUES(?,?)').run(hash(token),name);p=q('SELECT * FROM players WHERE token=?').get(hash(token))}
   else q('UPDATE players SET name=? WHERE id=?').run(name,p.id);
   clients.get(p.id)?.ws.close(4000);cafeLeave(p.id);
-  clients.set(p.id,c={id:p.id,acc,sid:crypto.randomUUID().slice(0,8),mic:false,ws,name,gender:m.gender=='nam'?'nam':'nu',pos:null});
+  clients.set(p.id,c={v2:m.v>=2?new Map():null,id:p.id,acc,sid:crypto.randomUUID().slice(0,8),mic:false,ws,name,gender:m.gender=='nam'?'nam':'nu',pos:null});
   send(c,{t:'me',home,id:p.id,token,money:p.money,ice:ICE,thoai:2});
   const r=roomOf(p.id);if(r){r.names[p.id]=name;show(r)}
  }catch(e){console.error(e.message)}});
@@ -271,12 +273,19 @@ new WebSocketServer({server,maxPayload:16384}).on('connection',vao);
 const kenh=require('./kenh.js')(vao); // máy không mở được WebSocket (iPhone với chứng chỉ tự ký) thì đi đường này
 setInterval(()=>{capNhatKhu();const all=[...clients.values()].filter(c=>c.pos);
  for(const c of all)c.nhom=coNhom(c.id);ghepThoai(all);
+ const nay=Date.now(),khu=new Map();for(const c of all){const ds=khu.get(c.pos.k);ds?ds.push(c):khu.set(c.pos.k,[c]);const p=c.pos; // soạn sẵn một lần cho mọi người nhận
+  c.viTri=`${c.id},${Math.round(p.x*10)/10},${Math.round(p.y*10)/10},${p.d},"${p.f}",${p.w>0?1:0},${p.c}`;c.hoSo=JSON.stringify({id:c.id,sid:c.sid,name:c.name,gender:c.gender,mic:c.mic&&!c.nhom,look:p.look,task:p.task})}
  for(const c of all){const v=o=>cap.has(khoa(c.id,o.id)); // v: đang nối tiếng với mình
   // mạng người này đang nghẽn: bỏ lượt này để vị trí cũ không xếp hàng làm trễ thêm
   if(c.ws.readyState!=1||c.ws.bufferedAmount>32000)continue;
-  const goi=JSON.stringify({t:'world',count:all.length,list:all.filter(o=>o!=c&&o.pos.k==c.pos.k.split('#')[0]).sort((a,b)=>v(b)-v(a)).slice(0,30).map(o=>({id:o.id,sid:o.sid,name:o.name,gender:o.gender,mic:o.mic&&!o.nhom,v:v(o),...o.pos}))});
+  const o_=(khu.get(c.pos.k.split('#')[0])||[]).filter(o=>o!=c);if(o_.length>30)o_.sort((a,b)=>v(b)-v(a)).length=30;
+  if(c.v2){const k=c.pos.k.split('#')[0],moi=o_.filter(o=>c.v2.get(o.id)!==o.hoSo),con=new Set(o_.map(o=>o.id));for(const id of c.v2.keys())if(!con.has(id))c.v2.delete(id);for(const o of moi)c.v2.set(o.id,o.hoSo);
+   const goi=`{"t":"w","n":${all.length},"k":${JSON.stringify(k)},"p":[${o_.map(o=>`[${o.viTri},${v(o)?1:0}]`).join()}]${moi.length?`,"a":[${moi.map(o=>o.hoSo).join()}]`:''}}`;
+   if(goi!==c.goiCu||nay-c.luc>=1000){c.goiCu=goi;c.luc=nay;c.ws.send(goi)}continue}
+  // trang mở từ trước lần cập nhật này vẫn nhận kiểu cũ
+  const goi=JSON.stringify({t:'world',count:all.length,list:o_.map(o=>({id:o.id,sid:o.sid,name:o.name,gender:o.gender,mic:o.mic&&!o.nhom,v:v(o),...o.pos}))});
   // không ai đổi gì thì chỉ gửi lại mỗi giây một lần
-  const nay=Date.now();if(goi!==c.goiCu||nay-c.luc>=1000){c.goiCu=goi;c.luc=nay;c.ws.send(goi)}}},100);
+  if(goi!==c.goiCu||nay-c.luc>=1000){c.goiCu=goi;c.luc=nay;c.ws.send(goi)}}},100);
 // ghi lỗi vào Logs của Render thay vì tắt server giữa ván
 process.on('uncaughtException',e=>console.error('[LỖI]',e));
 process.on('unhandledRejection',e=>console.error('[LỖI]',e));

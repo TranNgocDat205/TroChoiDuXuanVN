@@ -21,11 +21,14 @@ function moNha(id,du){room=null;chu=id;nhaBan=du;go('nha');x=230;Y=san()+60;face
 
 // ===== Vẽ khu dân cư =====
 let truoc=[];
-function khu(t){
- const H=cao();R(0,0,W,H,'#a9d27a');
+function nen(H){R(0,0,W,H,'#a9d27a');
  for(let i=0;i<350;i++){const a=rnd(i)*W,b=rnd(i+7)*H;L([[a,b],[a+3,b-6]],2,'#4a7a2a55')}
  R(0,310,W,100,'#c9855a');R(745,0,110,310,'#c9855a');for(let a=0;a<W;a+=46)for(let b=318;b<400;b+=24)box(a,b,42,20,4,'#ffffff1c');
  box(620,150,360,54,10,'#8c1f24');T('KHU DÂN CƯ',800,187,30,'#ffd45c');T('⬆ Về phố',800,285,19,'#fff');
+}
+function khu(t){
+ const H=cao(),k=Math.min(s*Math.min(devicePixelRatio||1,1.5),1.5);
+ if(x<=-9000||g!==main)nen(H);else g.drawImage(cached('dc'+k+'|'+H,0,0,W,H,k,()=>nen(H)),0,0,W,H); // cỏ, đường, biển không đổi: vẽ một lần rồi dùng lại
  [90,400,1200,1510].forEach((a,i)=>{g.save();g.translate(a,-40);tree(0,i%2?'#ff7fae':'#ffd60a',0);g.restore()});
  truoc=[];
  if(x<=-9000)return; // bản đồ chụp cảnh: chỉ lấy đường sá

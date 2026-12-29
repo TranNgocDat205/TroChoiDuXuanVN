@@ -9,9 +9,11 @@ function connect(){
  if(!location.protocol.startsWith('http'))return;
  // iPhone không mở được WebSocket tới máy chủ dùng chứng chỉ tự ký: lần này hỏng thì lần sau thử đường kia
  const day=ws=duPhong?new KENH_HTTP(location.origin):new WebSocket(location.origin.replace(/^http/,'ws'));let daMo=false;setTimeout(()=>{if(day.readyState==0)day.close()},7000);
- ws.onopen=()=>{daMo=wasOn=true;khoiDongThoai();last='';lastProfile='';send({t:'hello',token:localStorage.getItem(KEY),name:pname,pin:maPin,gender})};
+ ws.onopen=()=>{daMo=wasOn=true;hoSo.clear();khoiDongThoai();last='';lastProfile='';send({t:'hello',v:2,token:localStorage.getItem(KEY),name:pname,pin:maPin,gender})};
  ws.binaryType='arraybuffer';ws.onmessage=e=>{if(typeof e.data!='string')return ngheVong(e.data);const m=JSON.parse(e.data);
-  if(m.t=='world'){window.duPresence.count=m.count||1;window.duPresence.near=m.list.length;const old=new Map(others.map(o=>[o.id,o]));others=m.list.map(o=>({...o,sx:old.get(o.id)?.sx??o.x,sy:old.get(o.id)?.sy??o.y}));if(!nhom())syncVoice();return}
+  if(m.t=='world'){window.duPresence.count=m.count||1;window.duPresence.near=m.list.length;nhanNguoi(m.list);return}
+  if(m.t=='w'){window.duPresence.count=m.n||1;window.duPresence.near=m.p.length;for(const a of m.a||[])hoSo.set(a.id,a);
+   nhanNguoi(m.p.filter(p=>hoSo.has(p[0])).map(([id,x,y,d,f,w,c,v])=>({...hoSo.get(id),x,y,d,f,w,c,v:!!v,k:m.k})));return}
   if(m.t=='login_err'){ // máy chủ từ chối: quên tài khoản vừa ghi nhầm trên máy này rồi về màn đăng nhập
    try{const k=sessionStorage.getItem('tet-moi');if(k){const a=JSON.parse(localStorage.getItem(ACC_KEY))||{};delete a[k];localStorage.setItem(ACC_KEY,JSON.stringify(a));if(taiKhoanMoi){localStorage.removeItem(SAVE_KEY);SAVE_KEY=null}}sessionStorage.setItem('tet-loi',m.msg)}catch(e){}return location.reload()}
   if(/^(dancu|nha)/.test(m.t))return DANCU.nhan(m);
@@ -31,6 +33,10 @@ function connect(){
   if(m.t=='err')note=m.msg;
   if(shown)draw()};
  ws.onclose=e=>{biThay=e.code==4000;if(login.style.display=='none'){if(biThay)baoNhanh(TRUNG,9000);else if(mic)baoNhanh('Mất kết nối, mic đã tắt',4000)}window.duPresence={connected:false,count:0,near:0};others=[];duBanDo.mat();DANCU.mat();ban=null;myId=null;endVoice();CAFE.left();chatError('Mất kết nối, hãy đợi kết nối lại.');note=e.code==4000?'Tài khoản đang mở ở nơi khác':'Mất kết nối, đang thử lại...';if(shown)draw();if(!daMo)duPhong=!duPhong;if(e.code!=4000)setTimeout(connect,!daMo&&duPhong?50:2000)}}
+// Hồ sơ (tên, đồ mặc, mic) chỉ gửi khi đổi; mỗi nhịp chỉ còn vị trí. Người cũ giữ nguyên đối tượng để đường đi liền mạch
+const hoSo=new Map();
+function nhanNguoi(ds){const luc=performance.now(),cu=new Map(others.map(o=>[o.id,o]));
+ others=ds.map(m=>{let o=cu.get(m.id);if(!o||o.sid!=m.sid||o.k!=m.k)o={quang:Math.random()*4};MUOT.them(o,m,luc);return Object.assign(o,m)});if(!nhom())syncVoice()}
 let biThay=false,duPhong=false;const TRUNG='Người chơi này đang mở ở cửa sổ khác nên cửa sổ này bị ngắt. Muốn thử hai người trên một máy thì thêm /?2 vào cuối địa chỉ.';
 // Thông báo nổi trên mọi màn, kể cả khi đang chơi trò
 const baoNhanh=(s,ms=5000)=>window.duToast?window.duToast(s,'',ms):bubble(s,ms);
@@ -41,7 +47,7 @@ globalThis.NET={ping:id=>ping(id),xinBanDo:()=>send({t:'map'}),ready:()=>ws?.rea
  send:m=>{send(m);if(m.t=='cafe_leave')roiNhom()}};
 // Gửi vị trí của mình
 const here=()=>CAFE.seated()?{k:'cafe#'+myId,x,y:Y}:room!=null?{k:place+'|'+JSON.stringify(room),x:rx-vw/2,y:322}:{k:place=='nha'?DANCU.khoa():place,x,y:Y};
-let last='',lastProfile='';setInterval(()=>{if(login.style.display!='none'||ws?.readyState!==1||myId==null)return;const profile=JSON.stringify({t:'profile',name:pname,gender});if(profile!==lastProfile){ws.send(profile);lastProfile=profile}const m={t:'pos',...here(),d:dir,f:face,w:walk?walk:0,look:gear.equip,task:hold},s=JSON.stringify(m);if(s!=last||Math.random()<.05){send(m);last=s}},100);
+let last='',lastProfile='';setInterval(()=>{if(login.style.display!='none'||ws?.readyState!==1||myId==null)return;const profile=JSON.stringify({t:'profile',name:pname,gender});if(profile!==lastProfile){ws.send(profile);lastProfile=profile}const m={t:'pos',...here(),d:dir,f:face,w:walk?walk:0,look:gear.equip,task:hold},s=JSON.stringify(m);if(s!=last||Math.random()<.05){send({...m,c:Math.round(performance.now())});last=s}},100);
 // Vẽ người khác ngay trước khi vẽ mình, lệch theo khoảng cách giữa hai người
 const solo=person;
 person=(a,c,d,st,o,t)=>{
@@ -50,10 +56,12 @@ person=(a,c,d,st,o,t)=>{
  if(!o.me||drawing||CAFE.seated()||g!==main)return solo(a,c,d,st,o,t);
  drawing=true;const me=here(),khu=place=='cafe'?'cafe':me.k,visible=others.filter(p=>p.k===khu);veTam(a);
  try{
-  for(const p of visible){p.sx+=(p.x-p.sx)*.25;p.sy+=(p.y-p.sy)*.25}
+  const luc=t>0?t:performance.now();for(const p of visible)MUOT.vt(p,luc);
   visible.sort((a,b)=>a.sy-b.sy);
-  const drawRemote=p=>{const moving=Math.abs(p.x-p.sx)+Math.abs(p.y-p.sy)>2;g.save();g.translate(p.sx-me.x,p.sy-me.y);
-   solo(a,c,p.f==='s'?p.d:1,moving?t/110:0,{me:1,khac:1,face:p.f,gender:p.gender,look:p.look||EMPTY_LOOK(),task:p.task||''},t);namePlate(p.name+(p.mic?' · mic':''),a,p.look?.hat=='non-la'?186:198,false);speech(p.id,a,164);g.restore()
+  const drawRemote=p=>{g.save();g.translate(p.sx-me.x,p.sy-me.y);
+   // ngoài màn hình thì khỏi vẽ
+   const z=g.getTransform(),X=z.a*a+z.e,Y9=z.d*322+z.f;if(X<-130*z.a||X>cv.width+130*z.a||Y9<-20||Y9>cv.height+260*z.d)return g.restore();
+   solo(a,c,p.sf==='s'?p.sd:1,p.di?p.quang+1:0,{me:1,khac:p.id,face:p.sf,gender:p.gender,look:p.look||EMPTY_LOOK(),task:p.task||''},t);namePlate(p.name+(p.mic?' · mic':''),a,p.look?.hat=='non-la'?186:198,false);speech(p.id,a,164);g.restore()
   };
   visible.filter(p=>p.sy<=me.y).forEach(drawRemote);
   solo(a,c,d,st,o,t);namePlate(pname||'Bạn',a,gear.equip.hat=='non-la'?186:198,true);speech(myId,a,164);

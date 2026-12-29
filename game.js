@@ -24,9 +24,20 @@ function crackers(a,b,t){const s=Math.sin(t/500+a)*3;L([[a,b],[a+s,b+74]],2,'#7a
 function house(a,c,name,t){R(a,170,190,150,G(a,170,a+190,320,c,'#c98a45'));roof(a,178,190,55,'#c95a38');
  box(a+60,232,70,88,[30,30,0,0],G(0,232,0,320,'#7a3a1e','#3d1a0d'));L([[a+95,236],[a+95,318]],2,'#c9984a');C(a+88,278,3,'#ffd45c');C(a+102,278,3,'#ffd45c');
  [a+44,a+134].forEach(p=>{box(p,226,12,94,2,'#c4101f');for(let i=0;i<5;i++)T('✦',p+6,240+i*18,9,'#ffd45c')});box(a+52,192,86,30,4,'#c4101f');g.strokeStyle='#ffd45c';g.lineWidth=2;g.stroke();T(name,a+95,215,20,'#ffe28a','Dancing Script');crackers(a+22,184,t);crackers(a+168,184,t)}
-function tree(a,c,t){const sw=Math.sin(t/900+a)*4;box(a-24,297,48,25,[3,3,12,12],G(a-24,0,a+24,0,'#c0502e','#6e2012'));T('福',a,316,15,'#ffd45c');L([[a,298],[a-4,265],[a+6,240],[a+sw,200]],8,'#5a341c');
+// Một cây có hơn 400 cánh hoa: dựng sẵn thành hình theo từng màu, đung đưa bằng cách nghiêng hình quanh gốc
+const caySan={};
+function tree(a,c,t){if(g!==main)return veCay(a,c,Math.sin(t/900+a)*4);
+ const z=g.getTransform(),X=z.a*a+z.e;if(X<-110*z.a||X>cv.width+110*z.a)return;const p=Math.min(3,Math.ceil(z.a*2)/2)||1,id=c+'|'+p;
+ let h=caySan[id];if(!h){h=caySan[id]=document.createElement('canvas');h.width=170*p;h.height=186*p;g=h.getContext('2d');g.setTransform(p,0,0,p,85*p,-144*p);veCay(0,c,0);g=main}
+ const k=Math.sin(t/900+a)*4/98;g.save();g.transform(1,0,-k,1,a+298*k,0);g.drawImage(h,-85,144,170,186);g.restore()}
+function veCay(a,c,sw){box(a-24,297,48,25,[3,3,12,12],G(a-24,0,a+24,0,'#c0502e','#6e2012'));T('福',a,316,15,'#ffd45c');L([[a,298],[a-4,265],[a+6,240],[a+sw,200]],8,'#5a341c');
  for(let i=0;i<9;i++){const d=i%2?1:-1,y=282-i*9,ex=a+d*(52-i*4)+sw,ey=y-18-rnd(i)*14;L([[a,y],[ex,ey]],3,'#5a341c');for(let j=0;j<8;j++){const k=i*8+j,px=a+(ex-a)*(j/7)+(rnd(k)-.5)*20,py=y+(ey-y)*(j/7)+(rnd(k+99)-.5)*18;for(let p=0;p<5;p++)C(px+Math.cos(p*1.256)*3.4,py+Math.sin(p*1.256)*3.4,3,c);C(px,py,1.8,'#c2410c')}}}
-function lantern(a,b,t){const d=Math.sin(t/600+a)*5,c=['#e5202e','#ff9b21','#2bb6a3','#d93b8a'][Math.abs(a/75|0)%4];L([[a,b-28],[a+d,b-14]],1,'#ddd');E(a+d,b,22,23,'#ffcf5a22');E(a+d,b,14,15,c);[4,9].forEach(w=>{g.strokeStyle='#ffe9a077';g.lineWidth=1;g.beginPath();g.ellipse(a+d,b,w,15,0,0,7);g.stroke()});box(a+d-6,b-18,12,4,1,'#6b3f12');box(a+d-6,b+14,12,4,1,'#6b3f12');for(let i=-3;i<4;i+=2)L([[a+d+i,b+18],[a+d+i*1.4,b+30]],1,'#ffd45c')}
+// Thân đèn dựng sẵn thành hình rồi dán, chỉ sợi dây treo vẽ lại mỗi khung (một phố có hơn chục chiếc)
+const denSan={};
+function lantern(a,b,t){const d=Math.sin(t/600+a)*5,m=Math.abs(a/75|0)%4,z=g.getTransform(),X=z.a*(a+d)+z.e;if(g===main&&(X<-40*z.a||X>cv.width+40*z.a))return;
+ const p=Math.min(4,Math.ceil(z.a*2)/2)||1;let h=denSan[m+'|'+p];if(!h){h=denSan[m+'|'+p]=document.createElement('canvas');h.width=48*p;h.height=58*p;const cu=g;g=h.getContext('2d');g.setTransform(p,0,0,p,24*p,25*p);thanDen(m);g=cu}
+ L([[a,b-28],[a+d,b-14]],1,'#ddd');g.drawImage(h,a+d-24,b-25,48,58)}
+function thanDen(m){const a=0,b=0,d=0,c=['#e5202e','#ff9b21','#2bb6a3','#d93b8a'][m];E(a+d,b,22,23,'#ffcf5a22');E(a+d,b,14,15,c);[4,9].forEach(w=>{g.strokeStyle='#ffe9a077';g.lineWidth=1;g.beginPath();g.ellipse(a+d,b,w,15,0,0,7);g.stroke()});box(a+d-6,b-18,12,4,1,'#6b3f12');box(a+d-6,b+14,12,4,1,'#6b3f12');for(let i=-3;i<4;i+=2)L([[a+d+i,b+18],[a+d+i*1.4,b+30]],1,'#ffd45c')}
 let face='d';
 // Hình nhân vật ở nhanvat.js, cử động và hàm person ở cudong.js
 let SAVE_KEY=null,taiKhoan='',maPin='',taiKhoanMoi=false;
@@ -332,7 +343,8 @@ function ride(){const bed=ticket.startsWith('nằm');open=true;const o=el('div',
 const VW=1800,VH=1300,isInterior=()=>place=='ngo-mon'||place=='ben-thanh',dim=()=>isInterior()?[1200,900]:place=='hoi-xuan'?[1500,1000]:place=='dan-cu'?[1600,DANCU.cao()]:place=='nha'?DANCU.co():place=='village'?[VW,VH]:place=='highway'?[1600,700]:place=='cafe'?[1200,cv.clientHeight<500?1020:860]:[900,700];
 // Màn hình rộng hơn bến xe, sân khấu: vẽ tiếp nền ra hai bên thay vì để viền trống
 const sides=()=>{const st=place=='station';R(-1500,-900,3900,2500,st?'#a9adb3':'#7a5a8a');if(st){R(-1500,-900,3900,1140,'#d8cbb4');for(let a=-1500;a<2400;a+=95)if(a<0||a>890){box(a+20,505,55,8,3,'#fff');box(a,296,8,40,2,'#e8c630')}}
- for(let i=0;i<400;i++){const a=rnd(i)*1500,b=(st?240:0)+rnd(i+2)*460;C(i%2?-a:900+a,b,st?1.3:2,'#fff3')}};
+ if(!st)return; // các khu khác tự phủ kín nền, chấm ở đây không ai thấy
+ g.fillStyle='#fff3';g.beginPath();for(let i=0;i<400;i++){const a=rnd(i)*1500,b=240+rnd(i+2)*460,X=i%2?-a:900+a;g.moveTo(X+1.3,b);g.arc(X,b,1.3,0,7)}g.fill()};
 let headPx=0,front=()=>{},blocked=()=>false; // front: vật đứng trước người chơi, blocked: chỗ không đi qua được
 const cityFrame=frame,citySpot=spot;spot=()=>place=='city'?citySpot():atSpot();
 frame=t=>{if(place=='city')return cityFrame(t);const dt=Math.min(34,t-last||16);last=t;const q=Math.min(devicePixelRatio||1,1.5),W0=Math.round(cv.clientWidth*q),H0=Math.round(cv.clientHeight*q);if(cv.width!=W0||cv.height!=H0){cv.width=W0;cv.height=H0;objs={}}
@@ -375,8 +387,10 @@ const baseGround=ground;ground=()=>{baseGround();for(let i=0;i<900;i++){const a=
 };
 const bricks=(a,b,w,h,c='#0002')=>{for(let j=0;j<h;j+=9){L([[a,b+j],[a+w,b+j]],.8,c);for(let i=(j/9%2)*9;i<w;i+=18)L([[a+i,b+j],[a+i,b+Math.min(h,j+9)]],.8,c)}};
 const arch=(a,b,w,h)=>{box(a-5,b-5,w+10,h+5,[w,w,0,0],'#e8d3a8');box(a,b,w,h,[w,w,0,0],G(0,b,0,b+h,'#2d130c','#6b3418'));L([[a+w/2,b+6],[a+w/2,b+h]],1.5,'#c9984a');for(let j=b+22;j<b+h-4;j+=11)[.2,.34,.66,.8].forEach(p=>C(a+w*p,j,1.5,'#ffd45c'))};
-const tuft=(a,b,c)=>[-6,-2,2,6].forEach(d=>L([[a,b],[a+d,b-10+Math.abs(d)/2]],1.5,c));
-const flowers=(a,b,c)=>{tuft(a,b,'#3f7d2c');for(let p=0;p<5;p++)C(a+Math.cos(p*1.26)*3,b-11+Math.sin(p*1.26)*3,2.8,c);C(a,b-11,1.8,'#e8701a')};
+// bụi cỏ, bông hoa: gộp các nét cùng màu vào một lần tô, ngoài màn hình thì bỏ qua
+const khuat=(a,r)=>{if(g!==main)return false;const z=g.getTransform(),X=z.a*a+z.e;return X<-r*z.a||X>cv.width+r*z.a};
+const tuft=(a,b,c)=>{if(khuat(a,12))return;g.strokeStyle=c;g.lineWidth=1.5;g.lineCap=g.lineJoin='round';g.beginPath();for(const d of[-6,-2,2,6]){g.moveTo(a,b);g.lineTo(a+d,b-10+Math.abs(d)/2)}g.stroke()};
+const flowers=(a,b,c)=>{if(khuat(a,12))return;tuft(a,b,'#3f7d2c');g.fillStyle=c;g.beginPath();for(let p=0;p<5;p++){const X=a+Math.cos(p*1.26)*3,Y=b-11+Math.sin(p*1.26)*3;g.moveTo(X+2.8,Y);g.arc(X,Y,2.8,0,7)}g.fill();C(a,b-11,1.8,'#e8701a')};
 const flag=(a,b)=>{L([[a,b+34],[a,b]],2,'#555');R(a,b,32,21,'#da251d');T('★',a+16,b+16,15,'#ff0')};
 function hue(){box(-215,316,430,9,2,'#a89c8a');box(-200,218,400,100,3,G(0,218,0,320,'#b9503a','#7d2a1c'));bricks(-200,218,400,100);box(-205,212,410,9,2,'#e8d3a8');arch(-148,252,52,66);arch(-32,244,64,74);arch(96,252,52,66);
  for(let a=-198;a<196;a+=16)box(a,203,9,10,2,'#e8d3a8');R(-140,168,280,44,'#8c0f18');for(let a=-130;a<135;a+=33){box(a,172,7,40,2,'#ffb41f');box(a+11,178,17,26,2,'#5a1a10');L([[a+19,178],[a+19,204]],1,'#ffd45c')}

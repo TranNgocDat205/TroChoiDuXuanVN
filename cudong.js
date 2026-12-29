@@ -65,7 +65,9 @@ let nhap;const danhKhoi=(a,n=9,mo=1)=>{nhap??=document.createElement('canvas');c
  q.restore();return a};
 
 return{lay,tam,bong,lat,danhKhoi,ve(a,d,st,o,t){
- const now=gio9(),di=st>0,muon=o.face||(di?'s':'d'),q=nguoi(o.me?(o.khac?'k':'m')+(o.gender||gender)+(o.tay0||0):'n'+o.n,now),dt=q.dt;
+ // đứng ngoài màn hình thì khỏi vẽ: một nhân vật tốn khoảng 17 lần dán hình
+ if(g===main){const z=g.getTransform(),r=95*(o.sc||1);if(!z.b){const X=z.a*a+z.e,Y=z.d*322+z.f;if(X<-r*z.a||X>cv.width+r*z.a||Y<-12*z.d||Y>cv.height+2*r*z.d)return}}
+ const now=gio9(),di=st>0,muon=o.face||(di?'s':'d'),q=nguoi(o.me?(o.khac?'k'+o.khac:'m')+(o.gender||gender)+(o.tay0||0):'n'+o.n,now),dt=q.dt;
  // quay người: đi qua góc nhìn ở giữa chứ không lật gương
  let mat=q.mat??muon,h=q.mat?q.d:d,dSau=muon=='s'||o.giu?d:1;
  if(q.mat&&(mat!=muon||(muon=='s'&&h!=dSau))){
