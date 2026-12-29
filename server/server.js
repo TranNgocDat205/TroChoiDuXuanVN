@@ -261,12 +261,24 @@ const vao=ws=>{
   send(c,{t:'me',home,id:p.id,token,money:p.money,ice:ICE,thoai:2});
   const r=roomOf(p.id);if(r){r.names[p.id]=name;show(r)}
  }catch(e){console.error(e.message)}});
- ws.on('close',()=>{clearInterval(reset);if(c&&clients.get(c.id)==c){clients.delete(c.id);const r=roomOf(c.id);cafeLeave(c.id);leave(c.id);if(r&&rooms.has(r.code))show(r)}})};
+ // không có dòng này thì một gói tin hỏng hoặc quá cỡ từ một người chơi làm sập cả server
+ ws.on('error',e=>console.error('[ws]',e.message));
+ // giữ kết nối và phát hiện máy đã mất mạng
+ ws.song=true;ws.on('pong',()=>ws.song=true);
+ const nhip=setInterval(()=>{if(!ws.song)return ws.terminate();ws.song=false;if(ws.readyState==1)ws.ping()},20000);
+ ws.on('close',()=>{clearInterval(nhip);clearInterval(reset);if(c&&clients.get(c.id)==c){clients.delete(c.id);const r=roomOf(c.id);cafeLeave(c.id);leave(c.id);if(r&&rooms.has(r.code))show(r)}})};
 new WebSocketServer({server,maxPayload:16384}).on('connection',vao);
 setInterval(()=>{capNhatKhu();const all=[...clients.values()].filter(c=>c.pos);
  for(const c of all)c.nhom=coNhom(c.id);ghepThoai(all);
  for(const c of all){const v=o=>cap.has(khoa(c.id,o.id)); // v: đang nối tiếng với mình
-  send(c,{t:'world',count:all.length,list:all.filter(o=>o!=c&&o.pos.k==c.pos.k.split('#')[0]).sort((a,b)=>v(b)-v(a)).slice(0,30).map(o=>({id:o.id,sid:o.sid,name:o.name,gender:o.gender,mic:o.mic&&!o.nhom,v:v(o),...o.pos}))})}},100);
+  // mạng người này đang nghẽn: bỏ lượt này để vị trí cũ không xếp hàng làm trễ thêm
+  if(c.ws.readyState!=1||c.ws.bufferedAmount>32000)continue;
+  const goi=JSON.stringify({t:'world',count:all.length,list:all.filter(o=>o!=c&&o.pos.k==c.pos.k.split('#')[0]).sort((a,b)=>v(b)-v(a)).slice(0,30).map(o=>({id:o.id,sid:o.sid,name:o.name,gender:o.gender,mic:o.mic&&!o.nhom,v:v(o),...o.pos}))});
+  // không ai đổi gì thì chỉ gửi lại mỗi giây một lần
+  const nay=Date.now();if(goi!==c.goiCu||nay-c.luc>=1000){c.goiCu=goi;c.luc=nay;c.ws.send(goi)}}},100);
+// ghi lỗi vào Logs của Render thay vì tắt server giữa ván
+process.on('uncaughtException',e=>console.error('[LỖI]',e));
+process.on('unhandledRejection',e=>console.error('[LỖI]',e));
 const CONG=+process.env.PORT||3000,CONG_S=process.env.HTTPS_PORT!=null?+process.env.HTTPS_PORT:CONG+443; // HTTPS_PORT=0 để tắt
 server.listen(CONG,()=>console.log('Mở http://localhost:'+CONG));
 // Bản https cho máy khác trong mạng dùng được mic. Host có sẵn https (Render, Railway) thì không cần tới, lỗi ở đây không làm hỏng game
