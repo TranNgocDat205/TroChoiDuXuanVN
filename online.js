@@ -9,7 +9,7 @@ function connect(){
  if(!location.protocol.startsWith('http'))return;
  // iPhone không mở được WebSocket tới máy chủ dùng chứng chỉ tự ký: lần này hỏng thì lần sau thử đường kia
  const day=ws=duPhong?new KENH_HTTP(location.origin):new WebSocket(location.origin.replace(/^http/,'ws'));let daMo=false;setTimeout(()=>{if(day.readyState==0)day.close()},7000);
- ws.onopen=()=>{daMo=wasOn=true;hoSo.clear();khoiDongThoai();last='';lastProfile='';send({t:'hello',v:2,token:localStorage.getItem(KEY),name:pname,pin:maPin,gender})};
+ ws.onopen=()=>{daMo=wasOn=true;hoSo.clear();khoiDongThoai();last='';lastProfile='';send({t:'hello',v:2,token:localStorage.getItem(KEY),name:tenTK,nick:tenNV,register:dangKy,pin:maPin,gender})};
  ws.binaryType='arraybuffer';ws.onmessage=e=>{if(typeof e.data!='string')return ngheVong(e.data);const m=JSON.parse(e.data);
   if(m.t=='world'){window.duPresence.count=m.count||1;window.duPresence.near=m.list.length;nhanNguoi(m.list);return}
   if(m.t=='w'){window.duPresence.count=m.n||1;window.duPresence.near=m.p.length;for(const a of m.a||[])hoSo.set(a.id,a);
@@ -17,7 +17,7 @@ function connect(){
   if(m.t=='login_err'){ // máy chủ từ chối: quên tài khoản vừa ghi nhầm trên máy này rồi về màn đăng nhập
    try{const k=sessionStorage.getItem('tet-moi');if(k){const a=JSON.parse(localStorage.getItem(ACC_KEY))||{};delete a[k];localStorage.setItem(ACC_KEY,JSON.stringify(a));if(taiKhoanMoi){localStorage.removeItem(SAVE_KEY);SAVE_KEY=null}}sessionStorage.setItem('tet-loi',m.msg)}catch(e){}return location.reload()}
   if(/^(dancu|nha)/.test(m.t))return DANCU.nhan(m);
-  if(m.t=='me'){try{sessionStorage.removeItem('tet-moi')}catch(e){}DANCU.nhan(m);myId=m.id;myMoney=m.money;window.duPresence.connected=true;biThay=false;if(m.thoai!==2)baoNhanh('Máy chủ đang chạy bản cũ nên mic có thể không nghe được. Hãy tắt máy chủ rồi chạy lại npm start.',9000);try{localStorage.setItem(KEY,m.token)}catch{};if(m.ice)ICE.iceServers=m.ice;send({t:'pos',...here(),d:dir,f:face,w:walk||0,look:gear.equip,task:hold});chatStatus()}
+  if(m.t=='me'){try{sessionStorage.removeItem('tet-moi')}catch(e){}DANCU.nhan(m);myId=m.id;dangKy=false;tenNV='';if(m.name){const b=dlg.querySelector('b');if(b&&b.textContent===`Chào ${pname}, Tết đến rồi!`)b.textContent=`Chào ${m.name}, Tết đến rồi!`;pname=m.name;who2.textContent=pname;try{localStorage.setItem(PROFILE_KEY,JSON.stringify({user:tenTK,name:pname,gender}))}catch{}}myMoney=m.money;window.duPresence.connected=true;biThay=false;if(m.thoai!==2)baoNhanh('Máy chủ đang chạy bản cũ nên mic có thể không nghe được. Hãy tắt máy chủ rồi chạy lại npm start.',9000);try{localStorage.setItem(KEY,m.token)}catch{};if(m.ice)ICE.iceServers=m.ice;send({t:'pos',...here(),d:dir,f:face,w:walk||0,look:gear.equip,task:hold});chatStatus()}
   if(m.t=='chat'){receiveChat(m);return}
   if(m.t=='chat-error'){chatError(m.msg);return}
   if(m.t=='room'){if(!ban?.game||!m.game||String(m.game.hand)!=String(ban.game.hand))sel.clear();ban=m;ban.at=Date.now();myMoney=m.money;note='';syncVoice();chatStatus()}

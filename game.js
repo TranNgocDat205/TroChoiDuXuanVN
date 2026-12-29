@@ -40,7 +40,7 @@ function lantern(a,b,t){const d=Math.sin(t/600+a)*5,m=Math.abs(a/75|0)%4,z=g.get
 function thanDen(m){const a=0,b=0,d=0,c=['#e5202e','#ff9b21','#2bb6a3','#d93b8a'][m];E(a+d,b,22,23,'#ffcf5a22');E(a+d,b,14,15,c);[4,9].forEach(w=>{g.strokeStyle='#ffe9a077';g.lineWidth=1;g.beginPath();g.ellipse(a+d,b,w,15,0,0,7);g.stroke()});box(a+d-6,b-18,12,4,1,'#6b3f12');box(a+d-6,b+14,12,4,1,'#6b3f12');for(let i=-3;i<4;i+=2)L([[a+d+i,b+18],[a+d+i*1.4,b+30]],1,'#ffd45c')}
 let face='d';
 // Hình nhân vật ở nhanvat.js, cử động và hàm person ở cudong.js
-let SAVE_KEY=null,taiKhoan='',maPin='',taiKhoanMoi=false;
+let SAVE_KEY=null,taiKhoan='',maPin='',taiKhoanMoi=false,tenTK='',tenNV='',dangKy=false;
 const ACC_KEY='tet-tk'+location.search,PROFILE_KEY='tet-me'+location.search;
 let gear=restoreGear(null),effectsMode='full';
 try{effectsMode=localStorage.getItem('tet-effects')==='lite'||(localStorage.getItem('tet-effects')==null&&matchMedia('(prefers-reduced-motion: reduce)').matches)?'lite':'full'}catch{}
@@ -534,41 +534,56 @@ const v9=village;village=t=>{v9(t);if(place!='village')return;const[a,b]=PIT;E(a
  g.save();g.translate(a,b+10);GA.veLang(t);g.restore();
  box(a-62,b-92,124,28,8,'#c4101f');T('SỚI CHỌI GÀ',a,b-72,15,'#ffd45c');L([[a-50,b-64],[a-50,b-30]],4,'#6b3f22');L([[a+50,b-64],[a+50,b-30]],4,'#6b3f22')};
 const spot9=spot;spot=()=>place=='village'&&Math.hypot(x-PIT[0],Y-PIT[1])<115?['Vào sới gà',enterPit]:spot9();
-let gender='nu',pname='';
-try{const d=JSON.parse(localStorage.getItem(PROFILE_KEY));if(d){gender=d.gender==='nam'?'nam':'nu';pname=typeof d.name==='string'?d.name.slice(0,14):''}}catch(e){}
+let gender='nu',pname='',tenCu='';
+try{const d=JSON.parse(localStorage.getItem(PROFILE_KEY));if(d){gender=d.gender==='nam'?'nam':'nu';pname=typeof d.name==='string'?d.name.slice(0,14):'';tenCu=typeof d.user==='string'?d.user.slice(0,14):pname}}catch(e){}
 const login=el('div','position:fixed;inset:0;z-index:20;overflow:auto;background:linear-gradient(#8c0f18,#4a0a12);display:flex;padding:calc(12px + env(safe-area-inset-top,0px)) 12px calc(12px + env(safe-area-inset-bottom,0px))');
 login.onkeydown=e=>{e.stopPropagation();if(e.key=='Enter'&&e.target.tagName=='INPUT')enter()};
 const card=el('div','margin:auto;width:min(100%,420px);background:#fffaf0;color:#3a1710;border:4px solid #ffc83d;border-radius:18px;padding:16px;text-align:center');login.append(card);
-card.append(el('div','font-weight:700;font-size:14px;letter-spacing:1px;color:#8c1420;margin-bottom:4px','Create by TranNgocDat'));
+card.append(el('div','font-weight:700;font-size:14px;letter-spacing:1px;color:#8c1420;margin-bottom:4px','Create by TranNgocDat, NguyenDucHau'));
 card.append(el('div',"font:700 34px 'Dancing Script',cursive;color:#b3121f",'Du xuân Việt Nam'),el('div','margin:4px 0 10px','Chọn nhân vật của bạn'));
 const row=el('div','display:flex;gap:10px;justify-content:center'),picks={};card.append(row);
 const mark=()=>Object.entries(picks).forEach(([k,b])=>{b.style.borderColor=k==gender?'#d0142a':'#e8d3a8';b.style.background=k==gender?'#ffe9b0':'#fff';b.setAttribute('aria-pressed',k==gender)});
 [['nu','Bé Mai'],['nam','Bé Lộc']].forEach(([k,label])=>{const b=btn('',()=>{gender=k;mark()});b.style.cssText='flex:1;max-width:170px;border:4px solid;padding:6px;margin:0';b.innerHTML=`<div style="width:min(100%,22vh);margin:auto">${veChibi(avatarAppearance(NHAN_VAT[k],gear.equip)).replace('width="560" height="720"','width="100%"')}</div>${label}`;picks[k]=b;row.append(b)});
-const input=el('input',"display:block;width:100%;margin:12px 0 8px;padding:11px;font:700 16px 'Be Vietnam Pro',sans-serif;text-align:center;border:2px solid #c9984a;border-radius:10px;user-select:text;-webkit-user-select:text");input.maxLength=14;input.placeholder='Tên đăng nhập';input.setAttribute('aria-label','Tên đăng nhập');input.value=pname;card.append(input);
+const input=el('input',"display:block;width:100%;margin:12px 0 8px;padding:11px;font:700 16px 'Be Vietnam Pro',sans-serif;text-align:center;border:2px solid #c9984a;border-radius:10px;user-select:text;-webkit-user-select:text");input.maxLength=14;input.placeholder='Tên đăng nhập';input.setAttribute('aria-label','Tên đăng nhập');input.value=tenCu;card.append(input);
 const pin=el('input',input.style.cssText+';margin-top:0');pin.type='password';pin.inputMode='numeric';pin.maxLength=6;pin.autocomplete='off';pin.placeholder='Mật khẩu 6 số';pin.setAttribute('aria-label','Mật khẩu 6 số');card.append(pin);
 pin.oninput=()=>pin.value=pin.value.replace(/\D/g,'');
+const nhapLai=el('input',pin.style.cssText);nhapLai.type='password';nhapLai.inputMode='numeric';nhapLai.maxLength=6;nhapLai.autocomplete='off';nhapLai.placeholder='Nhập lại mật khẩu';nhapLai.setAttribute('aria-label','Nhập lại mật khẩu');card.append(nhapLai);
+nhapLai.oninput=()=>nhapLai.value=nhapLai.value.replace(/\D/g,'');
+const nv=el('input',input.style.cssText);nv.style.marginTop='0';nv.maxLength=14;nv.setAttribute('aria-label','Tên nhân vật');card.append(nv);
 const loi=el('div','color:#b3121f;font-weight:700;margin-bottom:6px');loi.setAttribute('role','alert');card.append(loi);
 // Mã băm ngắn chỉ để phân biệt tài khoản trên máy này; mật khẩu thật do máy chủ kiểm tra
 const bam=s=>{let h=2166136261;for(const c of s)h=Math.imul(h^c.codePointAt(0),16777619);return(h>>>0).toString(36)};
 const preload=()=>{['d','u','s'].forEach(face=>sprite({me:1,face}))};
-function enter(){const ten=input.value.normalize('NFC').trim().replace(/\s+/g,' '),ma=pin.value,khoa=ten.toLocaleLowerCase('vi');
+function enter(){const ten=input.value.normalize('NFC').trim().replace(/\s+/g,' '),ma=pin.value,khoa=ten.toLocaleLowerCase('vi'),ten2=nv.value.normalize('NFC').trim().replace(/\s+/g,' ');
  if(!ten){loi.textContent='Nhập tên đăng nhập nhé.';return false}
  if(!/^\d{6}$/.test(ma)){loi.textContent='Mật khẩu phải đủ 6 chữ số.';return false}
+ if(dangKy&&nhapLai.value!==ma){loi.textContent='Mật khẩu nhập lại chưa khớp.';return false}
+ if(dangKy&&!ten2){loi.textContent='Đặt tên nhân vật nhé.';return false}
  let acc={};try{acc=JSON.parse(localStorage.getItem(ACC_KEY))||{}}catch(e){}
+ // chơi online thì máy chủ mới biết tên đã có người đăng ký chưa; máy chủ mất dữ liệu thì chủ cũ (đúng mật khẩu) đăng ký lại được
+ if(dangKy&&Object.hasOwn(acc,khoa)&&(!location.protocol.startsWith('http')||acc[khoa]!==bam(khoa+ma))){loi.textContent='Trùng tên: tài khoản này đã có người đăng ký.';return false}
+ if(!dangKy&&!location.protocol.startsWith('http')&&!Object.hasOwn(acc,khoa)){loi.textContent='Chưa có tài khoản này. Hãy chọn Đăng ký.';return false}
  if(Object.hasOwn(acc,khoa)&&acc[khoa]!==bam(khoa+ma)){loi.textContent='Sai mật khẩu.';return false}
  // đổi sang tài khoản khác giữa chừng: tải lại trang để kết nối và dữ liệu không lẫn nhau
- if(taiKhoan&&taiKhoan!==khoa){save();try{sessionStorage.setItem('tet-vao',JSON.stringify({ten,ma,gender}))}catch(e){}location.reload();return false}
- pname=ten;maPin=ma;loi.textContent='';pin.value='';
+ if(taiKhoan&&taiKhoan!==khoa){save();try{sessionStorage.setItem('tet-vao',JSON.stringify({ten,ma,gender,nv:ten2,dk:dangKy}))}catch(e){}location.reload();return false}
+ if(ten2)tenNV=pname=ten2;else if(taiKhoan!==khoa)pname=ten;
+ tenTK=ten;maPin=ma;loi.textContent='';pin.value=nhapLai.value='';
+ try{sessionStorage.setItem('tet-form',JSON.stringify({nv:ten2,dk:dangKy}))}catch(e){}
  if(!taiKhoan){taiKhoan=khoa;SAVE_KEY='tet:'+khoa+location.search;let raw=null;try{raw=localStorage.getItem(SAVE_KEY);
    // tài khoản đầu tiên trên máy được giữ lại tiền và đồ đã chơi trước đây
    if(!raw&&!Object.keys(acc).length)raw=localStorage.getItem('tet'+location.search);
    taiKhoanMoi=!raw;if(!Object.hasOwn(acc,khoa))sessionStorage.setItem('tet-moi',khoa)}catch(e){}
   if(raw)napDuLieu(raw);save();hud()}
- try{acc[khoa]=bam(khoa+ma);localStorage.setItem(ACC_KEY,JSON.stringify(acc));localStorage.setItem(PROFILE_KEY,JSON.stringify({name:pname,gender}))}catch(e){}
+ try{acc[khoa]=bam(khoa+ma);localStorage.setItem(ACC_KEY,JSON.stringify(acc));localStorage.setItem(PROFILE_KEY,JSON.stringify({user:tenTK,name:pname,gender}))}catch(e){}
  preload();input.blur();login.style.display='none';who2.textContent=pname;N[1].q=N[1].q.replace(/^(Anh chị|Anh|Chị) ơi/,(gender=='nam'?'Anh':'Chị')+' ơi');
  const title=dlg.querySelector('b');if(first&&!dlg.hidden&&title)title.textContent=`Chào ${pname}, Tết đến rồi!`;else open=!dlg.hidden||panel.style.display=='block'||arc.style.display=='block';first=false;return true}
-let first=true;const go2=btn('Đăng nhập',enter);go2.style.cssText+='width:100%;font-size:18px;background:#d0142a;color:#fff';card.append(go2);
-const who2=btn(pname||'Đăng nhập',()=>{if(next||open)return;open=true;keys.l=keys.r=keys.u=keys.d=0;input.value=pname;login.style.display='flex'});who2.setAttribute('aria-label','Đổi nhân vật');$('hud').before(who2);
+let first=true;const go2=btn('Đăng nhập',enter);
+const tabs=el('div','display:flex;gap:8px;margin-top:12px'),tabDN=btn('Đăng nhập',()=>cheDo(false)),tabDK=btn('Đăng ký',()=>cheDo(true));tabs.append(tabDN,tabDK);login.style.touchAction='auto';input.before(tabs);
+function cheDo(dk){dangKy=dk;loi.textContent='';nhapLai.style.display=dk?'block':'none';go2.textContent=dk?'Đăng ký':'Đăng nhập';
+ nv.placeholder=dk?'Tên nhân vật':'Đổi tên nhân vật (không bắt buộc)';
+ for(const [b,on] of [[tabDN,!dk],[tabDK,dk]]){b.style.cssText='flex:1;margin:0;border:2px solid #c9984a;background:'+(on?'#ffe9b0':'#fff');b.setAttribute('aria-pressed',on)}}
+cheDo(false);go2.style.cssText+='width:100%;font-size:18px;background:#d0142a;color:#fff';card.append(go2);
+const who2=btn(pname||'Đăng nhập',()=>{if(next||open)return;open=true;keys.l=keys.r=keys.u=keys.d=0;cheDo(false);input.value=tenTK;nv.value='';login.style.display='flex'});who2.setAttribute('aria-label','Đổi nhân vật');$('hud').before(who2);
 mark();document.body.append(login);open=true;
 const bgc=el('canvas','position:fixed;inset:0;width:100%;height:100%');login.prepend(bgc);card.style.cssText+='position:relative;z-index:1;background:#fffaf0f0;box-shadow:0 12px 40px #0009';
 function loginScene(i,t,w,h){const sky=[['#0b1140','#3a2a6e','#8a3a6a'],['#ff9e9a','#ffd1a8','#fff0d0'],['#3d2a66','#c0587a','#ffb26a']][i];R(0,0,w,h,G(0,0,0,h,...sky));
@@ -616,7 +631,9 @@ const measure=()=>headPx=document.querySelector('header').offsetHeight;measure()
 const isPhone=matchMedia('(pointer: coarse)').matches&&Math.min(screen.width,screen.height)<600;
 let turned=false,khoaHong=0,tuThuNho=false;
 card.id='card9';pc.id='cock';document.body.classList.toggle('phone',isPhone);
-document.head.append(el('style','',`.phone #card9{width:min(100%,660px)!important;display:grid;grid-template-columns:1.1fr 1fr;column-gap:14px;align-content:center;padding:10px 14px!important}.phone #card9>*{grid-column:2}.phone #card9>:nth-child(4){grid-column:1;grid-row:1/span 6;align-items:center}.phone #card9 button>div{width:100%!important}.phone #card9 svg{max-height:calc(var(--lh)*.5)}.phone #card9 input{margin:5px 0!important;padding:7px!important}.phone #card9 button{padding-top:6px;padding-bottom:6px}.phone #cock{width:min(100%,calc(var(--lh)*.8))!important}.phone canvas.mg{max-height:calc(var(--lh)*.52)!important}
+document.head.append(el('style','',`.phone #card9{width:min(100%,660px)!important;display:grid;grid-template-columns:1.1fr 1fr;column-gap:14px;align-content:center;padding:10px 14px!important}.phone #card9>*{grid-column:2}.phone #card9>:nth-child(4){grid-column:1;grid-row:1/span 6;align-items:center}.phone #card9 button>div{width:100%!important}.phone #card9 svg{max-height:calc(var(--lh)*.5)}.phone #card9 input{margin:5px 0!important;padding:7px!important}.phone #card9 button{padding-top:6px;padding-bottom:6px}
+/* màn thấp: bớt chữ trang trí, ô nhập sát nhau để thấy ngay nút Đăng ký */
+.phone #card9>:first-child{font-size:10px!important;margin:0!important;line-height:1.2}.phone #card9>:nth-child(3){display:none}.phone #card9>:nth-child(2){font-size:24px!important;line-height:1.1}.phone #card9>:nth-child(4){grid-row:1/span 9!important}.phone #card9>:nth-child(5){margin-top:4px!important}.phone #card9 input{margin:4px 0!important;padding:5px!important}.phone #card9>button{margin-top:4px!important}.phone #cock{width:min(100%,calc(var(--lh)*.8))!important}.phone canvas.mg{max-height:calc(var(--lh)*.52)!important}
 body.turned{position:fixed;left:0;top:0;margin:0;transform-origin:0 0;padding:0 env(safe-area-inset-bottom,0px) 0 env(safe-area-inset-top,0px)}`));
 // Trên điện thoại game luôn nằm ngang: máy đang để dọc thì tự xoay hình, kể cả lúc gõ chữ (khi đó dùng bàn phím trong banphim.js)
 function turn(){const w=innerWidth,h=innerHeight;turned=isPhone&&h>w;const b=document.body;b.classList.toggle('turned',turned);
@@ -628,8 +645,8 @@ let dangKhoa=false;
 async function goLandscape(){if(!isPhone||dangKhoa)return;dangKhoa=true;try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen({navigationUI:'hide'});await screen.orientation.lock('landscape');khoaHong=0}catch(e){khoaHong++}dangKhoa=false;turn()}
 addEventListener('pointerup',()=>{if(turned&&!tuThuNho&&khoaHong<3)goLandscape()},true);
 go2.addEventListener('click',goLandscape);turn();
-try{const l=sessionStorage.getItem('tet-loi');if(l){sessionStorage.removeItem('tet-loi');loi.textContent=l}
- const v=JSON.parse(sessionStorage.getItem('tet-vao'));if(v){sessionStorage.removeItem('tet-vao');gender=v.gender;mark();input.value=v.ten;pin.value=v.ma;setTimeout(enter)}}catch(e){}
+try{const l=sessionStorage.getItem('tet-loi');if(l){sessionStorage.removeItem('tet-loi');loi.textContent=l;const f=JSON.parse(sessionStorage.getItem('tet-form'));if(f){cheDo(f.dk);nv.value=f.nv;loi.textContent=l}}
+ const v=JSON.parse(sessionStorage.getItem('tet-vao'));if(v){sessionStorage.removeItem('tet-vao');gender=v.gender;mark();cheDo(v.dk);input.value=v.ten;pin.value=v.ma;nhapLai.value=v.ma;nv.value=v.nv||'';setTimeout(enter)}}catch(e){}
 
 hud();show('Chào bạn, Tết đến rồi!',`Hãy dạo bốn phương: Hà Nội, Huế, Hội An, Sài Gòn. Gặp người có dấu “!” để trò chuyện và nhận lì xì. ${matchMedia('(pointer: coarse)').matches?'Kéo cần tròn bên trái để đi, bấm nút tròn bên phải để trò chuyện.':'Đi bằng phím mũi tên hoặc WASD, bấm E để trò chuyện.'} Đứng trước cửa nhà để vào trong chúc Tết.`,[['Bắt đầu du xuân',close]]);
 document.fonts&&document.fonts.ready.then(()=>cache={});

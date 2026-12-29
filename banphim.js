@@ -46,6 +46,8 @@ body.go-chu .chat-top,body.go-chu .chat-channel{display:none}body.go-chu #chat-l
 document.body.append(phim);
 let nen=null,o=null,hoa=false,lop='chu',viet=true,hen=0,lap=0;try{viet=localStorage.getItem('tet-telex')!='0'}catch(e){}
 const laO=e=>e&&e.tagName=='INPUT'&&/^(text|password|number|search)$/.test(e.type);
+// ô kế tiếp ở màn đăng nhập: đăng ký thì đi qua cả ô nhập lại mật khẩu và tên nhân vật
+const keTiep=e=>e===input?pin:dangKy&&e===pin?nhapLai:dangKy&&e===nhapLai?nv:null;
 const kieuSo=e=>e.type=='number'||e.dataset.kieu=='numeric';
 // không cho bàn phím của máy bật lên ở ô này (và trả lại như cũ khi máy đã nằm ngang)
 function tat(e,co){if(co){if(e.dataset.kieu==null)e.dataset.kieu=e.inputMode||'';e.inputMode='none';e.spellcheck=false;if(e.type=='password')e.readOnly=true}
@@ -67,7 +69,7 @@ function ve(){
  if(o.id!='chat-input'){const x=document.createElement('div');x.className='xem';phim.append(x)}
  const hang=(ds)=>{const h=document.createElement('div');h.className='hang';for(const [ma,chu,loai] of ds){const b=document.createElement('button');b.type='button';b.dataset.ma=ma;b.textContent=chu;b.className=loai||'';b.tabIndex=-1;h.append(b)}phim.append(h)};
  const nut=c=>c=='⌫'?['⌫','⌫','phu']:c=='⇧'?['⇧','⇧','phu'+(hoa?' an':'')]:[c,hoa?c.toUpperCase():c];
- const xong=['xong',o.id=='chat-input'?'Gửi':o===input?'Tiếp':'Xong','gui'],dong=['dong','Ẩn phím','phu'];
+ const xong=['xong',o.id=='chat-input'?'Gửi':keTiep(o)?'Tiếp':'Xong','gui'],dong=['dong','Ẩn phím','phu'];
  if(laSo){hang([...SO[0]].map(nut).concat([['⌫','⌫','phu']]));hang([...SO[1]].map(nut).concat([xong]))}
  else{for(const h of lop=='chu'?CHU:KY)hang([...h].map(nut));hang([['lop',lop=='chu'?'?123':'ABC','phu'],['viet',viet?'Telex':'ABC gốc','phu'+(viet?' an':'')],[' ','Dấu cách','cach'],...(lop=='chu'?[['.','.'],['?','?']]:[]),dong,xong])}
  xem()}
@@ -85,7 +87,7 @@ function bam(ma){
  if(ma=='⇧'){hoa=!hoa;return ve()}if(ma=='lop'){lop=lop=='chu'?'ky':'chu';hoa=false;return ve()}
  if(ma=='viet'){viet=!viet;try{localStorage.setItem('tet-telex',viet?'1':'0')}catch(e){}return ve()}
  if(ma=='dong')return o.blur();
- if(ma=='xong'){const e=o;if(e===input)return pin.focus();if(e.form)return e.form.requestSubmit();e.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',code:'Enter',bubbles:true,cancelable:true}));return e.blur()}
+ if(ma=='xong'){const e=o;const k=keTiep(e);if(k)return k.focus();if(e.form)return e.form.requestSubmit();e.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',code:'Enter',bubbles:true,cancelable:true}));return e.blur()}
  them(hoa?ma.toUpperCase():ma)}
 // giữ con trỏ ở ô nhập trong lúc bấm phím
 for(const k of['touchstart','mousedown'])phim.addEventListener(k,e=>e.preventDefault(),{passive:false});

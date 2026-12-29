@@ -25,6 +25,8 @@ Mic khi đi dạo: nút "Mic: tắt/bật" trên thanh trên cùng, dùng đư�
 
 Người chơi khác đi mượt: mỗi máy gửi vị trí khoảng 10 lần/giây kèm giờ của máy mình, `muot.js` vẽ lại đường đi trễ khoảng 0,13 đến 0,6 giây tùy mạng để bù lúc tin tới không đều. Tên, đồ, mic chỉ gửi khi thay đổi. Sau khi cập nhật máy chủ, mọi người tải lại trang để dùng bản mới; trang chưa tải lại vẫn chơi chung được.
 
+Tài khoản: lần đầu chọn **Đăng ký**, đặt tên đăng nhập, mật khẩu 6 số và tên nhân vật (tên hiện trong game). Lần sau chọn **Đăng nhập**; ô tên nhân vật để trống thì giữ tên cũ. Mỗi tài khoản chỉ chơi trên một máy cùng lúc. Nếu máy chủ bị mất database, chọn Đăng ký lại với đúng tên và mật khẩu cũ; đồ đã mua lưu trên máy người chơi vẫn còn, tiền online thì về mức ban đầu.
+
 Điện thoại luôn nằm ngang: trên Android, chạm vào game là vào toàn màn hình và khóa ngang; lỡ thoát ra thì chạm lần nữa sẽ khóa lại. iPhone không cho trang web khóa xoay, nên khi máy đang để dọc game tự xoay hình và dùng bàn phím riêng nằm ngang (gõ dấu kiểu Telex, bấm nút "Telex" để tắt). Muốn dùng bàn phím của iPhone thì tắt khóa xoay rồi cầm ngang máy.
 
 Nhạc nền: bấm nút nốt nhạc trên thanh trên cùng để chọn bản, chỉnh âm lượng, tắt, hoặc phát lần lượt. Mỗi người tự chọn trên máy mình. Nhạc nhỏ lại khi đang nối tiếng với người bật mic, và ngừng khi xem video ở sân khấu. Thêm nhạc riêng: chép file .mp3 vào thư mục `nhac/` rồi khai báo trong `nhac/danh-sach.js` (có hướng dẫn trong file). Chỉ dùng nhạc bạn có quyền sử dụng; đưa file lên GitHub công khai cũng là phát tán.

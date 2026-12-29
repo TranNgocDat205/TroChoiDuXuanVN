@@ -9,6 +9,7 @@ const db=new DatabaseSync(process.env.DB||path.join(__dirname,'data.db'));
 db.exec(`CREATE TABLE IF NOT EXISTS players(id INTEGER PRIMARY KEY,token TEXT UNIQUE,name TEXT,money INTEGER NOT NULL DEFAULT 50000,wins INTEGER NOT NULL DEFAULT 0);
 CREATE TABLE IF NOT EXISTS accounts(key TEXT PRIMARY KEY,player INTEGER UNIQUE,name TEXT,salt TEXT,pin TEXT,home TEXT);
 CREATE TABLE IF NOT EXISTS games(id INTEGER PRIMARY KEY,room TEXT,players TEXT,winner INTEGER,at TEXT DEFAULT CURRENT_TIMESTAMP)`);
+try{db.exec('ALTER TABLE accounts ADD COLUMN nick TEXT')}catch(e){} // tên nhân vật, thêm cho cả dữ liệu cũ
 const q=s=>db.prepare(s),hash=t=>crypto.createHash('sha256').update(t).digest('hex');
 const money=id=>q('SELECT money FROM players WHERE id=?').get(id).money;
 const addMoney=(id,n)=>q('UPDATE players SET money=money+? WHERE id=?').run(n,id);
@@ -139,20 +140,27 @@ const gan=(a,b)=>{const g=cafeOf(a)?.members||roomOf(a)?.seats;return g?g.includ
 function chuyenTieng(c,raw){if(!c.mic||!c.nghe||raw.length>1280)return;const nay=Date.now(),dau=Buffer.alloc(4);dau.writeUInt32BE(c.id);const goi=Buffer.concat([dau,raw]);
  for(const [id,den] of c.nghe){const o=clients.get(id);if(den<nay||!o){c.nghe.delete(id);continue}if(gan(c.id,id)&&o.ws.readyState==1&&o.ws.bufferedAmount<64000)o.ws.send(goi)}}
 
-// Tài khoản: tên đăng nhập + mật khẩu 6 số. Sai 5 lần thì khoá tên đó 1 phút
+// Tài khoản: tên đăng nhập + mật khẩu 6 số, tên nhân vật đặt riêng. Sai 5 lần thì khoá tên đó 1 phút
 const sai=new Map(),maHoa=(pin,salt)=>crypto.scryptSync(pin,salt,32).toString('hex');
 const khoaTen=n=>n.normalize('NFC').toLocaleLowerCase('vi');
 const moiToken=id=>{const token=crypto.randomUUID();q('UPDATE players SET token=? WHERE id=?').run(hash(token),id);return token};
-function dangNhap(name,pin,token){
+const tenNhanVat=n=>String(n||'').normalize('NFC').trim().replace(/\s+/g,' ').slice(0,14);
+function dangNhap(name,pin,token,dangKy,nick){
  if(!/^\d{6}$/.test(pin))return{loi:'Mật khẩu phải đủ 6 chữ số.'};
  const key=khoaTen(name),a=q('SELECT * FROM accounts WHERE key=?').get(key),s=sai.get(key);
+ if(dangKy&&a)return{loi:'Trùng tên: tài khoản này đã có người đăng ký. Hãy chọn tên khác.'};
+ if(!dangKy&&!a)return{loi:'Chưa có tài khoản này. Hãy chọn Đăng ký.'};
  if(a){if(s&&s.n>=5&&Date.now()-s.at<60000)return{loi:'Sai quá nhiều lần, đợi 1 phút rồi thử lại.'};
-  if(maHoa(pin,a.salt)!==a.pin){sai.set(key,{n:s&&Date.now()-s.at<60000?s.n+1:1,at:Date.now()});return{loi:'Tên này đã có người dùng hoặc sai mật khẩu.'}}
-  sai.delete(key);return{p:q('SELECT * FROM players WHERE id=?').get(a.player),token:moiToken(a.player),home:a.home}}
+  if(maHoa(pin,a.salt)!==a.pin){sai.set(key,{n:s&&Date.now()-s.at<60000?s.n+1:1,at:Date.now()});return{loi:'Sai mật khẩu.'}}
+  sai.delete(key);
+  // đang online ở máy khác thì từ chối; chính máy đó nối lại (còn giữ token) thì được vào
+  if(clients.has(a.player)&&!(token&&q('SELECT 1 FROM players WHERE id=? AND token=?').get(a.player,hash(token))))return{loi:'Trùng đăng nhập: tài khoản này đang có người sử dụng.'};
+  if(nick)q('UPDATE accounts SET nick=? WHERE player=?').run(nick,a.player);
+  return{p:q('SELECT * FROM players WHERE id=?').get(a.player),token:moiToken(a.player),home:a.home,nick:nick||a.nick||a.name}}
  let p=token&&q('SELECT * FROM players WHERE token=? AND id NOT IN (SELECT player FROM accounts)').get(hash(token));
  if(!p){const id=q('INSERT INTO players(name) VALUES(?)').run(name).lastInsertRowid;p=q('SELECT * FROM players WHERE id=?').get(id)}
- const salt=crypto.randomBytes(16).toString('hex');q('INSERT INTO accounts(key,player,name,salt,pin) VALUES(?,?,?,?,?)').run(key,p.id,name,salt,maHoa(pin,salt));
- return{p,token:moiToken(p.id)}}
+ const salt=crypto.randomBytes(16).toString('hex');q('INSERT INTO accounts(key,player,name,salt,pin,nick) VALUES(?,?,?,?,?,?)').run(key,p.id,name,salt,maHoa(pin,salt),nick||name);
+ return{p,token:moiToken(p.id),nick:nick||name}}
 
 // Khu dân cư: nhà chỉ tồn tại khi chủ đang ở trong khu (ngoài đường hoặc trong một căn nhà)
 const trongKhu=o=>!!o?.pos&&(o.pos.k=='dan-cu'||o.pos.k.startsWith('nha:'));
@@ -207,8 +215,8 @@ function handle(c,m){
  if(m.t=='map'){const now=Date.now();if(now-(c.mapAt||0)<200)return;c.mapAt=now;
   return send(c,{t:'map',list:[...clients.values()].filter(o=>o!=c&&o.pos).slice(0,200).map(o=>({id:o.id,name:o.name,k:chatMap(o.pos.k),x:Math.round(o.pos.x),y:Math.round(o.pos.y)}))})}
  if(m.t=='profile'){
-  const name=c.acc?c.name:String(m.name||'Bạn').trim().slice(0,16)||'Bạn';
-  if(c.name!==name){c.name=name;q('UPDATE players SET name=? WHERE id=?').run(name,id);if(r){r.names[id]=name;show(r)}}
+  const name=c.acc?tenNhanVat(m.name)||c.name:String(m.name||'Bạn').trim().slice(0,16)||'Bạn';
+  if(c.name!==name){c.name=name;if(c.acc)q('UPDATE accounts SET nick=? WHERE player=?').run(name,id);q('UPDATE players SET name=? WHERE id=?').run(name,id);if(r){r.names[id]=name;show(r)}}
   c.gender=m.gender=='nam'?'nam':'nu';const table=cafeOf(id);if(table)showCafe(table);return;
  }
  if(m.t=='pos'){if(typeof m.k==='string'&&/^(city(?:\|"(?:Phúc|Lộc|Thọ|An|Khang)")?|station|stage|village|highway|hoi-xuan|dan-cu|nha:\d+|ngo-mon|ben-thanh|cafe(?:#\d+)?)$/.test(m.k)&&(!m.k.includes('#')||(m.k==='cafe#'+id&&cafeOf(id)))&&Number.isFinite(m.x)&&Number.isFinite(m.y)&&Math.abs(m.x)<5000&&Math.abs(m.y)<5000)c.pos={k:String(m.k).slice(0,40),x:m.x,y:m.y,d:m.d<0?-1:1,f:['d','u','s'].includes(m.f)?m.f:'d',w:Number.isFinite(m.w)?Math.max(0,Math.min(m.w,10000)):0,c:Number.isFinite(m.c)?m.c:Date.now(),look:validLook(m.look),task:validTask(m.task)};return}
@@ -252,15 +260,15 @@ const vao=ws=>{
   if(c){if(clients.get(c.id)===c)return handle(c,m);return;}
   if(m.t!='hello')return;
   let token=String(m.token||''),p=token&&q('SELECT * FROM players WHERE token=?').get(hash(token));
-  const name=String(m.name||'Bạn').trim().slice(0,16)||'Bạn';let home=null;const acc=m.pin!=null;
-  if(acc){const r=dangNhap(name,String(m.pin),token);if(r.loi){ws.send(JSON.stringify({t:'login_err',msg:r.loi}));return ws.close(4001)}
-   p=r.p;token=r.token;try{home=JSON.parse(r.home)}catch(e){}q('UPDATE players SET name=? WHERE id=?').run(name,p.id)}
+  let name=String(m.name||'Bạn').trim().slice(0,16)||'Bạn',home=null;const acc=m.pin!=null;
+  if(acc){const r=dangNhap(name,String(m.pin),token,m.register===true,tenNhanVat(m.nick));if(r.loi){ws.send(JSON.stringify({t:'login_err',msg:r.loi}));return ws.close(4001)}
+   p=r.p;token=r.token;name=r.nick;try{home=JSON.parse(r.home)}catch(e){}q('UPDATE players SET name=? WHERE id=?').run(name,p.id)}
   else if(q('SELECT 1 FROM accounts WHERE key=?').get(khoaTen(name)))return ws.close(4001); // khách không được mượn tên đã đăng ký
   else if(!p){token=crypto.randomUUID();q('INSERT INTO players(token,name) VALUES(?,?)').run(hash(token),name);p=q('SELECT * FROM players WHERE token=?').get(hash(token))}
   else q('UPDATE players SET name=? WHERE id=?').run(name,p.id);
   clients.get(p.id)?.ws.close(4000);cafeLeave(p.id);
   clients.set(p.id,c={v2:m.v>=2?new Map():null,id:p.id,acc,sid:crypto.randomUUID().slice(0,8),mic:false,ws,name,gender:m.gender=='nam'?'nam':'nu',pos:null});
-  send(c,{t:'me',home,id:p.id,token,money:p.money,ice:ICE,thoai:2});
+  send(c,{t:'me',name,home,id:p.id,token,money:p.money,ice:ICE,thoai:2});
   const r=roomOf(p.id);if(r){r.names[p.id]=name;show(r)}
  }catch(e){console.error(e.message)}});
  // không có dòng này thì một gói tin hỏng hoặc quá cỡ từ một người chơi làm sập cả server
