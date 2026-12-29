@@ -23,7 +23,7 @@ const HINH={den0:[den('#ff7a6a'),-18,-19,36,30,3],den1:[den('#ffc84a'),-18,-19,3
  long:[long,-14,-4,28,40,3],cheo:[cheo,-9,-5,18,66,3],laSen:[laSen,-26,-15,52,30,0],sen:[sen,-26,-22,52,38,0]};
 const kho={};let can=0,co=0;
 for(const [ten,[ve,x,y,w,h,v]] of Object.entries(HINH)){can++;const i=new Image();i.onload=()=>{const a=document.createElement('canvas');a.width=w*3;a.height=h*3;a.getContext('2d').drawImage(i,0,0,a.width,a.height);kho[ten]=a;co++};
- i.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg(ve,[x,y,w,h],v).replace('width="100%" height="100%"',`width="${w*3}" height="${h*3}"`))}
+ i.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg(ve,[x,y,w,h],0,0,v?3:0).replace('width="100%" height="100%"',`width="${w*3}" height="${h*3}"`))}
 const dan=(ten,x,y,q=0,a=1,b=1)=>{if(!kho[ten])return;const k=HINH[ten];g.save();g.translate(x,y);g.rotate(q);g.scale(a,b);g.drawImage(kho[ten],k[1],k[2],k[3],k[4]);g.restore()};
 // vân sáng dưới nước: đường ranh giữa các ô ngẫu nhiên, nối mép được nên trôi mãi không thấy chỗ ghép
 const van=(rong,cao,so,mam)=>{const a=document.createElement('canvas');a.width=rong;a.height=cao;const c=a.getContext('2d'),d=c.createImageData(rong,cao),hat=[];

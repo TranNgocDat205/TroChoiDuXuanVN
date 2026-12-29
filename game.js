@@ -28,25 +28,11 @@ function tree(a,c,t){const sw=Math.sin(t/900+a)*4;box(a-24,297,48,25,[3,3,12,12]
  for(let i=0;i<9;i++){const d=i%2?1:-1,y=282-i*9,ex=a+d*(52-i*4)+sw,ey=y-18-rnd(i)*14;L([[a,y],[ex,ey]],3,'#5a341c');for(let j=0;j<8;j++){const k=i*8+j,px=a+(ex-a)*(j/7)+(rnd(k)-.5)*20,py=y+(ey-y)*(j/7)+(rnd(k+99)-.5)*18;for(let p=0;p<5;p++)C(px+Math.cos(p*1.256)*3.4,py+Math.sin(p*1.256)*3.4,3,c);C(px,py,1.8,'#c2410c')}}}
 function lantern(a,b,t){const d=Math.sin(t/600+a)*5,c=['#e5202e','#ff9b21','#2bb6a3','#d93b8a'][Math.abs(a/75|0)%4];L([[a,b-28],[a+d,b-14]],1,'#ddd');E(a+d,b,22,23,'#ffcf5a22');E(a+d,b,14,15,c);[4,9].forEach(w=>{g.strokeStyle='#ffe9a077';g.lineWidth=1;g.beginPath();g.ellipse(a+d,b,w,15,0,0,7);g.stroke()});box(a+d-6,b-18,12,4,1,'#6b3f12');box(a+d-6,b+14,12,4,1,'#6b3f12');for(let i=-3;i<4;i+=2)L([[a+d+i,b+18],[a+d+i*1.4,b+30]],1,'#ffd45c')}
 let face='d';
-// Hình nhân vật (nhanvat.js) được vẽ sẵn ra canvas theo độ phóng hiện tại để chạy nhẹ
-const sprites={};
+// Hình nhân vật ở nhanvat.js, cử động và hàm person ở cudong.js
 const SAVE_KEY='tet'+location.search,PROFILE_KEY='tet-me'+location.search;
 let gear=restoreGear(null),effectsMode='full';
 try{effectsMode=localStorage.getItem('tet-effects')==='lite'||(localStorage.getItem('tet-effects')==null&&matchMedia('(prefers-reduced-motion: reduce)').matches)?'lite':'full'}catch{}
 const richFX=()=>effectsMode==='full';
-function sprite(o,f,b){
- const r=Math.max(1,Math.min(3,Math.ceil(s*Math.min(devicePixelRatio||1,1.5)))),mat=o.face||(f<0?'d':'s');
- const look=o.me?(o.look??gear.equip):null,tay0=o.tay0||0,task=o.me?(o.task??hold):'',sex=o.gender||gender;
- const k=[o.me?sex:o.n,look?.hand,look?.outfit,look?.hat,task,tay0,f,mat,b,r].join('|');let m=sprites[k];
- if(!m){
-  if(Object.keys(sprites).length>420){for(const key of Object.keys(sprites).slice(0,80))delete sprites[key]}
-  m=sprites[k]={complete:false};const i=new Image();
-  i.onload=()=>{const c=document.createElement('canvas');c.width=105*r;c.height=135*r;c.getContext('2d').drawImage(i,0,0,c.width,c.height);c.complete=true;if(sprites[k]===m)sprites[k]=c};
-  i.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(veChibi(o.me?{...avatarAppearance(NHAN_VAT[sex],look,task),tay0}:NHAN_VAT.npc[o.n],f,mat,b));
- }return m
-}
-function person(a,c,d,st,o,t){const f=st?Math.floor(st*1.27)%8:-1,b=f<0&&(t+a*7)%3500<130?1:0;let m=sprite(o,f,b);if(!m.complete)m=sprite(o,-1,0);if(!m.complete)return;
- g.save();g.translate(a,322);g.scale(d*(o.sc||1),o.sc||1);g.drawImage(m,-52.5,-131.25+(f<0?Math.sin(t/500+a):-Math.abs(Math.sin(f*Math.PI/4))*2),105,135);g.restore()}
 // vẽ một NPC thu nhỏ, bàn chân tại (a, b), k là tỉ lệ
 function tuong(o,a,b,k,t,d=1){g.save();g.translate(a,b);g.scale(k,k);g.translate(0,-322);person(0,'',d,0,o,t+a*50);g.restore()}
 function lion(a,t,hop){const y=260-hop,m=Math.abs(Math.sin(t/220))*9;E(a+25,322,55,6,'#0004');[0,26,52,72].forEach((q,i)=>L([[a+q,y+28],[a+q+Math.sin(t/200+i)*4,318]],11,i%2?'#f2b01e':'#d3192b'));
@@ -557,7 +543,7 @@ const row=el('div','display:flex;gap:10px;justify-content:center'),picks={};card
 const mark=()=>Object.entries(picks).forEach(([k,b])=>{b.style.borderColor=k==gender?'#d0142a':'#e8d3a8';b.style.background=k==gender?'#ffe9b0':'#fff';b.setAttribute('aria-pressed',k==gender)});
 [['nu','Bé Mai'],['nam','Bé Lộc']].forEach(([k,label])=>{const b=btn('',()=>{gender=k;mark()});b.style.cssText='flex:1;max-width:170px;border:4px solid;padding:6px;margin:0';b.innerHTML=`<div style="width:min(100%,22vh);margin:auto">${veChibi(avatarAppearance(NHAN_VAT[k],gear.equip)).replace('width="560" height="720"','width="100%"')}</div>${label}`;picks[k]=b;row.append(b)});
 const input=el('input',"display:block;width:100%;margin:12px 0 8px;padding:11px;font:700 16px 'Be Vietnam Pro',sans-serif;text-align:center;border:2px solid #c9984a;border-radius:10px;user-select:text;-webkit-user-select:text");input.maxLength=14;input.placeholder='Đặt tên cho nhân vật';input.setAttribute('aria-label','Tên nhân vật');input.value=pname;card.append(input);
-const preload=()=>{for(const k in sprites)delete sprites[k];for(let f=-1;f<8;f++)['d','u','s'].forEach(face=>sprite({me:1,face},f,0))};
+const preload=()=>{['d','u','s'].forEach(face=>sprite({me:1,face}))};
 function enter(){pname=input.value.trim()||'Bạn';try{localStorage.setItem(PROFILE_KEY,JSON.stringify({name:pname,gender}))}catch(e){}
  preload();input.blur();login.style.display='none';who2.textContent=pname;N[1].q=N[1].q.replace(/^(Anh chị|Anh|Chị) ơi/,(gender=='nam'?'Anh':'Chị')+' ơi');
  const title=dlg.querySelector('b');if(first&&!dlg.hidden&&title)title.textContent=`Chào ${pname}, Tết đến rồi!`;else open=!dlg.hidden||panel.style.display=='block'||arc.style.display=='block';first=false}

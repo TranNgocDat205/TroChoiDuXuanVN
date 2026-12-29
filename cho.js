@@ -24,23 +24,26 @@ const BO={ // [hàm vẽ, khung x, y, rộng, cao]
  cup:[()=>P('M-6.4 4C-9-5-7-11-1-13.6C6-15 11-9 12.4-1.6C8-3.4 7-1.4 6.4 3.4Q0 7-6.4 4Z',TAI,NET)+N('M-3.6-7.6Q2-10 7-6','#fff',1.6,.35),-12,-19,29,29]
 };
 for(const k of['mo','nham','ngu','vui','gian'])BO['dau'+k]=[()=>dau(k),-24,-24,50,46];
-// ===== Dựng sẵn mỗi bộ phận thành ảnh (nét gấp 3), kèm bản viền trắng như nhãn dán của các nhân vật =====
+// ===== Dựng sẵn mỗi bộ phận thành ảnh (nét gấp 3), đánh khối sáng tối như các nhân vật =====
 const kho={};let can=0,co=0;
-for(const [ten,[ve,x,y,w,h]] of Object.entries(BO))for(const v of[0,1]){can++;const i=new Image();
- i.onload=()=>{const a=document.createElement('canvas');a.width=w*3;a.height=h*3;a.getContext('2d').drawImage(i,0,0,a.width,a.height);kho[ten+v]=a;co++};
- i.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg(ve,[x,y,w,h],v?4:0,v).replace('width="100%" height="100%"',`width="${w*3}" height="${h*3}"`))}
-let vien=0;
-const dan=(ten,x,y,q=0,a=1,b=1)=>{const k=BO[ten];g.save();g.translate(x,y);g.rotate(q);if(a!=1||b!=1)g.scale(a,b);g.drawImage(kho[ten+vien],k[1],k[2],k[3],k[4]);g.restore()};
+for(const [ten,[ve,x,y,w,h]] of Object.entries(BO)){can++;const i=new Image();
+ i.onload=()=>{const a=document.createElement('canvas');a.width=w*3;a.height=h*3;a.getContext('2d').drawImage(i,0,0,a.width,a.height);kho[ten]=a;co++};
+ i.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg(ve,[x,y,w,h],0,0,ten=='than'||ten.startsWith('dau')?4:2.2).replace('width="100%" height="100%"',`width="${w*3}" height="${h*3}"`))}
+const dan=(ten,x,y,q=0,a=1,b=1)=>{const k=BO[ten];g.save();g.translate(x,y);g.rotate(q);if(a!=1||b!=1)g.scale(a,b);g.drawImage(kho[ten],k[1],k[2],k[3],k[4]);g.restore()};
 
 // ===== Dáng =====  tx, ty: tâm thân; q: thân ngả; dx, dy, dq: đầu so với vai; s, t: chân sau, chân trước; du: đuôi; tai: tai cụp ra sau
 const DANG={
  dung:{tx:-3,ty:-20,q:0,dx:15,dy:-19,dq:0,s:-14,t:9,du:0,tai:0,co:0},
  ngoi:{tx:-3,ty:-19,q:-.62,dx:9,dy:-23,dq:0,s:-7,t:11,du:-.75,tai:0,co:.5},
  nam:{tx:-5,ty:-11.5,q:.03,dx:20,dy:-4.6,dq:.12,s:-6,t:16,du:-1,tai:.5,co:1},
- chay:{tx:-3,ty:-21,q:.05,dx:18,dy:-14,dq:.06,s:-14,t:10,du:.35,tai:.75,co:0}
+ chay:{tx:-3,ty:-21,q:.05,dx:18,dy:-14,dq:.06,s:-14,t:10,du:.35,tai:.75,co:0},
+ vuon:{tx:-5,ty:-16.5,q:.4,dx:21,dy:-6,dq:-.2,s:-15,t:17,du:.55,tai:.5,co:0} // mới dậy: chổng mông vươn vai
 };
-const p={...DANG.nam};let q9=-1,u=0,di=0,tr=0,lx=null,ly=0,nhay=0;const hat=[];
-const lai=(a,b,k)=>a+(b-a)*k;
+// lò xo: khớp nào cũng quá đà một chút rồi mới êm; đuôi, tai, đầu trễ theo thân
+const mem={},lo=(n,dich,dt,w,z)=>{const N=Math.max(1,Math.ceil(dt/.008)),h=dt/N;let a=mem[n]||0,v=pv[n]||0;for(let i=0;i<N;i++){v+=((dich-a)*w*w-2*z*w*v)*h;a+=v*h}pv[n]=v;return mem[n]=a};
+let day9=0,nguCu=true,tyCu=0;
+const p={...DANG.nam},pv={};let q9=-1,u=0,di=0,tr=0,lx=null,ly=0,nhay=0;const hat=[];
+const lai=(a,b,k)=>a+(b-a)*k,kep=(v,a,b)=>v<a?a:v>b?b:v,ty0=b=>p.ty-b;
 function chan(ten,hx,hy,cx,cy){const a=cx-hx,b=cy-hy,l=Math.hypot(a,b);dan(ten,hx,hy,Math.atan2(-a,b),1,Math.max(.62,Math.min(1.35,l/13)))}
 function ve(t){
  if(co<can)return;
@@ -51,12 +54,15 @@ function ve(t){
  di=lai(di,chay?1:0,1-Math.exp(-dt*11));u=(u+d/(duoi?52:34))%1;
  if(!chay&&!ngu&&gan&&Math.abs(x-dog.x)>14)dog.d=x<dog.x?-1:1; // thức mà có người lại gần thì quay ra nhìn
  q9+=(dog.d-q9)*Math.min(1,dt*13);
- const dich=DANG[duoi?'chay':chay||vui?'dung':ngu?'nam':'ngoi'],k=1-Math.exp(-dt*(ngu?4:9));for(const n in p)p[n]=lai(p[n],dich[n],k);
+ if(nguCu&&!ngu&&!duoi&&!vui)day9=t+1500;nguCu=ngu;const vuon=t<day9&&!duoi&&!chay&&!vui&&!ngu;
+ const dich=DANG[duoi?'chay':chay||vui?'dung':ngu?'nam':vuon?'vuon':'ngoi'],w9=duoi?17:ngu?6.5:vuon?8:11;for(const n in p){if(mem[n]===undefined)mem[n]=p[n];p[n]=lo(n,dich[n],dt,w9,.74)}
+ if(!(p.co>=0))p.co=0;
  nhay=lai(nhay,vui?1:0,1-Math.exp(-dt*8));
  // nhịp: chạy đuổi thì hai chân trước, hai chân sau vươn thành cặp; đi thường thì chân chéo nhau
  const w=u*Math.PI*2,phi=duoi,buoc=phi?[0,.12,.5,.62]:[0,.5,.5,0],sai=(phi?11:7)*di;
  const bay=(phi?Math.abs(Math.sin(w))*4.4:Math.abs(Math.sin(w*2))*1.4)*di+Math.abs(Math.sin(t/95))*7*nhay;
  const tho=Math.sin(t/(ngu?620:380))*(ngu?.035:.018),nga=p.q+(phi?Math.sin(w+.6)*.13*di:0);
+ const nhac=lo('nhac',kep((ty0(bay)-tyCu)/dt,-160,160),dt,20,.35);tyCu=ty0(bay);const re=lo('re',(chay?Math.min(1,d/dt/160):0)*(phi?1:.5),dt,13,.34);
  const cs=Math.cos(nga),sn=Math.sin(nga),tx=p.tx,ty=p.ty-bay,cho=(a,b)=>[tx+a*cs-b*sn,ty+a*sn+b*cs];
  const sau=cho(-12,5),truoc=cho(11,5);
  const ban=(i,x0,cx)=>{const v=((u+buoc[i])%1+1)%1;return[cx+x0+sai*(v<.5?1-4*v:4*v-3),(v<.5?0:-Math.sin((v-.5)*Math.PI*2)*(phi?7:4.6)*di)-Math.max(0,bay-3)*(1-di)-(phi?bay*.35:0)]};
@@ -67,20 +73,20 @@ function ve(t){
  const vay=vui?Math.sin(t/48)*.55:duoi?Math.sin(t/70)*.12:ngu?Math.sin(t/900)*.05:Math.sin(t/(gan?70:210))*(gan?.42:.2);
  const goc=cho(-17,-4),sua=duoi&&t%520<250,vai=cho(9,-3),co9=cho(13,-7);
  const nghieng=!ngu&&!duoi&&!chay&&gan?Math.sin(t/900)*.16:0;
- const dx=lai(tx+p.dx,vai[0]+9,.25)+(sua?2.6:0)+(phi?Math.sin(w)*1.6*di:0),dy=ty+p.dy+(sua?-1.6:0)+tho*(ngu?24:30)+(phi?Math.cos(w)*1.2*di:0),dq=p.dq+nghieng+(sua?-.16:0);
- const mt=ngu?'ngu':duoi?(sua?'gian':'mo'):vui||(gan&&hold=='bánh')?'vui':t%3700<130?'nham':'mo',tr9=(!ngu&&t%5200<140?.35:0)+(phi?Math.sin(w*2)*.12*di:0);
+ const dx=lai(tx+p.dx,vai[0]+9,.25)+(sua?2.6:0)+(phi?Math.sin(w)*1.6*di:0),dy=ty+p.dy+(sua?-1.6:0)+tho*(ngu?24:30)-kep(nhac*.012,-2.4,2.4)*di,dq=p.dq+nghieng+(sua?-.16:0)+kep(nhac*.0007,-.12,.12)+(vuon?Math.sin(t/60)*.02:0)+(chay&&!phi?Math.sin(w*2)*.05:0);
+ const mt=ngu?'ngu':vuon?'vui':duoi?(sua?'gian':'mo'):vui||(gan&&hold=='bánh')?'vui':t%3700<130?'nham':'mo',tr9=(!ngu&&t%5200<140?.35:0)+kep(nhac*.0032,-.45,.45);
  const tai=(ten,a,b,r)=>dan(ten,dx+a*Math.cos(dq)-b*Math.sin(dq),dy+a*Math.sin(dq)+b*Math.cos(dq),dq+r);
- g.save();g.translate(dog.x,dog.y);g.fillStyle='#5a2a5a33';g.beginPath();g.ellipse(0,0,27/(1+bay/40),5/(1+bay/40),0,0,7);g.fill();g.scale(Math.abs(q9)<.22?(q9<0?-.22:.22):q9,1);
- for(vien=1;vien>=0;vien--){ // lượt đầu lót viền trắng, lượt sau tô màu
-  dan('duoi',...goc,p.du+vay+nga*.4);
+ g.save();g.translate(dog.x,dog.y);NGUOI_DONG.bong(2,0,36*(1+bay/60),8*(1+bay/60));{const l=NGUOI_DONG.lat(q9);g.translate(0,-(1-Math.abs(l))*5);g.scale(l,1)}
+ {
+  dan('duoi',...goc,p.du+vay+nga*.4-re*.5+kep(nhac*.0028,-.4,.4));
   chan('xa',sau[0]+3,sau[1],c1[0],c1[1]);chan('xa',truoc[0]+1.6,truoc[1],c3[0],c3[1]);
-  dan('than',tx,ty,nga,1+tho*.4,1+tho);
+  dan('than',tx,ty,nga,1+tho*.4+(phi?Math.sin(w)*.075*di:0),1+tho-(phi?Math.sin(w)*.06*di:0));
   chan('chan',sau[0],sau[1],c2[0],c2[1]);chan('chan',truoc[0]-1,truoc[1],c4[0],c4[1]);
   tai('tai',9.4,-13,.3-p.tai*.95+tr9);
   dan('vong',lai(co9[0],dx-4,.5),lai(co9[1],dy+13,.5),nga*.4+dq*.4+.1);
   dan('dau'+mt,dx,dy,dq);tai('cup',-10.6,-11.4,-.42-p.tai*.7-tr9);
  }
- vien=0;g.restore();
+ g.restore();
  // bụi chân khi rượt, tim khi được cho ăn
  if(duoi&&chay&&richFX()&&Math.random()<dt*16)hat.push({l:0,x:dog.x-dog.d*18,y:dog.y-1,vx:-dog.d*22,vy:-14,t:0,s:.45,r:3+Math.random()*3});
  if(vui&&Math.random()<dt*5)hat.push({l:1,x:dog.x+(Math.random()-.5)*44,y:dog.y-52,vx:(Math.random()-.5)*16,vy:-30,t:0,s:1.1,r:4+Math.random()*3});

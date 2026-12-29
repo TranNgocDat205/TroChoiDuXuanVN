@@ -1,5 +1,5 @@
 // Bộ nhân vật chibi "Phố Tết": sáng sủa, vui tươi, người Việt Nam hôm nay.
-// Nét viền ngả theo màu từng mảng (không dùng nét đen), màu tươi chuyển nhẹ, mắt long lanh, viền trắng như nhãn dán.
+// Nét viền mảnh ngả theo màu từng mảng (không dùng nét đen), màu tươi, mắt long lanh, mỗi bộ phận được đánh khối sáng tối.
 // Khung hình: rộng -70..70, cao -175..5, bàn chân ở gốc (0, 0).
 // veChibi(o, f, mat, nham, gio): f = -1 đứng, 0..7 bước đi; mat = 'd' trước, 's' nghiêng phải, 'u' sau lưng;
 // nham = 1 chớp mắt; gio (tuỳ chọn, 0..1) là nhịp gió làm tà áo, tóc, đồ cầm đung đưa khi đứng yên.
@@ -19,13 +19,14 @@ let C; // ngữ cảnh hình đang vẽ, để mảng màu tự xin dải chuy�
 const dai=h=>{const i=C.id+h.slice(1),d=DAS[h]||h=='#fff'||h==TRANG;C.def[i]=`<linearGradient id="${i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${d?sang(h,.3):sang(h,.18)}"/><stop offset="1" stop-color="${d?(DAS[h]?tron(h,'#ff9f86',.1):'#f3ecfa'):toi(h,.05)}"/></linearGradient>`;return`url(#${i})`};
 // --- nét vẽ: P, V, que có viền (được viền trắng bao ngoài); N, M, E, H là chi tiết bên trong ---
 const NOI='stroke-linejoin="round" stroke-linecap="round"',mo=o=>o<1?` opacity="${o}"`:'';
-const PH=(d,f,h,w=2.4)=>P(d,f,w)+(h?M(d,h)+N(d,vi(f),w):'');
-const P=(d,f,w=2.4,v)=>`<path d="${d}" fill="${dai(f)}" stroke="${v||vi(f)}" stroke-width="${w}" ${NOI}/>`;
-const V=(x,y,a,b,f,w=2.4,v)=>`<ellipse cx="${so(x)}" cy="${so(y)}" rx="${a}" ry="${b}" fill="${dai(f)}" stroke="${v||vi(f)}" stroke-width="${w}"/>`;
+const DAY=.74; // bề dày nét viền so với bản vẽ gốc: viền mảnh cho đỡ giống giấy cắt dán
+const PH=(d,f,h,w=2.4)=>P(d,f,w)+(h?M(d,h)+N(d,vi(f),so(w*DAY)):'');
+const P=(d,f,w=2.4,v)=>`<path d="${d}" fill="${dai(f)}" stroke="${v||vi(f)}" stroke-width="${so(w*DAY)}" ${NOI}/>`;
+const V=(x,y,a,b,f,w=2.4,v)=>`<ellipse cx="${so(x)}" cy="${so(y)}" rx="${a}" ry="${b}" fill="${dai(f)}" stroke="${v||vi(f)}" stroke-width="${so(w*DAY)}"/>`;
 const N=(d,c,w=2,o=1)=>`<path class="i" d="${d}" fill="none" stroke="${c}" stroke-width="${w}" ${NOI}${mo(o)}/>`;
 const M=(d,c,o=1)=>`<path class="i" d="${d}" fill="${c}"${mo(o)}/>`;
 const E=(x,y,a,b,c,o=1)=>`<ellipse class="i" cx="${so(x)}" cy="${so(y)}" rx="${so(a)}" ry="${so(b)}" fill="${c}"${mo(o)}/>`;
-const que=(d,c,w=4)=>`<path d="${d}" fill="none" stroke="${vi(c)}" stroke-width="${w+3.6}" ${NOI}/>`+N(d,c,w);
+const que=(d,c,w=4)=>`<path d="${d}" fill="none" stroke="${vi(c)}" stroke-width="${so(w+2.7)}" ${NOI}/>`+N(d,c,w);
 const G=(x,y,k,r,s)=>`<g transform="translate(${so(x)} ${so(y)})${r?` rotate(${so(r)})`:''}${k!=1?` scale(${k})`:''}">${s}</g>`;
 const vong=(n,fn)=>Array.from({length:n},(_,i)=>fn(i,i*2*Math.PI/n)).join('');
 // hoa năm cánh (mai, đào): hoa có viền để đứng riêng, bong là hoa in trên vải
@@ -55,7 +56,7 @@ const giay=(c,a,y,o)=>{const s=c.B,m=o.mg||DO,X=v=>so(a+v),Y=v=>so(y+v);
 const chan=(c,x,y0,dx,nh,o)=>{const a=so(x+dx),y=-nh,r=o.r||7,r2=o.r2||r,g=o.gau||-9,t=giay(c,a,y,o),y1=so(g+y);
  if(g<-12)return P(`M${so(x-4.4)} ${so(g-6)}L${so(a-4)} ${so(y-8)}H${so(a+4)}L${so(x+4.4)} ${so(g-6)}Z`,o.da||DA,2)+(o.tat?P(`M${so(a-4.6)} ${so(y-14)}h9.2v6h-9.2Z`,o.tat,1.8):'')+t+P(`M${so(x-r)} ${y0}H${so(x+r)}L${so(x+dx*.5+r2)} ${y1}Q${so(x+dx*.5)} ${so(y1+2)} ${so(x+dx*.5-r2)} ${y1}Z`,o.c)+(o.vien?N(`M${so(x+dx*.5-r2+1.6)} ${so(y1-2.4)}H${so(x+dx*.5+r2-1.6)}`,o.vien,1.8):'');
  return t+PH(`M${so(x-r)} ${y0}H${so(x+r)}L${so(a+r2)} ${y1}Q${a} ${so(y1+2.4)} ${so(a-r2)} ${y1}Z`,o.c,o.hoa)+(o.vien?N(`M${so(a-r2+1.6)} ${so(y1-2.6)}H${so(a+r2-1.6)}`,o.vien,1.8):'')};
-const haiChan=(c,y0,o)=>{const d=o.d||8,b=o.b||10,w=c.w;return c.B?chan(c,-3,y0,-w*b,Math.max(0,-w)*4,o)+chan(c,3,y0,w*b,Math.max(0,w)*4,o):chan(c,-d,y0,o.x1||0,Math.max(0,-w)*6+(c.f<0?o.n1||0:0),o)+chan(c,d,y0,o.x2||0,Math.max(0,w)*6+(c.f<0?o.n2||0:0),o)};
+const haiChan=(c,y0,o)=>{const d=o.d||8,b=o.b||10,w=c.w;if(c.tach){c.tach.cl=chan(c,c.B?-3:-d,y0,0,0,o);c.tach.cr=chan(c,c.B?3:d,y0,0,0,o);return''}return c.B?chan(c,-3,y0,-w*b,Math.max(0,-w)*4,o)+chan(c,3,y0,w*b,Math.max(0,w)*4,o):chan(c,-d,y0,o.x1||0,Math.max(0,-w)*6+(c.f<0?o.n1||0:0),o)+chan(c,d,y0,o.x2||0,Math.max(0,w)*6+(c.f<0?o.n2||0:0),o)};
 
 // --- khuôn mặt ---
 const NAUM='#3a1626';
@@ -76,21 +77,26 @@ const KHUON='M-35-4C-37-39 37-39 35-4C40 17 22 31 0 31C-22 31-40 17-35-4Z';
 const GAY='M-38 0C-46-50 46-50 38 0Q37 21 25 26Q0 32-25 26Q-37 21-38 0Z',GAYNGAN='M-38 0C-46-50 46-50 38 0Q37 12 27 16Q0 23-27 16Q-37 12-38 0Z';
 const dau=(c,o)=>{const x=c.x,da=o.da||DA,toc=o.toc||TOC,v=vi(da),goi=k=>o[k]?o[k](c,toc):'';let s='';
  const nhun=c.f<0?-Math.sin(c.gio*Math.PI*2)*.7:-Math.abs(c.w)*1.8;
+ const dat=v=>v&&G(o.x||0,(o.y||-98)+nhun,o.k||1,(o.r||0)*(c.L?-1:1)*(c.B?.5:1),v);
  const taiV=o.tai===0?'':V(-35+(c.B?3:0),6,6,7,da,2.1)+N(`M${-36+(c.B?3:0)} 3.4q-2.4 2.8 .4 5.4`,v,1.3,.6)+(c.B?'':V(35,6,6,7,da,2.1)+N('M36 3.4q2.4 2.8-.4 5.4',v,1.3,.6));
  if(c.L)s=taiV+(o.sau===undefined||!o.trum?P(KHUON,o.trum||da)+P(o.ngan?GAYNGAN:GAY,toc)+N('M-24-18Q-14-31 2-33','#fff',4.4,.28)+N('M-16 4Q-14 14-10 19M0 4V21M16 4Q14 14 10 19',toi(toc,.4),1.6,.45):'')+goi('truoc')+goi('sau')+goi('mu');
  else{
   s=goi('sau')+taiV+P(KHUON,da);
   s+=M('M-34 1C-36 16-20 30 0 30C20 30 36 16 34 1C31 17 18 25 0 25C-18 25-31 17-34 1Z','#e8735a',.2);
+  const nen=s;s='';
   const kc=o.kc||15.5,ma=(a,r)=>E(a,17,7*r,4.6,'#ff6f7f',.5)+N(`M${so(a-2*r)} 15.6l-1 2.6M${so(a+2*r)} 15.6l-1 2.6`,'#fff',1.4,.75);
   s+=ma(-kc-8+x,1)+ma(kc+(c.B?2:8)+x*.6,c.B?.66:1);
   [[-kc+x,1,-1],[kc*(c.B?.88:1)+x,c.B?.84:1,1]].forEach(([a,q,d],i)=>{const k=c.nham?'lim':Array.isArray(o.mat)?o.mat[i]:o.mat||'long';s+=G(0,2,1,0,MAT[k](a,q*1.06,d,o));
    const y=o.may??-11;s+=N(`M${so(a-d*5*q)} ${y}Q${so(a+d*1.5*q)} ${y-4} ${so(a+d*6.6*q)} ${y+1}`,o.mauMay||tron(toc,NAUM,.2),o.dayMay||2.3);
    if(o.gia&&!(c.B&&i))s+=N(`M${so(a+d*10.6)} 7l${d*3.4} -1.6M${so(a+d*10.6)} 10l${d*3.4} .8`,v,1.2,.7)});
   s+=E(x*1.25,11.6,1.9,1.2,'#e8806a',.75);
-  s+=MIENG[o.mieng||'cuoi'](so(x*1.12))+goi('truoc');
+  s+=MIENG[o.mieng||'cuoi'](so(x*1.12));
   if(o.kinh)s+=[[-kc+x,1],[kc*(c.B?.88:1)+x,c.B?.86:1]].map(([a,q])=>`<ellipse class="i" cx="${so(a)}" cy="5" rx="${so(11*q)}" ry="11" fill="#fff" fill-opacity=".1" stroke="${o.kinh}" stroke-width="2.4"/>`).join('')+N(`M${so(-kc+x+11)} 4q${so(kc-11)}-3 ${so(2*kc-23)} 0`,o.kinh,2.4);
-  s+=goi('rau')+goi('mu')}
- return G(o.x||0,(o.y||-98)+nhun,o.k||1,(o.r||0)*(c.L?-1:1)*(c.B?.5:1),s)};
+  const rau=goi('rau'),mai=goi('truoc'),mu=goi('mu');
+  if(c.tach){c.tach.hs=dat(nen);c.tach[c.nham?'hb':'hf']=dat(s+rau);c.tach.ht=dat(mai+mu);if(!c.nham){c.nham=1;dau(c,o);c.nham=0}return''}
+  s=nen+s+mai+rau+mu}
+ if(c.tach){c.tach.hs=dat(s);return''}
+ return dat(s)};
 // các kiểu mái
 const bongToc=(x=0)=>N(`M${-25+x}-19Q${-15+x}-31 ${1+x}-33`,'#fff',4.4,.34)+N(`M${8+x}-33.4h2`,'#fff',4,.34);
 const maiBong=(c,t)=>{if(c.L)return'';const x=c.x;return P(`M-38 9C-47-52 47-52 38 9Q32 1 31-11Q${22+x}-5 ${14+x}-16Q${7+x}-3 ${-6+x}-14Q${-16+x}-3-30-11Q-31 1-38 9Z`,t)+bongToc()};
@@ -102,7 +108,7 @@ const maiGon=(c,t)=>{if(c.L)return'';const x=c.x;return P(`M-38 2C-46-50 46-50 3
 // --- trang phục ---
 // áo thun, sơ mi, áo khoác: v vai, g gấu, a nửa vai, b nửa gấu
 const ao=(c,o)=>{const[v,g]=o.y,[a,b]=o.r,q=c.B?.9:1,A=a*q,B=b*q,d=`M${-A} ${v}Q0 ${v-5} ${A} ${v}Q${B+1.6} ${(v+g)/2} ${B} ${g}Q0 ${g+4.6} ${-B} ${g}Q${-B-1.6} ${(v+g)/2} ${-A} ${v}Z`;
- return P(d,o.c)+(o.hoa?M(d,o.hoa)+N(d,vi(o.c),2.4):'')+M(`M${-A} ${v}Q0 ${v+9} ${A} ${v}L${A+1} ${v+4}Q0 ${v+15} ${-A-1} ${v+4}Z`,toi(o.c,.5),.16)+(o.vien?N(`M${-B+2} ${g-2.6}Q0 ${g+1.8} ${B-2} ${g-2.6}`,o.vien,2.2):'')};
+ return P(d,o.c)+(o.hoa?M(d,o.hoa)+N(d,vi(o.c),1.8):'')+M(`M${-A} ${v}Q0 ${v+9} ${A} ${v}L${A+1} ${v+4}Q0 ${v+15} ${-A-1} ${v+4}Z`,toi(o.c,.5),.16)+(o.vien?N(`M${-B+2} ${g-2.6}Q0 ${g+1.8} ${B-2} ${g-2.6}`,o.vien,2.2):'')};
 // áo dài: tà trước, tà sau, xẻ tà. y=[vai,eo,gấu], r=[vai,eo,gấu]
 const aoDai=(c,o)=>{const[v,e,g]=o.y,[a,b,d]=o.r,q=c.g*3,mau=o.c,vien=o.vien||VANG,bay=c.B?-13+c.g*5:0;
  const than=`M${-a*.8} ${v}Q0 ${v-5} ${a*.85} ${v}Q${a} ${(v+e)/2} ${b*.95} ${e}L${b} ${e+5}H${-b*.9}L${-b*.9} ${e}Q${-a*.95} ${(v+e)/2} ${-a*.8} ${v}Z`;
@@ -158,7 +164,7 @@ const phuong=(x,y,k)=>hoa(x,y,5*k,'#ff5a4a',VANG)+hoa(x+9*k,y+4*k,3.6*k,'#ff7a5a
 // tỉ lệ chibi: cả người khoảng 1,5 đầu, vai ở cao 38, đầu to, tay chân ngắn mũm mĩm
 const CAO=-78,TO=1.16,mat=(c,o)=>dau(c,{y:CAO,k:TO,...o});
 const chanNgan=(c,o)=>haiChan(c,-20,{r:8,r2:8.4,d:8.4,b:7.5,...o});
-const tayTrai=(T,k)=>tay(-12,-37,...{len:[-26,-34,-35,-46],ngang:[-25,-31,-36,-34],xuong:[-24,-32,-28,-22]}[k],T),tayPhai=(T,k)=>tay(12,-37,...{len:[26,-34,35,-46],ngang:[25,-31,36,-34],xuong:[24,-32,28,-22]}[k],T);
+const TRAI={len:[-26,-34,-35,-46],ngang:[-25,-31,-36,-34],xuong:[-24,-32,-28,-22]},tayTrai=(T,k)=>{if(C.tach&&k!='xuong')C.tach.dx=tay(-12,-37,...TRAI.xuong,{...T,kieu:''});return tay(-12,-37,...TRAI[k],T)},tayPhai=(T,k)=>tay(12,-37,...{len:[26,-34,35,-46],ngang:[25,-31,36,-34],xuong:[24,-32,28,-22]}[k],T);
 const tocDai=(c,t,d=0)=>P(`M-43-84Q${-54-c.g}-46-45 ${-18+d}Q0 ${-10+d} 45 ${-18+d}Q${54-c.g}-46 43-84Z`,t)+(c.L?'':N(`M-45-56Q-46-38-41 ${-24+d}M45-56Q46-38 41 ${-24+d}`,sang(t,.3),2.4,.6));
 const tocBob=(c,t)=>c.L?'':P('M-39-6C-51 10-49 32-37 34Q-25 36-22 20H22Q25 36 37 34C49 32 51 10 39-6Z',t);
 const bimThap=(c,t,n)=>[-1,1].map(s=>G(s*41,-56,1,-s*(6+c.g*3),[0,1,2].map(i=>V(0,i*8.4,7.6-i*.7,6.4,t,2.1)+N(`M-3 ${i*8.4-1}q3 3 6 0`,sang(t,.35),1.5,.7)).join('')+P('M-3 22Q-6 32 0 36Q6 32 3 22Z',t,2)+no(0,22,.5,n))).join('');
@@ -178,8 +184,8 @@ const doiMu=(c,o)=>MU[o.mu]?MU[o.mu](c,o):o.mu=='non'?nonLa(c,o):o.mu=='dong'?kh
 // bộ nét vẽ cho hangcho.js và cho.js: svg(hàm vẽ, [x, y, rộng, cao], bề dày viền trắng nếu có, chỉ lấy viền trắng)
 const vienTrang=(s,n)=>s.replace(/<(path|ellipse|circle) class="i"[^>]*>/g,'').replace(/ fill-opacity="[^"]*"/g,'').replace(/(fill|stroke)="(?!none)[^"]*"/g,'$1="#fff"').replace(/stroke-width="([\d.]+)"/g,(_,k)=>`stroke-width="${so(+k+n)}"`);
 veVatPham.bo={P,V,N,M,E,G,que,hoa,bong,la,sao,vi,sang,toi,vong,VAT,DOCAM,HOATIET,MU,hoaVai,doiMu:(c,o)=>doiMu(c,o),
- svg:(fn,k,trang=0,chiVien=0)=>{const giu=C,def={},id='vp'+(++dem);C={id,def,f:-1,w:0,g:0,gio:0,x:0,vai:(k,n,s)=>{def[k]=`<pattern id="${id+k}" width="${n}" height="${n}" patternUnits="userSpaceOnUse">${s}</pattern>`;return`url(#${id+k})`}};const b=fn(C);C=giu;
-  return`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${k.join(' ')}" width="100%" height="100%" aria-hidden="true"><defs>${Object.values(def).join('')}</defs>${trang?vienTrang(b,trang):''}${chiVien?'':b}</svg>`}};
+ svg:(fn,k,trang=0,chiVien=0,tron9=0)=>{const giu=C,def={},id='vp'+(++dem);C={id,def,f:-1,w:0,g:0,gio:0,x:0,vai:(k,n,s)=>{def[k]=`<pattern id="${id+k}" width="${n}" height="${n}" patternUnits="userSpaceOnUse">${s}</pattern>`;return`url(#${id+k})`}};const b=fn(C);C=giu;
+  return`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${k.join(' ')}" width="100%" height="100%" aria-hidden="true"><defs>${Object.values(def).join('')}${tron9?khoi(id+'k',tron9):''}</defs>${trang?vienTrang(b,trang):''}${chiVien?'':tron9?`<g filter="url(#${id}k)">${b}</g>`:b}</svg>`}};
 // tay phải: đồ đang cầm, hoặc buông tay khi không cầm gì
 const doCam=(c,o,T)=>DOCAM[o.cam]?G(43,-48,.92,12+c.g*2,DOCAM[o.cam](c))+tayPhai(T,'len'):tayPhai(T,o.tay0=='len'?'len':'xuong');
 const NGUOI={
@@ -339,19 +345,28 @@ phucVu:c=>{const T={c:'#ffffff',r:6.4,r2:7.4,vien:DO};
 };
 
 let dem=0;
-return(o,f=-1,mat='d',nham=0,gio=0)=>{
- const id='pt'+(++dem),w=f<0?0:Math.sin(f*Math.PI/4),def={};
- const c=C={id,def,f,w,gio,nham,L:mat=='u',B:mat=='s',x:mat=='s'?8:0,g:f<0?Math.sin(gio*Math.PI*2)*.6:Math.cos(f*Math.PI/4),
+// Khối sáng tối: mép dưới bên phải sậm dần, mép trên bên trái hắt sáng, để mỗi bộ phận tròn đầy như tượng đất nặn chứ không phẳng như giấy
+const khoi=(id,n,mo=1,bong='#7a1f55')=>`<filter id="${id}" x="-15%" y="-15%" width="130%" height="130%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="${n}" result="m"/><feOffset in="m" dx="${so(-n*1.05)}" dy="${so(-n*1.35)}" result="a"/><feComposite in="SourceAlpha" in2="a" operator="out" result="b"/><feFlood flood-color="${bong}" flood-opacity="${(.5*mo).toFixed(2)}"/><feComposite in2="b" operator="in" result="toi"/><feOffset in="m" dx="${so(n*.45)}" dy="${so(n*.8)}" result="c"/><feComposite in="SourceAlpha" in2="c" operator="out" result="d"/><feFlood flood-color="#fff2cf" flood-opacity="${(.36*mo).toFixed(2)}"/><feComposite in2="d" operator="in" result="sang"/><feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="toi"/><feMergeNode in="sang"/></feMerge></filter>`;
+const boi=(o,f,mat,nham,gio,tach)=>{const id='pt'+(++dem),w=f<0?0:Math.sin(f*Math.PI/4),def={};
+ const c=C={id,def,f,w,gio,nham,tach,L:mat=='u',B:mat=='s',x:mat=='s'?8:0,g:f<0?Math.sin(gio*Math.PI*2)*.6:Math.cos(f*Math.PI/4),
   vai:(k,n,s)=>{def[k]=`<pattern id="${id+k}" width="${n}" height="${n}" patternUnits="userSpaceOnUse">${s}</pattern>`;return`url(#${id+k})`}};
- const p=NGUOI[o.ve](c,o),l=k=>p[k]||'';
+ return[c,NGUOI[o.ve](c,o),()=>Object.values(def).join('')+khoi(id+'to',6.5)+khoi(id+'vua',4.6)+khoi(id+'nho',2.6,.85)]};
+const CO={a:'vua',b:'vua',c:'vua',hs:'to',ht:'vua',h:'to'}; // độ rộng mảng sáng tối, còn lại là nhỏ
+const veHinh=(o,f=-1,mat='d',nham=0,gio=0)=>{
+ const [c,p,def]=boi(o,f,mat,nham,gio),l=k=>p[k]?`<g filter="url(#${c.id}${CO[k]||'nho'})">${p[k]}</g>`:'';
  // quay lưng: lật gương để tay cầm đúng bên, lớp trước người bị thân che
  let s=c.L?l('e')+l('d')+l('b')+l('c')+l('a')+l('h'):l('a')+l('b')+l('c')+l('d')+l('h')+l('e');
- if(c.B&&f>=0)s=`<g transform="rotate(${so((o.nga??1)+w*.8)})">${s}</g>`;
+ if(c.B&&f>=0)s=`<g transform="rotate(${so((o.nga??1)+c.w*.8)})">${s}</g>`;
  if(o.vua)s=`<g transform="translate(${o.vua[0]} 0) scale(${o.vua[1]})">${s}</g>`; // thu nhẹ cho đồ mang theo nằm gọn trong khung hình
  if(c.L)s=`<g transform="scale(-1 1)">${s}</g>`;
- // viền trắng kiểu nhãn dán: vẽ lại bóng dáng bằng màu trắng, nét dày hơn, nằm dưới cùng
- const vien=vienTrang(s,5);
- return`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-70 -175 140 180" width="560" height="720"><defs>${Object.values(def).join('')}</defs><ellipse cx="0" cy="0" rx="${o.bong||30}" ry="4.6" fill="#5a2a5a" opacity=".2"/>${vien}${s}</svg>`};
+ return`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-70 -175 140 180" width="560" height="720"><defs>${def()}<radialGradient id="${c.id}bong"><stop offset="0" stop-color="#32143a" stop-opacity=".42"/><stop offset="1" stop-color="#32143a" stop-opacity="0"/></radialGradient></defs><ellipse cx="2" cy="0" rx="${(o.bong||30)*1.25}" ry="6" fill="url(#${c.id}bong)"/>${s}</svg>`};
+// Từng bộ phận rời cho cudong.js, mỗi cái một ô, xếp lưới: a lưng/khăn/ba lô, b tà sau, cl cr hai chân, c thân, d tay trái (dx: buông),
+// e tay phải kèm đồ, hs đầu, hf mặt (hb: nhắm mắt), ht mái tóc và mũ
+const LUNG={nam:'khan',nuSinh:'dau',kySu:'dau',vy:'dau',beMy:'cung',boDoi:'balo',phuot:'balo'};
+veHinh.tach=(o,mat='d')=>{const t={},[c,p,def]=boi(o,-1,mat,0,0,t);Object.assign(t,{a:p.a,b:p.b,c:p.c,d:p.d,e:p.e});
+ return{vua:o.vua,L:c.L,kieu:{bong:o.bong,lung:LUNG[o.ve],vayTruoc:o.ve=='nhatBinh',haiTay:['coMy','nuSinh','beMy','boDoi'].includes(o.ve),chaoLuon:o.ve=='boDoi',tuDo:o.tay0==1},
+  svg:(ds,cot,w,h,x,y)=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${cot*w} ${Math.ceil(ds.length/cot)*h}" width="${cot*w}" height="${Math.ceil(ds.length/cot)*h}"><defs>${def()}<clipPath id="o9"><rect x="${-x}" y="${-y}" width="${w}" height="${h}"/></clipPath></defs>${ds.map((k,i)=>t[k]?`<g transform="translate(${i%cot*w+x} ${(i/cot|0)*h+y})"><g clip-path="url(#o9)"><g${k=='hf'||k=='hb'?'':` filter="url(#${c.id}${CO[k]||'nho'})"`}>${t[k]}</g></g></g>`:'').join('')}</svg>`}};
+return veHinh;
 })();
 
 const NHAN_VAT={

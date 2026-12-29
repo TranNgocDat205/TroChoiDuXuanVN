@@ -28,7 +28,7 @@ function purchase(id){
 function update(msg,kind=''){
  hud();save();draw();if(msg)message(msg,kind);
  // Prewarm góc đứng để món đồ xuất hiện ngay sau khi đóng túi.
- for(const f of ['d','u','s'])sprite({me:1,face:f},-1,0);
+ for(const f of ['d','u','s'])sprite({me:1,face:f});
 }
 function draw(){
  const shop=mode==='shop';ctx.textContent=shop?'Chợ Bến Thành':'Tủ đồ cá nhân';title.textContent=shop?GEAR_CATEGORIES[category]:'Túi đồ';
