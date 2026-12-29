@@ -47,9 +47,7 @@ try{effectsMode=localStorage.getItem('tet-effects')==='lite'||(localStorage.getI
 const richFX=()=>effectsMode==='full';
 // vẽ một NPC thu nhỏ, bàn chân tại (a, b), k là tỉ lệ
 function tuong(o,a,b,k,t,d=1){g.save();g.translate(a,b);g.scale(k,k);g.translate(0,-322);person(0,'',d,0,o,t+a*50);g.restore()}
-function lion(a,t,hop){const y=260-hop,m=Math.abs(Math.sin(t/220))*9;E(a+25,322,55,6,'#0004');[0,26,52,72].forEach((q,i)=>L([[a+q,y+28],[a+q+Math.sin(t/200+i)*4,318]],11,i%2?'#f2b01e':'#d3192b'));
- for(let i=5;i>0;i--){const bx=a+i*14,by=y+15+Math.sin(t/220+i)*5;C(bx,by,24-i,i%2?'#e0182d':'#ffb300')}
- for(let i=0;i<16;i++)C(a+Math.cos(i*.39)*36,y+Math.sin(i*.39)*33,8,'#fff7e0');box(a-32,y-32,64,56,24,G(0,y-32,0,y+24,'#ff3b30','#b50d1f'));[-14,14].forEach(e=>{C(a+e,y-10,11,'#ffd45c');C(a+e,y-10,7,'#fff');C(a+e+Math.sin(t/500)*2,y-9,4,'#111')});P([[a-5,y-30],[a,y-48],[a+5,y-30]],'#ffc83d');E(a,y+4,11,8,'#2bb673');box(a-24,y+11,48,7+m,6,'#3b0a0a');for(let i=-18;i<20;i+=9)P([[a+i-4,y+11],[a+i+4,y+11],[a+i,y+17]],'#fff')}
+function lion(a,t,hop){LAN.ve(a,t,hop)}
 function scene(t){
  g.fillStyle=G(0,0,W,0,'#ff9e8a','#ffc59e','#e7a6cf','#8d6cb8','#1d1a4a','#2b2560','#6cc4ee','#bfe9f7');g.fillRect(0,-900,W,1220);g.fillStyle=G(0,40,0,320,'#fff0','#fff6');g.fillRect(0,40,W,280);
  for(let i=0;i<70;i++){const a=2450+rnd(i)*1100;C(a,rnd(i+5)*130-20,1+Math.sin(t/300+i)*.6,'#fff')}
@@ -271,7 +269,7 @@ function items(t,k){const a=[];
  TREES.forEach(([px,py,c],i)=>put('t'+i,px,py,-75,160,150,170,0,()=>tree(0,c,0)));
  put('ngo',1200,260,-230,20,460,310,0,hue);
  put('bt',1260,960,-240,60,480,270,0,market);
- N.forEach((n,i)=>{const[px,py]=POS[i];a.push({y:py,x:px,d:()=>{g.save();g.translate(0,py-322);if(n.lion){lion(px+40,t,done.has(i)?Math.abs(Math.sin(t/180))*30:0);person(px-40,n.c,1,0,looks[i],t)}else person(px,n.c,x<px?-1:1,0,looks[i],t);const b=145+Math.sin(t/300)*3;C(px,b,11,done.has(i)?'#177a3c':'#e0182d');T(done.has(i)?'✓':'!',px,b+5,14,'#fff');g.restore()}})});
+ N.forEach((n,i)=>{const[px,py]=POS[i];a.push({y:py,x:px,d:()=>{g.save();g.translate(0,py-322);if(n.lion){lion(px+62,t,done.has(i)?Math.abs(Math.sin(t/300))*28:0);person(px-60,n.c,1,0,looks[i],t)}else person(px,n.c,x<px?-1:1,0,looks[i],t);const b=145+Math.sin(t/300)*3;C(px,b,11,done.has(i)?'#177a3c':'#e0182d');T(done.has(i)?'✓':'!',px,b+5,14,'#fff');g.restore()}})});
  a.push({y:TM[1],x:TM[0],d:()=>{const[px,py]=TM;R(px-9,py-120,18,120,'#6b3f22');[[-35,-140,40],[30,-150,42],[0,-175,45]].forEach(q=>oval(px+q[0],py+q[1],q[2],q[2]*.75,'#2f8a3c'));mango.forEach(m=>{if(m.off<=0)oval(px+m.a,py+m.b-320,8,11,'#ffc41f')})}});
  a.push({y:dog.y,x:dog.x,d:()=>CHO.ve(t)});
  a.push({y:hen.y,x:hen.x,d:()=>GA.vePho(t)});
@@ -363,19 +361,8 @@ frame=t=>{if(place=='city')return cityFrame(t);const dt=Math.min(34,t-last||16);
 const K='stroke="#140c0c" stroke-linejoin="round" stroke-linecap="round"';
 const sp=(d,f,w=3)=>`<path d="${d}" fill="${f}" ${K} stroke-width="${w}"/>`,sc=(x,y,r,f,w=3)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${K} stroke-width="${w}"/>`,sn=(d,c,w=2)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`;
 const svg=(vb,w,h,b)=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}" width="${w}" height="${h}">${b}</svg>`;
-function lionSVG(m){let s='<ellipse cx="25" cy="0" rx="85" ry="7" fill="#0003"/>';
- [[2,-1],[24,1],[58,-1],[82,1]].forEach(([x,d])=>{const k=(m?5:-5)*d;s+=sp(`M${x} -42h14L${x+14+k} -8h-14Z`,'#f2b01e')+sn(`M${x+3+k/2} -26h11`,'#d3192b',4)+sp(`M${x-3+k} 0q0-11 13-10t10 10Z`,'#d3192b')});
- s+=sp('M10 -92Q55 -118 98 -82Q116 -62 104 -34Q80 -46 62 -36Q40 -48 8 -40Z','#e0182d');for(let r=0;r<3;r++)for(let i=0;i<6-r;i++)s+=sp(`M${30+i*13+r*5} ${-88+r*15}q6 13 13 0`,r%2?'#ffc83d':'#ff8a1f',2);
- for(let i=0;i<8;i++)s+=sc(14+i*13,-39+(i%2)*3,7,'#fff7e0',2);s+=sp('M100 -76q28-16 18 14q-6-8-14 2Z','#ffc83d');
- for(let i=0;i<18;i++)s+=sc(-10+Math.cos(i*.349)*46,-83+Math.sin(i*.349)*43,9,i%3?'#fff7e0':'#ffc83d',2);
- s+=sp('M-52 -92Q-50 -130 -10 -132Q30 -130 32 -92Q32 -68 -10 -66Q-52 -68 -52 -92Z','#e0182d')+sp('M-18 -128L-10 -157L-1 -128Z','#ffc83d')+sc(-10,-158,6,'#ff4b6e')+sc(-10,-118,8,'#dff6ff')+sp('M-48 -116l-16-18 30 6Z','#2bb673')+sp('M28 -116l16-18-30 6Z','#2bb673');
- [-30,10].forEach(x=>{s+=sc(x,-100,14,'#ffc83d')+sc(x,-99,10,'#fff')+sc(x-2,-98,5.5,'#140c0c',1)+`<circle cx="${x}" cy="-101" r="2" fill="#fff"/>`+sp(`M${x-17} -112Q${x} -128 ${x+17} -112Q${x} -118 ${x-17} -112Z`,'#fff7e0',2)});
- s+=sp('M-24 -86Q-10 -96 4 -86Q0 -76 -10 -76Q-20 -76 -24 -86Z','#2bb673')+sp(`M-44 -74Q-10 -84 24 -74Q${16} ${-50+m*14} -10 ${-48+m*16}Q-36 ${-50+m*14} -44 -74Z`,'#5a0c10');for(let x=-36;x<20;x+=12)s+=sp(`M${x} -76l5 10 5-10Z`,'#fff',1.5);
- s+=sp(`M-34 ${-52+m*12}Q-10 ${-22+m*14} 14 ${-52+m*12}Q-10 ${-44+m*14} -34 ${-52+m*12}Z`,'#fff7e0',2);return svg('-75 -175 210 180',840,720,s)}
-const limg=[0,1].map(m=>{const i=new Image();i.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(lionSVG(m));return i});
-lion=(a,t,hop)=>{const m=limg[(t/240|0)%2];if(m.complete)g.drawImage(m,a-75,147-hop-Math.abs(Math.sin(t/240))*5,210,180)};
 // người du xuân đi dạo: [x, y, biên độ, kiểu]
-const WALK=[[520,660,240,1],[1150,680,220,3],[800,430,0,9],[300,580,90,8],[1180,800,150,6],[520,1190,160,0],[1300,460,90,7]];
+const WALK=[[520,660,240,1],[1150,680,220,3],[800,430,0,9],[300,580,90,8],[1130,1070,170,6],[520,1190,160,0],[1300,460,90,7]];
 const baseItems=items;items=(t,k)=>{const a=baseItems(t,k);WALK.forEach(([px,py,r,n],i)=>{const q=t/(4000+i*300)+i,X=px+Math.sin(q)*r,d=Math.cos(q)<0?-1:1,yy=r?py:py+Math.sin(q)*90;a.push({x:X,y:yy,d:()=>{g.save();g.translate(0,yy-322);person(X,'',d,t/90+i,{n,sc:.85},t);g.restore()}})});
  [[560,570,'#e0182d'],[980,590,'#1f6fb0'],[1450,790,'#e8890c'],[620,850,'#2f8a3c']].forEach(([px,py,c],i)=>a.push({x:px,y:py,d:()=>g.drawImage(cached('stall'+i,-60,-100,120,105,k,()=>stall(c,i)),px-60,py-100,120,105)}));return a.sort((p,q)=>p.y-q.y)};
 function stall(c,i){E(0,0,56,5,'#0004');[-48,44].forEach(a=>box(a,-74,5,74,2,'#6b3f22'));box(-50,-36,100,30,4,'#a8692f');for(let a=-46;a<48;a+=14)L([[a,-34],[a,-8]],1,'#0004');for(let j=0;j<6;j++)P([[-56+j*19,-94],[-37+j*19,-94],[-37+j*19,-72],[-46+j*19,-66],[-56+j*19,-72]],j%2?'#fff3d0':c);
@@ -623,23 +610,24 @@ const shut=btn('Đã hiểu',hideHelp);shut.style.cssText+='margin:10px';sheet.a
 addEventListener('keydown',e=>{if(help.style.display!='none'){e.stopPropagation();if(e.key=='Escape')hideHelp()}},true);
 const onLogin=btn('Hướng dẫn và giới thiệu',showHelp);onLogin.style.cssText+='width:100%;margin:8px 0 0;background:#fff;border:2px solid #c9984a';card.append(onLogin);
 who2.before(btn('Hướng dẫn',showHelp));
-if(document.fullscreenEnabled){const fs=btn('Toàn màn hình',()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{}));
+if(document.fullscreenEnabled){const fs=btn('Toàn màn hình',()=>{tuThuNho=!!document.fullscreenElement;tuThuNho?document.exitFullscreen():isPhone?goLandscape():document.documentElement.requestFullscreen().catch(()=>{})});
  document.addEventListener('fullscreenchange',()=>fs.textContent=document.fullscreenElement?'Thu nhỏ':'Toàn màn hình');homeBtn.after(fs)}
 const measure=()=>headPx=document.querySelector('header').offsetHeight;measure();setInterval(measure,500);
 const isPhone=matchMedia('(pointer: coarse)').matches&&Math.min(screen.width,screen.height)<600;
-let turned=false,typing=false;
+let turned=false,khoaHong=0,tuThuNho=false;
 card.id='card9';pc.id='cock';document.body.classList.toggle('phone',isPhone);
 document.head.append(el('style','',`.phone #card9{width:min(100%,660px)!important;display:grid;grid-template-columns:1.1fr 1fr;column-gap:14px;align-content:center;padding:10px 14px!important}.phone #card9>*{grid-column:2}.phone #card9>:nth-child(4){grid-column:1;grid-row:1/span 6;align-items:center}.phone #card9 button>div{width:100%!important}.phone #card9 svg{max-height:calc(var(--lh)*.5)}.phone #card9 input{margin:5px 0!important;padding:7px!important}.phone #card9 button{padding-top:6px;padding-bottom:6px}.phone #cock{width:min(100%,calc(var(--lh)*.8))!important}.phone canvas.mg{max-height:calc(var(--lh)*.52)!important}
-.phone.typing #card9{display:block}
 body.turned{position:fixed;left:0;top:0;margin:0;transform-origin:0 0;padding:0 env(safe-area-inset-bottom,0px) 0 env(safe-area-inset-top,0px)}`));
-function turn(){const w=innerWidth,h=innerHeight;turned=isPhone&&h>w&&!typing;const b=document.body;b.classList.toggle('turned',turned);b.classList.toggle('typing',typing&&h>w);
+// Trên điện thoại game luôn nằm ngang: máy đang để dọc thì tự xoay hình, kể cả lúc gõ chữ (khi đó dùng bàn phím trong banphim.js)
+function turn(){const w=innerWidth,h=innerHeight;turned=isPhone&&h>w;const b=document.body;b.classList.toggle('turned',turned);
  b.style.width=turned?h+'px':'';b.style.height=turned?w+'px':'';b.style.transform=turned?`translateX(${w}px) rotate(90deg)`:'';
- document.documentElement.style.setProperty('--lh',Math.min(w,h)+'px');document.documentElement.style.overflow=turned?'hidden':''}
+ document.documentElement.style.setProperty('--lh',Math.min(w,h)+'px');document.documentElement.style.overflow=turned?'hidden':'';globalThis.BANPHIM?.capNhat()}
 addEventListener('resize',turn);addEventListener('orientationchange',turn);
-input.addEventListener('focus',()=>{typing=true;turn()});input.addEventListener('blur',()=>{typing=false;setTimeout(turn,150)});
-async function goLandscape(){if(!isPhone)return;try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen();await screen.orientation.lock('landscape')}catch(e){}turn()}
+// Khóa ngang thật (Android). Ẩn bàn phím hay bấm quay lại có thể làm mất toàn màn hình và mất khóa: chạm lần sau thì khóa lại
+let dangKhoa=false;
+async function goLandscape(){if(!isPhone||dangKhoa)return;dangKhoa=true;try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen({navigationUI:'hide'});await screen.orientation.lock('landscape');khoaHong=0}catch(e){khoaHong++}dangKhoa=false;turn()}
+addEventListener('pointerup',()=>{if(turned&&!tuThuNho&&khoaHong<3)goLandscape()},true);
 go2.addEventListener('click',goLandscape);turn();
-for(const e of[pin]){e.addEventListener('focus',()=>{typing=true;turn()});e.addEventListener('blur',()=>{typing=false;setTimeout(turn,150)})}
 try{const l=sessionStorage.getItem('tet-loi');if(l){sessionStorage.removeItem('tet-loi');loi.textContent=l}
  const v=JSON.parse(sessionStorage.getItem('tet-vao'));if(v){sessionStorage.removeItem('tet-vao');gender=v.gender;mark();input.value=v.ten;pin.value=v.ma;setTimeout(enter)}}catch(e){}
 

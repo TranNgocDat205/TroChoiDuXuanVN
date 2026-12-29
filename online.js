@@ -313,8 +313,6 @@ $('chat-form').onsubmit=e=>{
  chatWaiting=true;error.textContent='';chatStatus();send({t:'pos',...here(),d:dir,f:face,w:walk||0,look:gear.equip,task:hold});send({t:'chat',scope:scopeEl.value,text});
  chatTimer=setTimeout(()=>{if(chatWaiting)chatError('Chưa nhận phản hồi, bạn có thể thử lại.')},2500)
 };
-entry.addEventListener('focus',()=>{typing=true;turn()});
-entry.addEventListener('blur',()=>{typing=false;setTimeout(turn,150)});
 overlay.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape'){e.preventDefault();hideChat()}});
 overlay.addEventListener('keyup',e=>e.stopPropagation());
 addEventListener('keydown',e=>{
