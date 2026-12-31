@@ -1,0 +1,20 @@
+/* Dùng bố cục và bảng màu giao diện gốc, không phụ thuộc vào CSS của các bản ZIP cũ. */
+.quest-window{width:min(840px,95%);max-height:92%;display:flex;flex-direction:column}
+.quest-body{padding:12px 16px 18px;overflow:auto;min-height:0;color:#593326;text-align:left}
+#quest-summary{margin-bottom:12px;font-weight:700;color:#975333}
+#quest-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:12px}
+.quest-card{background:#fff7e5;border:2px solid #eacb91;border-radius:13px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.quest-card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.quest-card-head strong{font-size:16px;color:#8b2e27}
+.quest-state{font-size:11px;font-weight:700;background:#ead4ac;color:#73492e;border-radius:8px;padding:4px 6px;white-space:nowrap}
+.quest-copy,.quest-tip{font-size:13px;line-height:1.45}
+.quest-meter{height:7px;background:#ead7b5;border-radius:9px;overflow:hidden}
+.quest-meter>div{height:100%;background:#749950;transition:width .2s}
+.quest-steps{padding:0 0 0 23px;margin:0;font-size:13px;line-height:1.65;color:#805c45}
+.quest-steps .step-done{color:#46783f;text-decoration:line-through}
+.quest-steps .step-next{color:#b32e29;font-weight:700}
+.quest-tip{background:#f5e4c5;padding:8px;border-radius:7px;margin-top:auto}
+.quest-track-label{font-size:10px;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#ffdba1}
+@media(max-height:470px){.quest-window{max-height:96%}.quest-body{padding:8px}.quest-card{gap:5px;padding:8px}.quest-card-head strong{font-size:14px}.quest-track-label{max-width:120px;font-size:9px}}
+
+#souvenir-list{margin-top:16px;display:grid;gap:6px}#souvenir-list h3{font-size:17px;color:#8b2e27;margin:5px 0}.souvenir-card{display:flex;justify-content:space-between;gap:12px;padding:9px 12px;background:#fff7e5;border:1px solid #eacb91;border-radius:8px;font-size:13px}.souvenir-card span{text-align:right;color:#805c45}

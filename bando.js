@@ -15,8 +15,21 @@ const KHU={
  'hoi-xuan':{ten:'Hội xuân',o:[46,262,236],diem:[[255,236,'Đập niêu'],[525,380,'Ném còn'],[1090,288,'Nhảy sạp'],[330,740,'Kéo co'],[905,800,'Gói bánh chưng'],[700,790,'Trùm hội']],mo:['Chơi năm trò dân gian để nhận lì xì.','Thắng đủ năm trò thì gặp ông trùm hội nhận quà lớn.']}
 };
 KHU['dan-cu']={ten:'Khu dân cư',o:[352,474,190],diem:[[800,260,'Lối về phố']],mo:['Mỗi người một căn nhà, chỉ hiện khi chủ nhà đang ở trong khu.','Đi lên đầu đường để về phố.']};
-const NOI=[['city','dan-cu'],['city','station'],['station','village'],['village','highway'],['village','cafe'],['city','stage'],['city','ngo-mon'],['city','ben-thanh'],['city','hoi-xuan']];
-const CO=()=>Object.keys(KHU).filter(k=>k!='hoi-xuan'||globalThis.HOIXUAN);
+// Thành phố, ga xe và địa danh riêng; vị trí đồng bộ với dữ liệu thế giới.
+for(const [id,c] of Object.entries(VUNG_DATA.cities)){
+ const prev=KHU[id]||{};
+ KHU[id]={...prev,ten:c.name,diem:[...Object.values(VUNG_DATA.landmarks).filter(m=>m.city===id).map(m=>[...m.door,m.name]),[...c.host,'Hướng dẫn viên'],[...c.gate,c.stationName],...(id==='city'?[[70,665,'Hội xuân'],[800,1255,'Khu dân cư']]:[])],mo:['Đến '+c.stationName+' để mua vé liên tỉnh.','Bấm E trước cửa địa danh; gặp hướng dẫn viên nhận nhiệm vụ (J).']};
+}
+for(const [id,l] of Object.entries(VUNG_DATA.landmarks)){
+ const prev=KHU[id]||{};
+ KHU[id]={...prev,ten:l.name,diem:[...(prev.diem||[[600,825,'Lối ra']]),[...l.target,'Hoạt động chính']],mo:[l.desc,'Thực hiện hoạt động chính để ghi dấu nhiệm vụ.']};
+}
+for(const [id,st] of Object.entries(VUNG_DATA.stations)){
+ KHU[id]={ten:st.name,diem:[ [...VUNG_DATA.terminal.counter,'Quầy vé'],...VUNG_DATA.destinations(st.city).map((to,i)=>[...VUNG_DATA.terminal.bays[i],VUNG_DATA.cities[to].name]),[...VUNG_DATA.terminal.exit,'Về thành phố'],...(id==='station'?[[...VUNG_DATA.terminal.village,'Xe về quê'],[785,640,'Đua xe máy']]:[])],mo:['Mua vé tại quầy, sau đó lên đúng xe.','Có thể hoàn vé chưa dùng tại quầy.']};
+}
+const CO=()=>[...Object.keys(VUNG_DATA.cities),...Object.keys(VUNG_DATA.stations),'hoi-xuan','dan-cu','village','highway','cafe'];
+const NOI=[...Object.entries(VUNG_DATA.cities).map(([id,c])=>[id,c.station]),['city','dan-cu'],['city','hoi-xuan'],['station','village'],['village','highway'],['village','cafe'],['station','station-hue'],['station-hue','station-hoi-an'],['station-hoi-an','station-ha-noi']];
+CO().forEach((p,i)=>KHU[p].o=[42+(i%4)*240,20+Math.floor(i/4)*158,154]);
 const MAU=['#1f7a8c','#7b3fa0','#2f7d32','#c2570c','#1d4fa8','#a31d6b','#5b6b12','#6d4326'],mauCua=id=>MAU[(id*5+3)%MAU.length];
 const co=p=>{const giu=place;place=p;try{return p=='city'?[MW,MH]:dim()}finally{place=giu}};
 
@@ -71,11 +84,11 @@ function xepO(w,h){if(xem=='all'){const k=Math.min(w/976,h/656),dx=(w-960*k)/2,d
 function tranhNen(w,h,r){const c=document.createElement('canvas');c.width=w*r;c.height=h*r;q=c.getContext('2d');q.scale(r,r);giay(w,h);o=xepO(w,h);
  const kh=(p,cao)=>{q.save();q.shadowColor='#4a1d1280';q.shadowBlur=8;q.shadowOffsetY=3;hop(p.a-4,p.b-4,p.w+8,p.h+8,9,'#8c1f24');q.restore();hop(p.a-2,p.b-2,p.w+4,p.h+4,7,'#e2b55c');q.save();q.beginPath();q.roundRect(p.a,p.b,p.w,p.h,6);q.clip();const m=anh[p.p];if(m)q.drawImage(m,p.a,p.b,p.w,p.h);else{q.fillStyle='#e7d3a2';q.fillRect(p.a,p.b,p.w,p.h)}q.restore()};
  if(xem=='all'){const z=o[0].z,X=a=>(w-960*z)/2+a*z,Yy=b=>(h-640*z)/2+b*z,tam=p=>{const c=o.find(i=>i.p==p);return c&&[c.a+c.w/2,c.b+c.h/2]};
-  for(const [a,b,k] of [[70,90,1],[230,150,.7],[690,585,.8],[300,560,.65],[850,560,.9]])may(X(a),Yy(b),k*z,'#b9853f70');
+  
   song(X(40),h-Math.min(40,30*z),Math.ceil(w*.42/30),'#3f7f8a66');
   for(const [a,b] of NOI){const m=tam(a),n=tam(b);if(!m||!n)continue;const g0=[(m[0]+n[0])/2+(n[1]-m[1])*.08,(m[1]+n[1])/2-(n[0]-m[0])*.08];const pts=[];for(let i=0;i<=20;i++){const u=i/20;pts.push([0,1].map(j=>(1-u)**2*m[j]+2*u*(1-u)*g0[j]+u*u*n[j]))}net(pts,9*z,'#fff3d2');net(pts,3.2*z,'#a3282c',[9*z,8*z])}
   o.forEach(p=>kh(p));o.forEach(p=>bien(KHU[p.p].ten,p.a+p.w/2,p.b+p.h+7*z,Math.max(9,13*z)));
-  trong(X(318),Yy(104),28*z);q.save();q.translate(X(160),Yy(200));chu('Du xuân Việt Nam',0,0,31*z,'#9c2529',"'Dancing Script',cursive");net([[-92*z,12*z],[92*z,12*z]],1.6,'#c08a3c');q.restore()}
+  }
  else{const p=o[0];kh(p);const z=Math.max(10,Math.min(14,p.w/52));KHU[xem].diem.filter(d=>d[2]!='Hội xuân'||KHU['hoi-xuan']&&globalThis.HOIXUAN).forEach(([a,b,t])=>bien(t,Math.max(p.a+p.w*.07,Math.min(p.a+p.w*.93,p.a+a*p.k)),p.b+b*p.k,z,'#6d3a22e8'))}
  vien(w,h);return c}
 function sao(a,b,r,c){q.fillStyle=c;q.beginPath();for(let i=0;i<10;i++){const u=i*Math.PI/5-Math.PI/2,z=i%2?r*.42:r;q[i?'lineTo':'moveTo'](a+Math.cos(u)*z,b+Math.sin(u)*z)}q.fill()}
@@ -97,8 +110,8 @@ function ve(t){if(lop.hidden)return raf2=0;raf2=requestAnimationFrame(ve);const 
  const ds=[...nguoi,toi()],e=1-Math.exp(-dt/140),dem={};ds.forEach(n=>dem[n.p]=(dem[n.p]||0)+1);
  if(!nguoi.some(n=>n.id==chon))chon=null;
  // người trong phố chưa trò chuyện thì còn dấu "!"
- if(xem=='city')POS.forEach((p,i)=>{if(done.has(i))return;const a=o[0].a+p[0]*o[0].k,b=o[0].b+p[1]*o[0].k-Math.abs(Math.sin(t/420+i))*3;tron(a,b,8,'#8c1f24');tron(a,b,6.6,'#ffc83d');chu('!',a,b+4.4,12,'#8c1f24')});
- for(const n of ds){const c=o.find(i=>i.p==n.p);if(!c)continue;const m=thu.get(n.id);let u=m;if(!m||m.p!=n.p)thu.set(n.id,u={p:n.p,x:n.x,y:n.y});u.x+=(n.x-u.x)*e;u.y+=(n.y-u.y)*e;
+ if(xem=='city')POS.forEach((p,i)=>{if(done.has(i)||[2,3,4].includes(i))return;const a=o[0].a+p[0]*o[0].k,b=o[0].b+p[1]*o[0].k-Math.abs(Math.sin(t/420+i))*3;tron(a,b,8,'#8c1f24');tron(a,b,6.6,'#ffc83d');chu('!',a,b+4.4,12,'#8c1f24')});
+ for(const n of ds){const l=xem==='all'?VUNG_DATA.landmarks[n.p]:null,p=l?l.city:n.p,px=l?l.door[0]:n.x,py=l?l.door[1]:n.y;const c=o.find(i=>i.p===p);if(!c)continue;const m=thu.get(n.id);let u=m;if(!m||m.p!=p)thu.set(n.id,u={p,x:px,y:py});u.x+=(px-u.x)*e;u.y+=(py-u.y)*e;
   const kep=(v,a,b)=>Math.max(a,Math.min(b,v));
   cham(n,kep(c.a+u.x*c.k,c.a+7,c.a+c.w-7),kep(c.b+u.y*c.k,c.b+7,c.b+c.h-7),xem=='all'?Math.max(.62,c.z*.85):1,t,xem!='all'||n.toi||n.id==chon||dem[n.p]<=3)}
  bang(ds)}
@@ -108,7 +121,9 @@ function bang(ds){const net0=!!window.duPresence?.connected,key=JSON.stringify([
  for(const n of [ds[ds.length-1],...ds.slice(0,-1).sort((a,b)=>(b.p==place)-(a.p==place)||a.id-b.id)]){const b=make('button','map-player');b.type='button';b.setAttribute('role','listitem');const d=make('i',n.toi?'cham-toi':'',n.toi?'★':'');d.style.background=n.mau;const s=make('span');s.append(make('b','',n.toi?n.ten+' (bạn)':n.ten),make('small','',n.nha||KHU[n.p]?.ten||'Du xuân'));b.append(d,s);b.setAttribute('aria-pressed',!n.toi&&chon==n.id);
   b.onclick=()=>{chon=n.toi?null:n.id;if(KHU[n.p])xem=n.p};box.append(b)}
  if(ds.length==1)box.append(make('p','map-empty',net0?'Chưa có ai khác đang online.':'Chưa kết nối máy chủ nên chỉ thấy vị trí của bạn.'));
- const g0=$('map-objectives');g0.replaceChildren();(xem=='all'?['Bấm vào một khu để xem gần, bấm vào tên người chơi để tìm chỗ họ đứng.']:KHU[xem].mo).forEach(l=>g0.append(make('p','map-tip',l)))}
+ const g0=$('map-objectives');g0.replaceChildren();(xem=='all'?['Bấm vào một khu để xem gần, bấm vào tên người chơi để tìm chỗ họ đứng.','Cả bốn bến xe đều bán vé đến ba thành phố còn lại.']:KHU[xem].mo).forEach(l=>g0.append(make('p','map-tip',l)));
+ const choices=xem==='all'?Object.keys(VUNG_DATA.cities):VUNG_DATA.cities[xem]?[VUNG_DATA.cities[xem].station,...Object.keys(VUNG_DATA.landmarks).filter(k=>VUNG_DATA.landmarks[k].city===xem)]:VUNG_DATA.landmarks[xem]?[VUNG_DATA.landmarks[xem].city]:VUNG_DATA.stations[xem]?[VUNG_DATA.stations[xem].city]:[];
+ for(const k of choices){const b=make('button','subtle-btn',KHU[k].ten);b.type='button';b.onclick=()=>{xem=k;chon=null};g0.append(b)}}
 cv2.onclick=e=>{if(xem!='all')return xem='all';const c=[...o].reverse().find(c=>e.offsetX>c.a-5&&e.offsetX<c.a+c.w+5&&e.offsetY>c.b-5&&e.offsetY<c.b+c.h+18);if(c)xem=c.p};
 function dong(){lop.hidden=true;open=false;keys.l=keys.r=keys.u=keys.d=0;$('map-btn')?.focus({preventScroll:true});$('map-btn')?.blur()}
 function mo(){if(open||next||login.style.display!=='none')return;open=true;keys.l=keys.r=keys.u=keys.d=0;v=vy=0;xem=KHU[place]?place:'all';chon=null;dsKey='';hoi=0;thu.clear();lop.hidden=false;lop.querySelector('.map-close').focus({preventScroll:true});if(!raf2)raf2=requestAnimationFrame(ve)}
