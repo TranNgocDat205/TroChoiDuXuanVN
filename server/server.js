@@ -10,6 +10,9 @@ db.exec(`CREATE TABLE IF NOT EXISTS players(id INTEGER PRIMARY KEY,token TEXT UN
 CREATE TABLE IF NOT EXISTS accounts(key TEXT PRIMARY KEY,player INTEGER UNIQUE,name TEXT,salt TEXT,pin TEXT,home TEXT);
 CREATE TABLE IF NOT EXISTS games(id INTEGER PRIMARY KEY,room TEXT,players TEXT,winner INTEGER,at TEXT DEFAULT CURRENT_TIMESTAMP)`);
 try{db.exec('ALTER TABLE accounts ADD COLUMN nick TEXT')}catch(e){} // tên nhân vật, thêm cho cả dữ liệu cũ
+// DATABASE_URL trỏ tới Postgres thì tài khoản còn nguyên khi máy chủ khởi động lại (kho.js)
+let pool=null;if(process.env.DATABASE_URL){pool=new (require('pg').Pool)({connectionString:process.env.DATABASE_URL,max:3,connectionTimeoutMillis:10000});pool.on('error',e=>console.error('[KHO]',e.message))}
+const kho=require('./kho.js')(db,pool),luuKho=()=>kho.luu().catch(e=>console.error('[KHO] chưa lưu được:',e.message));
 const q=s=>db.prepare(s),hash=t=>crypto.createHash('sha256').update(t).digest('hex');
 const money=id=>q('SELECT money FROM players WHERE id=?').get(id).money;
 const addMoney=(id,n)=>q('UPDATE players SET money=money+? WHERE id=?').run(n,id);
@@ -149,7 +152,7 @@ function dangNhap(name,pin,token,dangKy,nick){
  if(!/^\d{6}$/.test(pin))return{loi:'Mật khẩu phải đủ 6 chữ số.'};
  const key=khoaTen(name),a=q('SELECT * FROM accounts WHERE key=?').get(key),s=sai.get(key);
  if(dangKy&&a)return{loi:'Trùng tên: tài khoản này đã có người đăng ký. Hãy chọn tên khác.'};
- if(!dangKy&&!a)return{loi:'Chưa có tài khoản này. Hãy chọn Đăng ký.'};
+ if(!dangKy&&!a)return{loi:'Chưa có tài khoản này. Hãy chọn Đăng ký.',ma:'chua-co'};
  if(a){if(s&&s.n>=5&&Date.now()-s.at<60000)return{loi:'Sai quá nhiều lần, đợi 1 phút rồi thử lại.'};
   if(maHoa(pin,a.salt)!==a.pin){sai.set(key,{n:s&&Date.now()-s.at<60000?s.n+1:1,at:Date.now()});return{loi:'Sai mật khẩu.'}}
   sai.delete(key);
@@ -257,14 +260,18 @@ function handle(c,m){
  if(m.t=='pass'&&g.table)pass(r)}
 
 const vao=ws=>{
- let c=null,count=0;const reset=setInterval(()=>count=0,1000);
+ let c=null,count=0,dangVao=false;const reset=setInterval(()=>count=0,1000);
  ws.on('message',(raw,nhiPhan)=>{try{
   if(++count>120)return;if(nhiPhan)return c&&clients.get(c.id)===c&&chuyenTieng(c,raw);const m=JSON.parse(raw);
   if(c){if(clients.get(c.id)===c)return handle(c,m);return;}
-  if(m.t!='hello')return;
+  if(m.t!='hello'||dangVao)return;dangVao=true;
+  moCua(m).catch(e=>{console.error('[VÀO]',e.message);ws.close(1013)}); // 1013: trình duyệt tự thử lại sau 2 giây
+ }catch(e){console.error(e.message)}});
+ async function moCua(m){
+  if(kho.co){await kho.tim(khoaTen(String(m.name||'Bạn').trim().slice(0,16)||'Bạn'));if(ws.readyState!=1)return}
   let token=String(m.token||''),p=token&&q('SELECT * FROM players WHERE token=?').get(hash(token));
   let name=String(m.name||'Bạn').trim().slice(0,16)||'Bạn',home=null;const acc=m.pin!=null;
-  if(acc){const r=dangNhap(name,String(m.pin),token,m.register===true,tenNhanVat(m.nick));if(r.loi){ws.send(JSON.stringify({t:'login_err',msg:r.loi}));return ws.close(4001)}
+  if(acc){const r=dangNhap(name,String(m.pin),token,m.register===true,tenNhanVat(m.nick));if(r.loi){ws.send(JSON.stringify({t:'login_err',msg:r.loi,ma:r.ma}));return ws.close(4001)}
    p=r.p;token=r.token;name=r.nick;try{home=JSON.parse(r.home)}catch(e){}q('UPDATE players SET name=? WHERE id=?').run(name,p.id)}
   else if(q('SELECT 1 FROM accounts WHERE key=?').get(khoaTen(name)))return ws.close(4001); // khách không được mượn tên đã đăng ký
   else if(!p){token=crypto.randomUUID();q('INSERT INTO players(token,name) VALUES(?,?)').run(hash(token),name);p=q('SELECT * FROM players WHERE token=?').get(hash(token))}
@@ -273,7 +280,7 @@ const vao=ws=>{
   clients.set(p.id,c={v2:m.v>=2?new Map():null,id:p.id,acc,sid:crypto.randomUUID().slice(0,8),mic:false,ws,name,gender:m.gender=='nam'?'nam':'nu',pos:null});
   send(c,{t:'me',name,home,id:p.id,token,money:p.money,ice:ICE,thoai:2});
   const r=roomOf(p.id);if(r){r.names[p.id]=name;show(r)}
- }catch(e){console.error(e.message)}});
+  if(acc&&m.register===true)luuKho()}
  // không có dòng này thì một gói tin hỏng hoặc quá cỡ từ một người chơi làm sập cả server
  ws.on('error',e=>console.error('[ws]',e.message));
  // giữ kết nối và phát hiện máy đã mất mạng
@@ -300,6 +307,10 @@ setInterval(()=>{capNhatKhu();const all=[...clients.values()].filter(c=>c.pos);
 // ghi lỗi vào Logs của Render thay vì tắt server giữa ván
 process.on('uncaughtException',e=>console.error('[LỖI]',e));
 process.on('unhandledRejection',e=>console.error('[LỖI]',e));
+if(kho.co){kho.luu().then(()=>console.log('Kho tài khoản: đã nối Postgres'),e=>console.error('[KHO] không nối được:',e.message));let dangLuu=false;setInterval(()=>{if(!dangLuu){dangLuu=true;luuKho().finally(()=>dangLuu=false)}},3000); // lượt trước chưa xong thì bỏ lượt này
+ // Render gửi SIGTERM trước khi tắt: lưu nốt rồi mới thoát
+ for(const s of ['SIGTERM','SIGINT'])process.once(s,async()=>{await Promise.race([luuKho(),new Promise(r=>setTimeout(r,8000))]);process.exit(0)})}
+else if(process.env.RENDER&&!process.env.DB)console.warn('CẢNH BÁO: chưa có DATABASE_URL, tài khoản người chơi sẽ mất khi máy chủ khởi động lại');
 const CONG=+process.env.PORT||3000,CONG_S=process.env.HTTPS_PORT!=null?+process.env.HTTPS_PORT:CONG+443; // HTTPS_PORT=0 để tắt
 server.listen(CONG,()=>console.log('Mở http://localhost:'+CONG));
 // Bản https cho máy khác trong mạng dùng được mic. Host có sẵn https (Render, Railway) thì không cần tới, lỗi ở đây không làm hỏng game

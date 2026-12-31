@@ -25,7 +25,7 @@ Mic khi đi dạo: nút "Mic: tắt/bật" trên thanh trên cùng, dùng đư�
 
 Người chơi khác đi mượt: mỗi máy gửi vị trí khoảng 10 lần/giây kèm giờ của máy mình, `muot.js` vẽ lại đường đi trễ khoảng 0,13 đến 0,6 giây tùy mạng để bù lúc tin tới không đều. Tên, đồ, mic chỉ gửi khi thay đổi. Sau khi cập nhật máy chủ, mọi người tải lại trang để dùng bản mới; trang chưa tải lại vẫn chơi chung được.
 
-Tài khoản: lần đầu chọn **Đăng ký**, đặt tên đăng nhập, mật khẩu 6 số và tên nhân vật (tên hiện trong game). Lần sau chọn **Đăng nhập**; ô tên nhân vật để trống thì giữ tên cũ. Mỗi tài khoản chỉ chơi trên một máy cùng lúc. Nếu máy chủ bị mất database, chọn Đăng ký lại với đúng tên và mật khẩu cũ; đồ đã mua lưu trên máy người chơi vẫn còn, tiền online thì về mức ban đầu.
+Tài khoản: lần đầu chọn **Đăng ký**, đặt tên đăng nhập, mật khẩu 6 số và tên nhân vật (tên hiện trong game). Lần sau chọn **Đăng nhập**; ô tên nhân vật để trống thì giữ tên cũ. Mỗi tài khoản chỉ chơi trên một máy cùng lúc. Nếu máy chủ bị mất database, đăng nhập lại trên máy cũ thì game tự khôi phục tài khoản; đồ đã mua lưu trên máy người chơi vẫn còn, tiền online thì về mức ban đầu. Đăng nhập trên máy khác thì phải Đăng ký lại, nên hãy khai báo `DATABASE_URL` (mục Đưa lên mạng) để không mất gì.
 
 Điện thoại luôn nằm ngang: trên Android, chạm vào game là vào toàn màn hình và khóa ngang; lỡ thoát ra thì chạm lần nữa sẽ khóa lại. iPhone không cho trang web khóa xoay, nên khi máy đang để dọc game tự xoay hình và dùng bàn phím riêng nằm ngang (gõ dấu kiểu Telex, bấm nút "Telex" để tắt). Muốn dùng bàn phím của iPhone thì tắt khóa xoay rồi cầm ngang máy.
 
@@ -36,7 +36,10 @@ Quán cafe: vào "Cafe Quê" trong làng, lại gần một trong 6 bàn rồi b
 Database là file `server/data.db` (tự tạo): bảng `players` (tên, ví online, số ván thắng) và `games` (lịch sử ván).
 
 Đưa lên mạng: cần host chạy được Node và giữ được WebSocket (Render, Railway, VPS...). GitHub Pages không chạy được server.
-Host không có ổ đĩa lưu lâu dài sẽ mất database khi khởi động lại; trỏ biến môi trường `DB` vào ổ đĩa bền.
+Host không có ổ đĩa lưu lâu dài (Render gói miễn phí) sẽ mất `data.db` mỗi lần khởi động lại hoặc deploy, người chơi phải đăng ký lại. Chọn một trong hai cách:
+
+1. Khai báo biến môi trường `DATABASE_URL` trỏ tới một Postgres, ví dụ Neon (neon.tech, có gói miễn phí): tạo project, chép chuỗi kết nối dạng `postgresql://...?sslmode=require`, vào Render > Environment > thêm `DATABASE_URL` rồi deploy lại. Bảng `du_xuan_tai_khoan` tự tạo. Logs có dòng "Kho tài khoản: đã nối Postgres" là được. Tên, mật khẩu (đã băm), tiền online, số ván thắng và đồ trong nhà đều được giữ. Chuỗi kết nối là bí mật, đừng đưa lên GitHub.
+2. Gắn ổ đĩa bền (gói trả phí) và trỏ biến môi trường `DB` vào đó.
 
 ## Chat văn bản giữa người chơi
 

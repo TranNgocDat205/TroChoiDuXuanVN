@@ -531,7 +531,7 @@ function enter(){const ten=input.value.normalize('NFC').trim().replace(/\s+/g,' 
  if(Object.hasOwn(acc,khoa)&&acc[khoa]!==bam(khoa+ma)){loi.textContent='Sai mật khẩu.';return false}
  // đổi sang tài khoản khác giữa chừng: tải lại trang để kết nối và dữ liệu không lẫn nhau
  if(taiKhoan&&taiKhoan!==khoa){save();try{sessionStorage.setItem('tet-vao',JSON.stringify({ten,ma,gender,nv:ten2,dk:dangKy}))}catch(e){}location.reload();return false}
- if(ten2)tenNV=pname=ten2;else if(taiKhoan!==khoa)pname=ten;
+ if(ten2)tenNV=pname=ten2;else if(taiKhoan!==khoa&&!(pname&&tenCu.toLocaleLowerCase('vi')===khoa))pname=ten;
  tenTK=ten;maPin=ma;loi.textContent='';pin.value=nhapLai.value='';
  try{sessionStorage.setItem('tet-form',JSON.stringify({nv:ten2,dk:dangKy}))}catch(e){}
  if(!taiKhoan){taiKhoan=khoa;SAVE_KEY='tet:'+khoa+location.search;let raw=null;try{raw=localStorage.getItem(SAVE_KEY);
