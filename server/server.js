@@ -1,6 +1,7 @@
 // Du xuân online: web tĩnh + WebSocket (gặp nhau trong game, phòng Tiến Lên 4 người) + SQLite
 const http=require('http'),fs=require('fs'),path=require('path'),vm=require('vm'),crypto=require('crypto');
 const {validLook,validTask}=require('../catalog.js');
+const VUNG_DATA=require('../vung-data.js');
 const {DatabaseSync}=require('node:sqlite'),{WebSocketServer}=require('ws');
 const ROOT=path.join(__dirname,'..'),STAKE=5000,MIN_STAKE=1000,MAX_STAKE=1000000,TURN=+process.env.TURN_MS||30000;
 // Dùng chung luật bài với bản chơi máy
@@ -8,6 +9,7 @@ const {comboOf,beats}=vm.runInNewContext(fs.readFileSync(path.join(ROOT,'tienlen
 const db=new DatabaseSync(process.env.DB||path.join(__dirname,'data.db'));
 db.exec(`CREATE TABLE IF NOT EXISTS players(id INTEGER PRIMARY KEY,token TEXT UNIQUE,name TEXT,money INTEGER NOT NULL DEFAULT 50000,wins INTEGER NOT NULL DEFAULT 0);
 CREATE TABLE IF NOT EXISTS accounts(key TEXT PRIMARY KEY,player INTEGER UNIQUE,name TEXT,salt TEXT,pin TEXT,home TEXT);
+CREATE TABLE IF NOT EXISTS quests(player INTEGER PRIMARY KEY,state TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS games(id INTEGER PRIMARY KEY,room TEXT,players TEXT,winner INTEGER,at TEXT DEFAULT CURRENT_TIMESTAMP)`);
 try{db.exec('ALTER TABLE accounts ADD COLUMN nick TEXT')}catch(e){} // tên nhân vật, thêm cho cả dữ liệu cũ
 // DATABASE_URL trỏ tới Postgres thì tài khoản còn nguyên khi máy chủ khởi động lại (kho.js)
@@ -198,8 +200,20 @@ function capNhatKhu(){
 
 // Đua xe máy ở bến xe
 const dua=require('./duaxe.js')({clients,send,ban:id=>!!roomOf(id)});
+// Sổ nhiệm vụ lưu theo player đã xác thực. Chỉ tiến một chặng tại đúng điểm ghi dấu, trả đúng NPC.
+function mission(c,m){
+ let old={};try{old=JSON.parse(q('SELECT state FROM quests WHERE player=?').get(c.id)?.state||'{}')}catch{}
+ let state=VUNG_DATA.clean(old),msg='';
+ if(m.t==='quest_action'){
+  const result=VUNG_DATA.advance(state,m.action,m.ref,c.pos);
+  state=result.state;msg=result.msg;
+  if(result.changed)q('INSERT INTO quests(player,state) VALUES(?,?) ON CONFLICT(player) DO UPDATE SET state=excluded.state').run(c.id,JSON.stringify(state));
+ }
+ return send(c,{t:'quest_state',state,msg})
+}
 function handle(c,m){
  const id=c.id,r=roomOf(id),err=msg=>send(c,{t:'err',msg});
+ if(m.t==='quest_list'||m.t==='quest_action')return mission(c,m);
  // Chat is relayed only to authenticated connected players; never trust a client-supplied sender or room.
  if(m.t=='chat'){
   const fail=msg=>send(c,{t:'chat-error',msg}),scope=m.scope;
@@ -224,7 +238,7 @@ function handle(c,m){
   if(c.name!==name){c.name=name;if(c.acc)q('UPDATE accounts SET nick=? WHERE player=?').run(name,id);q('UPDATE players SET name=? WHERE id=?').run(name,id);if(r){r.names[id]=name;show(r)}}
   c.gender=m.gender=='nam'?'nam':'nu';const table=cafeOf(id);if(table)showCafe(table);return;
  }
- if(m.t=='pos'){if(typeof m.k==='string'&&/^(city(?:\|"(?:Phúc|Lộc|Thọ|An|Khang)")?|station|stage|village|highway|hoi-xuan|dan-cu|nha:\d+|ngo-mon|ben-thanh|cafe(?:#\d+)?)$/.test(m.k)&&(!m.k.includes('#')||(m.k==='cafe#'+id&&cafeOf(id)))&&Number.isFinite(m.x)&&Number.isFinite(m.y)&&Math.abs(m.x)<5000&&Math.abs(m.y)<5000)c.pos={k:String(m.k).slice(0,40),x:m.x,y:m.y,d:m.d<0?-1:1,f:['d','u','s'].includes(m.f)?m.f:'d',w:Number.isFinite(m.w)?Math.max(0,Math.min(m.w,10000)):0,c:Number.isFinite(m.c)?m.c:Date.now(),look:validLook(m.look),task:validTask(m.task)};return}
+ if(m.t=='pos'){if(typeof m.k==='string'&&(VUNG_DATA.validMap(m.k)||/^(city(?:\|"(?:Phúc|Lộc|Thọ|An|Khang)")?|station|stage|village|highway|hoi-xuan|dan-cu|nha:\d+|ngo-mon|ben-thanh|cafe(?:#\d+)?)$/.test(m.k))&&(!m.k.includes('#')||(m.k==='cafe#'+id&&cafeOf(id)))&&Number.isFinite(m.x)&&Number.isFinite(m.y)&&Math.abs(m.x)<5000&&Math.abs(m.y)<5000)c.pos={k:String(m.k).slice(0,40),x:m.x,y:m.y,d:m.d<0?-1:1,f:['d','u','s'].includes(m.f)?m.f:'d',w:Number.isFinite(m.w)?Math.max(0,Math.min(m.w,10000)):0,c:Number.isFinite(m.c)?m.c:Date.now(),look:validLook(m.look),task:validTask(m.task)};return}
  if(String(m.t).startsWith('cafe_'))return cafe(c,m);
  if(String(m.t).startsWith('nha_'))return dancu(c,m);
  if(String(m.t).startsWith('dua_'))return dua.nhan(c,m);

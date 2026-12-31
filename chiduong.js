@@ -2,7 +2,7 @@
 (()=>{
 const BANG={
  city:[[718,212,'Bến xe|Miền Đông','u'],[1500,602,'Khu|văn nghệ','r'],[92,602,'Hội xuân','l'],[908,1246,'Khu|dân cư','d']],
- station:[[482,448,'Xe về quê',''],[560,672,'Về phố','d']],
+ station:[],
  stage:[[0,592,'Về phố','l']],
  village:[[903,470,'Chợ quê|Bầu Cua','r'],[1012,716,'Xóm dưới|Bến đò','d'],[72,1004,'Ra quốc lộ','l',22],[582,540,'Xe lên phố','']],
  'dan-cu':[[905,304,'Về phố','u']],

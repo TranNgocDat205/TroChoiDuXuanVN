@@ -3,7 +3,7 @@
 const make=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
 const action=(text,fn,cls='')=>{const b=make('button',cls,text);b.type='button';b.onclick=fn;return b};
 const areas={station:'Bến xe Miền Đông',village:'Làng quê',highway:'Quốc lộ',stage:'Sân khấu xuân',cafe:'Cafe Quê','ngo-mon':'Ngọ Môn','ben-thanh':'Chợ Bến Thành','hoi-xuan':'Hội xuân','dan-cu':'Khu dân cư',nha:'Trong nhà'};
-const locationName=()=>room?'Nhà '+room:place==='city'?(Y<650?(x<800?'Hà Nội':'Huế'):(x<800?'Hội An':'Sài Gòn')):areas[place]||'Du xuân';
+const locationName=()=>room?'Nhà '+room:(VUNG_DATA.cities[place]?.name||VUNG_DATA.landmarks[place]?.name||VUNG_DATA.stations[place]?.name||areas[place]||'Du xuân');
 const clockText=()=>String(Math.floor(hour)).padStart(2,'0')+':'+String(Math.floor((hour%1)*60)).padStart(2,'0');
 const header=document.querySelector('header'),oldButtons=[...header.querySelectorAll('button')],brand=header.querySelector('h1'),h=$('hud');
 const identity=make('div','hud-identity');brand.className='hud-brand';const sub=make('div','hud-location');sub.append(make('span','location-marker','◆'),make('span','',locationName()));sub.lastChild.id='location-value';identity.append(brand,sub);
@@ -67,7 +67,7 @@ function softLight(){
  g.drawImage(vignette,0,0,w,h)
 }
 function petals(t){
- if(!richFX()||room||isInterior()||place==='station'||place==='stage'||place==='cafe'||login.style.display!=='none')return;
+ if(!richFX()||room||isCovered()||VUNG_DATA.own(VUNG_DATA.stations,place)||place==='stage'||place==='cafe'||login.style.display!=='none')return;
  const w=cv.width,h=cv.height,q=Math.min(devicePixelRatio||1,1.5);
  for(let i=0;i<13;i++){const seed=rnd(i+51),a=(rnd(i+7)*w+t*(.009+seed*.01)*q)%w,b=(rnd(i+15)*h+t*.018*q)%h;g.globalAlpha=.24+seed*.32;E(a+Math.sin(t/1150+i)*22*q,b,3.6*q,2.1*q,i%3?'#ffacca':'#ffe17b',t/960+i);}
  g.globalAlpha=1

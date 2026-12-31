@@ -4,7 +4,7 @@
 const WIDTH=1200,HEIGHT=900,EXIT=[600,825];
 const MAPS={
  'ngo-mon':{name:'Ngọ Môn',city:[1200,305],label:'Vào Ngọ Môn'},
- 'ben-thanh':{name:'Chợ Bến Thành',city:[1260,1005],label:'Vào Chợ Bến Thành'}
+ 'ben-thanh':{name:'Chợ Bến Thành',city:VUNG_DATA.landmarks['ben-thanh'].door,label:'Vào Chợ Bến Thành'}
 };
 const palace=[
  {x:185,y:360,n:3,name:'Công chúa Nhật Bình',action:'Tìm hiểu Ngọ Môn',msg:'Chào mừng bạn đến Ngọ Môn! Đây là cổng chính phía nam của Hoàng thành Huế. Cùng ngắm màu son, mái ngói và những họa tiết cung đình ngày xuân nhé.'},
@@ -124,7 +124,7 @@ const oldBlocked=blocked;blocked=(a,b)=>{
   ||palace.some(p=>Math.hypot(a-p.x,b-p.y)<26);
 };
 function enterMap(id){go(id);room=null;x=EXIT[0];Y=780;face='u';fx=[]}
-function leaveMap(){const p=MAPS[place];go('city');[x,Y]=p.city;face='d';fx=[]}
+function leaveMap(){const l=VUNG_DATA.landmarks[place];go(l.city);[x,Y]=l.door;face='d';fx=[]}
 const oldSpot=spot;spot=()=>{
  if(isInterior()){
   if(near(...EXIT,80))return['Ra ngoài',()=>next=leaveMap];
@@ -134,15 +134,9 @@ const oldSpot=spot;spot=()=>{
   return['Đi dạo',()=>{}];
  }
  if(place=='city'&&!room)for(const [id,p] of Object.entries(MAPS)){
+  if(id==='ngo-mon')continue;
   if(near(...p.city,76))return[p.label,()=>next=()=>enterMap(id)];
  }
  return oldSpot();
-};
-const oldItems=items;items=(t,k)=>{
- const all=oldItems(t,k);
- for(const [id,p] of Object.entries(MAPS))all.push({x:p.city[0],y:p.city[1]-2,d:()=>{
-  const [a,b]=p.city;V.dan('bienvao'+id,-112,-28,224,50,()=>{V.hop(-103,-23,206,30,15,'#fff3dc',2);V.hinh('M-9 7H9L0 17Z','#fff3dc',7,17,1.8);R(-8,4,16,4,'#fff0d6');T(p.label,0,-3,15,'#c42a4a')},a,b);
- }});
- return all.sort((a,b)=>(a.y==1290?-1:a.y)-(b.y==1290?-1:b.y));
 };
 })();

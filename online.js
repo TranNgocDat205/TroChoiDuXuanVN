@@ -20,7 +20,8 @@ function connect(){
   if(m.t=='login_err'){ // máy chủ từ chối: quên tài khoản vừa ghi nhầm trên máy này rồi về màn đăng nhập
    try{const k=sessionStorage.getItem('tet-moi');if(k){const a=JSON.parse(localStorage.getItem(ACC_KEY))||{};delete a[k];localStorage.setItem(ACC_KEY,JSON.stringify(a));if(taiKhoanMoi){localStorage.removeItem(SAVE_KEY);SAVE_KEY=null}}sessionStorage.setItem('tet-loi',m.msg)}catch(e){}return location.reload()}
   if(/^(dancu|nha)/.test(m.t))return DANCU.nhan(m);
-  if(m.t=='me'){try{sessionStorage.removeItem('tet-moi')}catch(e){}DANCU.nhan(m);myId=m.id;dangKy=false;tenNV='';if(m.name){const b=dlg.querySelector('b');if(b&&b.textContent===`Chào ${pname}, Tết đến rồi!`)b.textContent=`Chào ${m.name}, Tết đến rồi!`;pname=m.name;who2.textContent=pname;try{localStorage.setItem(PROFILE_KEY,JSON.stringify({user:tenTK,name:pname,gender}))}catch{}}myMoney=m.money;window.duPresence.connected=true;biThay=false;if(m.thoai!==2)baoNhanh('Máy chủ đang chạy bản cũ nên mic có thể không nghe được. Hãy tắt máy chủ rồi chạy lại npm start.',9000);try{localStorage.setItem(KEY,m.token)}catch{};if(m.ice)ICE.iceServers=m.ice;send({t:'pos',...here(),d:dir,f:face,w:walk||0,look:gear.equip,task:hold});chatStatus()}
+  if(m.t=='me'){try{sessionStorage.removeItem('tet-moi')}catch(e){}DANCU.nhan(m);myId=m.id;dangKy=false;tenNV='';if(m.name){const b=dlg.querySelector('b');if(b&&b.textContent===`Chào ${pname}, Tết đến rồi!`)b.textContent=`Chào ${m.name}, Tết đến rồi!`;pname=m.name;who2.textContent=pname;try{localStorage.setItem(PROFILE_KEY,JSON.stringify({user:tenTK,name:pname,gender}))}catch{}}myMoney=m.money;window.duPresence.connected=true;biThay=false;if(m.thoai!==2)baoNhanh('Máy chủ đang chạy bản cũ nên mic có thể không nghe được. Hãy tắt máy chủ rồi chạy lại npm start.',9000);try{localStorage.setItem(KEY,m.token)}catch{};if(m.ice)ICE.iceServers=m.ice;send({t:'pos',...here(),d:dir,f:face,w:walk||0,look:gear.equip,task:hold});chatStatus();globalThis.VUNGMIEN?.sync()}
+  if(m.t==='quest_state')return globalThis.VUNGMIEN?.receive(m);
   if(m.t=='chat'){receiveChat(m);return}
   if(m.t=='chat-error'){chatError(m.msg);return}
   if(m.t=='room'){if(!ban?.game||!m.game||String(m.game.hand)!=String(ban.game.hand))sel.clear();ban=m;ban.at=Date.now();myMoney=m.money;note='';syncVoice();chatStatus()}
@@ -36,7 +37,7 @@ function connect(){
   if(m.t=='left'){ban=null;roiNhom();chatStatus()}
   if(m.t=='err')note=m.msg;
   if(shown)draw()};
- ws.onclose=e=>{biThay=e.code==4000;if(login.style.display=='none'){if(biThay)baoNhanh(TRUNG,9000);else if(mic)baoNhanh('Mất kết nối, mic đã tắt',4000)}window.duPresence={connected:false,count:0,near:0};others=[];duBanDo.mat();DANCU.mat();DUA.mat();ban=null;myId=null;endVoice();CAFE.left();chatError('Mất kết nối, hãy đợi kết nối lại.');note=e.code==4000?'Tài khoản đang mở ở nơi khác':'Mất kết nối, đang thử lại...';if(shown)draw();if(!daMo)duPhong=!duPhong;if(e.code!=4000)setTimeout(connect,!daMo&&duPhong?50:2000)}}
+ ws.onclose=e=>{biThay=e.code==4000;if(login.style.display=='none'){if(biThay)baoNhanh(TRUNG,9000);else if(mic)baoNhanh('Mất kết nối, mic đã tắt',4000)}window.duPresence={connected:false,count:0,near:0};others=[];duBanDo.mat();globalThis.VUNGMIEN?.disconnected();DANCU.mat();DUA.mat();ban=null;myId=null;endVoice();CAFE.left();chatError('Mất kết nối, hãy đợi kết nối lại.');note=e.code==4000?'Tài khoản đang mở ở nơi khác':'Mất kết nối, đang thử lại...';if(shown)draw();if(!daMo)duPhong=!duPhong;if(e.code!=4000)setTimeout(connect,!daMo&&duPhong?50:2000)}}
 // Hồ sơ (tên, đồ mặc, mic) chỉ gửi khi đổi; mỗi nhịp chỉ còn vị trí. Người cũ giữ nguyên đối tượng để đường đi liền mạch
 const hoSo=new Map();
 function nhanNguoi(ds){const luc=performance.now(),cu=new Map(others.map(o=>[o.id,o]));
@@ -254,7 +255,7 @@ addEventListener('keydown',e=>{if(shown&&!chatShown){e.stopPropagation();if(e.ke
 // Chat văn bản: toàn server, cùng map hoặc chỉ phòng Tiến Lên.
 // Toàn bộ tên người gửi/nội dung từ mạng dùng textContent (không chèn HTML).
 const MAIL={all:'Toàn server',map:'Cùng bản đồ',room:'Phòng bài'};
-const AREAS={city:'Thành phố',station:'Bến xe Miền Đông',village:'Làng quê',highway:'Quốc lộ',stage:'Sân khấu',cafe:'Cafe Quê','ngo-mon':'Ngọ Môn','ben-thanh':'Chợ Bến Thành','hoi-xuan':'Hội xuân','dan-cu':'Khu dân cư'};
+const AREAS={...Object.fromEntries(Object.entries(VUNG_DATA.cities).map(([k,v])=>[k,v.name])),...Object.fromEntries(Object.entries(VUNG_DATA.landmarks).map(([k,v])=>[k,v.name])),city:'Sài Gòn',station:'Bến xe Miền Đông',village:'Làng quê',highway:'Quốc lộ',stage:'Sân khấu',cafe:'Cafe Quê','ngo-mon':'Ngọ Môn','ben-thanh':'Chợ Bến Thành','hoi-xuan':'Hội xuân','dan-cu':'Khu dân cư'};
 const chatMap=k=>String(k||'').split('#')[0];
 function area(k){const [p,r]=chatMap(k).split('|');if(p.startsWith('nha:'))return 'Trong nhà';if(r){try{return 'Nhà '+JSON.parse(r)}catch{}}return AREAS[p]||'Du xuân'}
 let chatShown=false,unread=0,chatPreviousOpen=false,chatWaiting=false,chatTimer;const history=[],bubbles=new Map();

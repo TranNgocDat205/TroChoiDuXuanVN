@@ -60,8 +60,8 @@ Kiểm thử tự động chat (đã cài npm install trong server):
 
 ## Khám phá hai bản đồ mới
 
-- **Ngọ Môn – Huế:** đi đến chính giữa phía trước cổng Ngọ Môn, theo biển chỉ dẫn “Vào Ngọ Môn”, bấm E hoặc nút tương tác. Tham quan sảnh cung đình, khu trưng bày và trò chuyện với hướng dẫn viên, người giữ di tích, cô gái áo dài.
-- **Chợ Bến Thành – Sài Gòn:** đi đến chính giữa trước cổng chợ, theo biển “Vào Chợ Bến Thành”, bấm E hoặc nút tương tác. Bên trong có sáu quầy: bánh mứt, trái cây, vải áo dài, quà lưu niệm, hoa Tết và ẩm thực. Đứng phía trước quầy và bấm E để mở cửa hàng.
+- **Ngọ Môn – Huế:** đi đến chính giữa phía trước cổng Ngọ Môn, sau khi mua vé đi Huế và rời bến xe, bấm E hoặc nút tương tác. Tham quan sảnh cung đình, khu trưng bày và trò chuyện với hướng dẫn viên, người giữ di tích, cô gái áo dài.
+- **Chợ Bến Thành – Sài Gòn:** đi đến chính giữa trước cổng chợ, theo bảng tên công trình, bấm E hoặc nút tương tác. Bên trong có sáu quầy: bánh mứt, trái cây, vải áo dài, quà lưu niệm, hoa Tết và ẩm thực. Đứng phía trước quầy và bấm E để mở cửa hàng.
 - Cả hai bản đồ dùng phím WASD/phím mũi tên hoặc joystick. Đi xuống cuối bản đồ tới biển “LỐI RA”, bấm E hoặc nút tương tác để quay lại ngay trước cửa tương ứng của thành phố.
 - Bản đồ là thiết kế minh họa trò chơi, không tái hiện chính xác sơ đồ thực tế. Các quầy có cửa hàng để mua bằng lì xì trong game; vật phẩm có thể trang bị lên nhân vật.
 
@@ -112,6 +112,6 @@ Các bài kiểm thử gồm phân luồng chat, mã ngoại hình gửi qua Web
 
 ## Đua xe máy
 
-- Cổng đua nằm ở góc dưới bên phải bến xe. Có mức dễ và mức khó, đua với máy hoặc với người chơi khác, tối đa 6 xe.
+- Cổng đua nằm ở góc dưới bên phải Bến xe Miền Đông (Sài Gòn). Có mức dễ và mức khó, đua với máy hoặc với người chơi khác, tối đa 6 xe.
 - Đua với người chơi: một người tạo phòng, những người khác vào từ danh sách phòng đang chờ (phải đứng ở bến xe). Chủ phòng chọn mức, bật tắt xe tự chạy rồi bấm Xuất phát. Nút Rủ mọi người gửi lời mời tới ai đang online.
 - Đứng ở bến xe cạnh nhau thì vẫn nói chuyện bằng mic được trong lúc đua.
