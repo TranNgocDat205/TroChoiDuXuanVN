@@ -5,6 +5,7 @@ window.duPresence={connected:false,count:0,near:0};
 let ws,myId,others=[],ban=null,sel=new Set(),note='',wasOn=false,shown=false,myMoney=0,drawing=false;
 const onlineBox=el('div','position:fixed;inset:0;z-index:14;display:none;overflow:auto;text-align:center;padding:8px');onlineBox.id='online';document.body.append(onlineBox);
 const send=m=>ws&&ws.readyState==1&&ws.send(JSON.stringify(m));
+const taiKhoanCu=()=>{try{return !sessionStorage.getItem('tet-moi')}catch(e){return false}};
 function connect(){
  if(!location.protocol.startsWith('http'))return;
  // iPhone không mở được WebSocket tới máy chủ dùng chứng chỉ tự ký: lần này hỏng thì lần sau thử đường kia
@@ -14,6 +15,8 @@ function connect(){
   if(m.t=='world'){window.duPresence.count=m.count||1;window.duPresence.near=m.list.length;nhanNguoi(m.list);return}
   if(m.t=='w'){window.duPresence.count=m.n||1;window.duPresence.near=m.p.length;for(const a of m.a||[])hoSo.set(a.id,a);
    nhanNguoi(m.p.filter(p=>hoSo.has(p[0])).map(([id,x,y,d,f,w,c,v])=>({...hoSo.get(id),x,y,d,f,w,c,v:!!v,k:m.k})));return}
+  // máy chủ mất dữ liệu nhưng máy này từng vào bằng đúng tên và mật khẩu đó: tự đăng ký lại, 2 giây sau nối lại là vào được
+  if(m.t=='login_err'&&m.ma=='chua-co'&&!dangKy&&taiKhoanCu()){dangKy=true;tenNV=tenNV||pname;return baoNhanh('Máy chủ vừa khởi động lại, đang khôi phục tài khoản của bạn...',5000)}
   if(m.t=='login_err'){ // máy chủ từ chối: quên tài khoản vừa ghi nhầm trên máy này rồi về màn đăng nhập
    try{const k=sessionStorage.getItem('tet-moi');if(k){const a=JSON.parse(localStorage.getItem(ACC_KEY))||{};delete a[k];localStorage.setItem(ACC_KEY,JSON.stringify(a));if(taiKhoanMoi){localStorage.removeItem(SAVE_KEY);SAVE_KEY=null}}sessionStorage.setItem('tet-loi',m.msg)}catch(e){}return location.reload()}
   if(/^(dancu|nha)/.test(m.t))return DANCU.nhan(m);

@@ -4,8 +4,8 @@
 const LUAT_DUA=(()=>{
 const DOAN=200,SO_XE=6,TANG=1.35,TANG_LAU=1.7,NGA=1.25,kep=(v,a,b)=>v<a?a:v>b?b:v;
 const MUC={
- de:{ten:'Dễ',v:4300,dai:1000,cong:1.7,doc:900,cach:[30,40],doi:.12,vat:['coc','coc','oga','nuoc','rom','ga'],tay:[.85,.96],sot:.14,thuong:[10000,5000,2000]},
- kho:{ten:'Khó',v:5600,dai:1650,cong:3.1,doc:1700,cach:[21,29],doi:.6,vat:['coc','oga','oga','nuoc','rom','chan','ga','ga','trau','xe'],tay:[.92,1],sot:.07,thuong:[30000,15000,5000]}};
+ de:{ten:'Dễ',v:4300,dai:1000,cong:1.7,doc:900,cach:[30,40],doi:.12,vat:['coc','coc','oga','nuoc','rom','ga'],tay:[.93,1.015],sot:.07,nghi:[2.5,4],thuong:[10000,5000,2000]},
+ kho:{ten:'Khó',v:5600,dai:1650,cong:3.1,doc:1700,cach:[21,29],doi:.6,vat:['coc','oga','oga','nuoc','rom','chan','ga','ga','trau','xe'],tay:[.995,1.045],sot:.02,nghi:[.6,1.6],thuong:[30000,15000,5000]}};
 // r: nửa bề ngang; giam: tốc độ còn lại sau khi đụng; nga: đụng là ngã xe
 const VAT={coc:{ten:'cọc tiêu',r:.09,giam:.62},oga:{ten:'ổ gà',r:.15,giam:.55},nuoc:{ten:'vũng nước',r:.2,giam:.85,truot:1},rom:{ten:'đống rơm',r:.17,nga:1},
  chan:{ten:'rào chắn',r:.4,nga:1},ga:{ten:'con gà',r:.08,giam:.7,ngang:.5},trau:{ten:'con trâu',r:.24,nga:1,ngang:.3},xe:{ten:'xe tải đỗ',r:.24,nga:1},lixi:{ten:'bao lì xì',r:.15}};
@@ -51,14 +51,15 @@ function buoc(e,q,dt,t,D){
  return dung}
 
 const choDung=i=>-.8+i*.32; // chỗ xếp hàng ở vạch xuất phát
+// Mức xe tự chạy nằm ở MUC: tay = tốc độ so với tay ga tối đa của người chơi (trên 1 là nhanh hơn), sot = tỉ lệ không thấy vật cản, nghi = chờ bao lâu mới bấm tăng tốc.
 // Xe máy tự chạy thứ k, chạy trước cả ván: z[], x[]... mỗi 0,1 giây một mẫu
 function bot(D,k,cho9){
- const M=D.M,r=may(D.hat*31+k*977+5),e=xe(choDung(cho9)),toc=M.tay[0]+(M.tay[1]-M.tay[0])*((k*.37+r()*.35)%1),so={z:[],x:[],v:[],nga:[],tang:[]},bo=D.vat.map(()=>r()<M.sot),B=.05;let dich=e.x,doi=1+r()*2,nghi=4+r()*8,het=0;
+ const M=D.M,r=may(D.hat*31+k*977+5),e=xe(choDung(cho9)),toc=M.tay[0]+(M.tay[1]-M.tay[0])*((k*.37+r()*.35)%1),so={z:[],x:[],v:[],nga:[],tang:[]},bo=D.vat.map(()=>r()<M.sot),B=.05;let dich=e.x,doi=1+r()*2,nghi=M.nghi[0]+r()*M.nghi[1],het=0;
  for(let n=0;n<8000&&het<8;n++){const t=n*B;if(n%2==0){so.z.push(e.z);so.x.push(e.x);so.v.push(e.v);so.nga.push(e.nga);so.tang.push(e.tang)}
   if(e.xong)het+=B;const tam=Math.max(900,e.v*.95),chan=x=>{for(let i=e.iv;i<D.vat.length&&D.vat[i].z<e.z+tam;i++){const o=D.vat[i];if(o.loai!='lixi'&&!bo[i]&&Math.abs(x-cho(o,t+(o.z-e.z)/Math.max(e.v,900)))<o.r+.15)return true}return false};
   if((doi-=B)<0){doi=1.2+r()*2.4;dich=kep(e.x+(r()-.5)*.7,-.78,.78);const o=D.vat.slice(e.iv,e.iv+2).find(o=>o.loai=='lixi');if(o&&o.z<e.z+tam*2)dich=o.x}
   if(chan(dich)){let g9=9;for(let x=-.84;x<.9;x+=.12){const d=Math.abs(x-e.x);if(d<g9&&!chan(x)){g9=d;dich=x}}}
-  nghi-=B;const tang=nghi<0&&e.hop>0&&Math.abs(congTai(D,e.z))<M.cong*.6;if(tang)nghi=5+r()*7;
+  nghi-=B;const tang=nghi<0&&e.hop>0&&Math.abs(congTai(D,e.z))<M.cong*.6;if(tang)nghi=TANG_LAU+M.nghi[0]+r()*M.nghi[1];
   const u=Math.max(.3,e.v/M.v);buoc(e,{lai:kep((dich-e.x)*5+congTai(D,e.z)*.115*u,-1,1),toc,tang},B,t+B,D)}
  return{tg:e.xong,...so}}
 // chỗ của xe tự chạy lúc t

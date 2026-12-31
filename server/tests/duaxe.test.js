@@ -7,6 +7,9 @@ test('hàng chướng ngại vật nào cũng có chỗ lách, xe tự chạy n�
  for(const ds of hang.values())for(const t of [0,7,31]){let trong=0;for(let x=-.95;x<=.95;x+=.05)if(ds.every(o=>Math.abs(x-LUAT.cho(o,t))>o.r+.085))trong++;assert.ok(trong>=4,`${m} ${h}: ${ds.map(o=>o.loai)}`)}
  for(let k=0;k<5;k++){const b=LUAT.bot(D,k,k);assert.ok(b.tg>30&&b.tg<110,`${m} ${h} xe ${k}: ${b.tg}`)}}});
 test('mức khó dài hơn, dày vật cản hơn, xe tự chạy nhanh hơn',()=>{const a=LUAT.duong(5,'de'),b=LUAT.duong(5,'kho');assert.ok(b.dai>a.dai);assert.ok(b.vat.length/b.dai>a.vat.length/a.dai*1.2);assert.ok(b.dai/LUAT.bot(b,0,0).tg>a.dai/LUAT.bot(a,0,0).tg)});
+// người chạy không đụng gì, giữ tay ga tối đa, bấm tăng tốc ngay khi có: xe tự chạy phải bám được
+test('xe tự chạy đủ sức đua với người chơi giỏi',()=>{for(const [m,toiDa] of [['de',1.06],['kho',1.03]]){let tb=0;for(let h=1;h<=30;h++){const D=LUAT.duong(h*7919,m),e=LUAT.xe(0);e.mien=1e9;let t=0;while(!e.xong){t+=.05;LUAT.buoc(e,{lai:0,tang:t>1},.05,t,{...D,cong:D.cong.map(()=>0)})}
+ tb+=Math.min(...[0,1,2,3,4].map(k=>LUAT.bot(D,k,k).tg))/e.xong/30}assert.ok(tb<toiDa&&tb>.9,`${m}: ${tb}`)}});
 test('phòng đua: vào, rủ, xuất phát, chuyển vị trí, về đích, rời phòng',async t=>{
  const port=await new Promise(r=>{const s=net.createServer().listen(0,()=>{const p=s.address().port;s.close(()=>r(p))})}),dir=fs.mkdtempSync(path.join(os.tmpdir(),'dua-')),mo=[];
  const sv=spawn(process.execPath,['server.js'],{cwd:path.join(__dirname,'..'),env:{...process.env,PORT:port,HTTPS_PORT:0,DB:path.join(dir,'a.db'),DUA_DEM:200,DUA_CHO:600},stdio:['ignore','pipe','inherit']});await new Promise(r=>sv.stdout.once('data',r));
