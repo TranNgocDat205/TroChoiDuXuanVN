@@ -21,19 +21,18 @@ function moNha(id,du){room=null;chu=id;nhaBan=du;go('nha');x=230;Y=san()+60;face
 
 // ===== Vẽ khu dân cư =====
 let truoc=[];
-function nen(H){R(0,0,W,H,'#a9d27a');
- for(let i=0;i<350;i++){const a=rnd(i)*W,b=rnd(i+7)*H;L([[a,b],[a+3,b-6]],2,'#4a7a2a55')}
- R(0,310,W,100,'#c9855a');R(745,0,110,310,'#c9855a');for(let a=0;a<W;a+=46)for(let b=318;b<400;b+=24)box(a,b,42,20,4,'#ffffff1c');
- box(620,150,360,54,10,'#8c1f24');T('KHU DÂN CƯ',800,187,30,'#ffd45c');T('⬆ Về phố',800,285,19,'#fff');
-}
+function nen(H){const V=CANHVE;R(0,0,W,H,G(0,0,0,H,'#a8e07a','#8ad266'));V.thamCo(0,0,W,H,90,17);
+ V.duongGach([[747,-20,106,332],[-20,310,W+40,104]]);
+ for(let i=0;i<150;i++){const a=rnd(i)*W,b=30+rnd(i+7)*(H-60);if((b>290&&b<425)||(Math.abs(a-800)<190&&b<320))continue;i%3?V.coi(a,b,.75):V.bongHoa(a,b,['#ff86b0','#ffd23c','#ffffff','#b98af0'][i%4])}
+ V.hangRao(14,298,560);V.hangRao(1026,298,560);for(const d of[632,968])V.que([[d,132],[d,246]],8,V.GO);V.bienGo('KHU DÂN CƯ',800,176,372,62,31);for(const d of[632,968])V.den(d,236,1);}
 function khu(t){
  const H=cao(),k=Math.min(s*Math.min(devicePixelRatio||1,1.5),1.5);
  if(x<=-9000||g!==main)nen(H);else g.drawImage(cached('dc'+k+'|'+H,0,0,W,H,k,()=>nen(H)),0,0,W,H); // cỏ, đường, biển không đổi: vẽ một lần rồi dùng lại
  [90,400,1200,1510].forEach((a,i)=>{g.save();g.translate(a,-40);tree(0,i%2?'#ff7fae':'#ffd60a',0);g.restore()});
  truoc=[];
  if(x<=-9000)return; // bản đồ chụp cảnh: chỉ lấy đường sá
- for(const n of nha()){const ve=()=>{g.save();g.translate(n.x-95,n.y-320);house(0,'#ffe08a','',t);g.restore();
-   const ten=n.id===toi?'Nhà của tôi':'Nhà '+n.name;box(n.x-80,n.y+10,160,26,8,'#fff0d9');T(ten,n.x,n.y+28,14,'#8c1420')};
+ for(const n of nha()){const ve=()=>{const m=n.slot%5;CANHVE.dan('nhadan'+m,-140,-226,280,240,()=>{g.translate(-95,-320);house(0,CANHVE.MAUNHA[m],'Tết',CANHVE.MAUMAI[m])},n.x,n.y);
+   const ten=n.id===toi?'Nhà của tôi':'Nhà '+n.name;box(n.x-82,n.y+9,164,29,14.5,'#c98a5e');box(n.x-80,n.y+11,160,25,12.5,'#fff6e2');T(ten,n.x,n.y+28.5,14,'#8c1420')};
   n.y<=Y?ve():truoc.push(ve)}
 }
 
@@ -44,16 +43,15 @@ const san=()=>co()[1]*.68,mep=()=>headPx/tiLe(); // chân tường; mép dưới
 const doTrongNha=()=>{const h=cuaToi()?home:nhaBan;return{wall:WALLS[h?.wall]?h.wall:'Vàng ấm',at:(h?.at||[]).filter(i=>Object.hasOwn(ITEMS,i.id))}};
 function trong(t){
  const d=doTrongNha(),[w,h]=co(),s_=san(),top=mep(),cao=s_-top;
- R(0,0,w,h,WALLS[d.wall][1]);R(0,0,w,h*.68,G(0,0,0,s_,'#00000022','#ffffff18'));
- for(let a=40;a<w;a+=90)for(let b=top+30;b<s_-70;b+=80)T('✿',a+((b/80|0)%2)*45,b,15,'#ffffff30');
- R(0,s_,w,h-s_,G(0,s_,0,h,'#b8713a','#7a4020'));for(let b=s_+24,i=0;b<h;b+=26,i++){R(0,b,w,2,'#4a211055');for(let a=(i%3)*60;a<w;a+=180)R(a,b-24,2,24,'#4a211044')}
- R(0,s_-10,w,12,'#7a3a18');R(0,s_-10,w,2,'#ffd9a066');
- const dh=Math.min(200,cao*.72);box(92,s_-dh-6,100,dh+6,[10,10,0,0],'#4a2110');box(98,s_-dh,88,dh,[7,7,0,0],G(98,0,186,0,'#b5392b','#7d1f16'));for(const k of[.12,.56])box(110,s_-dh+dh*k,64,dh*.34,5,'#ffd45c22');C(172,s_-dh*.45,6,'#ffd45c');T('福',142,s_-dh*.62,26,'#ffd45c');
- const ww=Math.min(190,w*.26),wx=w/2-ww/2,wh=Math.min(130,cao*.42),wy=top+cao*.22;
- box(wx-8,wy-8,ww+16,wh+16,8,'#6b3418');box(wx,wy,ww,wh,3,G(0,wy,0,wy+wh,'#8fd4f4','#e4f7ff'));R(wx+ww/2-3,wy,6,wh,'#6b3418');R(wx,wy+wh/2-2,ww,4,'#6b3418');E(wx+ww*.22,wy+wh*.75,ww*.2,9,'#fff');box(wx-16,wy+wh+8,ww+32,9,3,'#8a4a24');
- [wx-52,wx+ww+52].forEach(a=>{box(a-16,wy-10,32,wh+20,4,'#c4101f');(a<w/2?'PHÚC':'LỘC').split('').forEach((c,i)=>T(c,a,wy+14+i*21,17,'#ffd45c'))});
- const ten=cuaToi()?'Nhà của tôi':'Nhà '+(nhaBan?.name||'bạn');box(w-260,top+14,240,38,10,'#8c1f24');T(ten,w-140,top+40,19,'#ffd45c');
- E(w/2,(s_+h)/2,w*.26,(h-s_)*.3,'#a8232c');E(w/2,(s_+h)/2,w*.23,(h-s_)*.25,'#d9a441');E(w/2,(s_+h)/2,w*.2,(h-s_)*.21,'#b5392b');
+ const V=CANHVE,ma='nhatoi'+[d.wall,w|0,h|0,top|0].join();if(ma!=nhaMa){V.quen('nhatoi');nhaMa=ma}
+ const dh=Math.min(200,cao*.72),ww=Math.min(190,w*.26),wx=w/2-ww/2,wh=Math.min(130,cao*.42),wy=top+cao*.22;
+ V.dan(ma,0,0,w,h,()=>{const m=WALLS[d.wall][1];R(0,0,w,h,G(0,0,0,s_,V.sang(m,.34),V.sang(m,.06)));for(let a=40;a<w;a+=90)for(let b=top+30;b<s_-50;b+=80)V.hoa(a+((b/80|0)%2)*45,b,5,'#ffffff48','#ffffff48',0);
+  V.sanGo(0,s_,w,h-s_);V.hop(-20,s_-16,w+40,18,6,V.GO,2.2);R(0,s_-13,w,3,'#ffffff55');
+  V.hop(88,s_-dh-8,108,dh+8,[20,20,4,4],V.GO,2.8);V.hop(98,s_-dh+2,88,dh-2,[13,13,3,3],V.DO,2.2);for(const k of[.14,.57])V.hop(110,s_-dh+dh*k,64,dh*.32,9,V.sang(V.DO,.16),1.8);V.bau(174,s_-dh*.47,6,6,V.VANG,1.8);g.save();g.translate(142,s_-dh*.7);g.rotate(.785);V.hop(-17,-17,34,34,5,V.VANG,1.8);g.restore();T('福',142,s_-dh*.7+9,25,'#d02a3a');
+  V.cuaKinh(wx-9,wy-9,ww+18,wh+18);for(const [a,q] of[[wx-46,'PHÚC'],[wx+ww+46,'LỘC']])V.cauDoi(a,wy-10,34,wh+22,q.split(''),17,22);
+  V.tham(w/2,(s_+h)/2,w*.26,(h-s_)*.3)});
+ const ten=cuaToi()?'Nhà của tôi':'Nhà '+(nhaBan?.name||'bạn');V.bienGo(ten,w-140,top+34,240,42,19);
+
  if(Y<s_+8)Y=s_+40;x=Math.min(x,w-30);
  // đồ đặt theo % của khung Bày trí: trên 68% là tường, dưới là sàn
  const rong=Math.min(w,h*4/3);truoc=[];vat=[];
@@ -62,7 +60,7 @@ function trong(t){
 }
 
 // ===== Chơi với đồ trong nhà: đứng gần rồi bấm E =====
-let vat=[],ngoi=null,loiNoi=null;const tat=new Set(),khoaDo=it=>chu+'|'+it.id+'|'+Math.round(it.x)+'|'+Math.round(it.y);
+let nhaMa='',vat=[],ngoi=null,loiNoi=null;const tat=new Set(),khoaDo=it=>chu+'|'+it.id+'|'+Math.round(it.x)+'|'+Math.round(it.y);
 const noiNha=s=>loiNoi={s,het:performance.now()+2600};
 const tung=(a,b,mau,n=26,len=false)=>{for(let i=0;i<n;i++)fx.push({x:a+(Math.random()-.5)*70,y:b+(Math.random()-.5)*50,vx:(Math.random()-.5)*.09,vy:len?-.03-Math.random()*.08:.02+Math.random()*.07,l:700+Math.random()*900,c:mau[i%mau.length]})};
 const LAM={
@@ -134,5 +132,4 @@ const spotCu=spot;spot=()=>{
  const n=nha().find(n=>Math.abs(x-n.x)<55&&Y>=n.y&&Y<n.y+55);
  if(n)return[n.id===toi||!online()?'Về nhà mình':'Vào nhà '+n.name,()=>vaoNha(n.id)];
  return['Đi dạo',()=>{}]};
-const nenPho=ground;ground=()=>{nenPho();T('⬇ Khu dân cư',800,1230,19,'#fff')};
 return{vao,ve,cao,co,nhan,khoa:()=>'nha:'+chu,mat:()=>{ds=[];if(place=='nha'&&chu!==toi){raDuong()}}}})();

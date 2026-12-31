@@ -22,55 +22,47 @@ const shops=[
 const pillars=[[110,270],[390,270],[810,270],[1090,270],[110,650],[1090,650]];
 const benches=[[440,610],[760,610]];
 const near=(a,b,r=85)=>Math.hypot(x-a,Y-b)<r;
-function sign(text,a,b,w=240){
- box(a-w/2,b-29,w,42,8,'#4e201b');box(a-w/2+4,b-25,w-8,34,5,'#962b25');T(text,a,b,19,'#ffe4a1');
-}
-function column(a,b){E(a,b,34,10,'#0003');box(a-32,b-15,64,15,3,'#c6a57d');box(a-21,b-132,42,120,6,G(a-21,0,a+21,0,'#7d241a','#bd4933','#6f211a'));box(a-27,b-138,54,16,3,'#d5a348')}
+const V=CANHVE;
+const sign=(text,a,b,w=240)=>V.bienGo(text,a,b-8,w,42,19);
+function column(a,b){V.dan('cotcung',-42,-150,84,164,()=>{V.bong(0,1,38,8);V.hop(-32,-17,64,18,8,'#cfc3d6',2.4);V.hop(-21,-134,42,120,10,V.DO,2.8);R(-13,-122,7,100,'#ffffff55');V.hop(-23,-104,46,8,4,V.VANG,1.8);V.hop(-23,-42,46,8,4,V.VANG,1.8);V.hop(-29,-142,58,17,8,V.VANG,2.4)},a,b)}
 function vase(a,b,color){g.save();g.translate(a,b-322);tree(0,color,0);g.restore()}
 function tileFloor(c1,c2){
- R(0,0,WIDTH,HEIGHT,G(0,0,0,HEIGHT,c1,'#ccb096'));
- for(let j=0;j<24;j++)for(let i=0;i<30;i++)box(i*40+1,j*40+1,38,38,2,(i+j)%2?c2:'#fff2d21a');
+ R(0,0,WIDTH,HEIGHT,V.toi(c1,.14));
+ for(let j=0;j<16;j++)for(let i=0;i<20;i++){box(i*60+1.5,j*60+1.5,57,57,9,(i+j)%2?c2:c1);box(i*60+8,j*60+6,24,3,1.5,'#ffffff50')}
 }
-function exitSign(){
- box(500,788,200,95,10,'#463324');box(512,800,176,67,8,'#d8ad59');T('LỐI RA',600,838,23,'#452213');
- P([[584,849],[616,849],[600,865]],'#452213');
-}
+function exitSign(){V.bienGo('LỐI RA',600,828,190,56,25);V.hinh('M582 866H618L600 886Z',V.VANG,866,886,2)}
 function palaceBg(){
- R(0,0,WIDTH,HEIGHT,'#784e36');tileFloor('#b87962','#d39478');
- // Viền gạch, lối giữa và nền tường gỗ son.
- box(60,215,1080,548,8,'#c8936b');for(let b=225;b<755;b+=35)for(let a=68;a<1130;a+=54)box(a+(b%2)*8,b,50,30,3,'#fff3');
- box(520,235,160,550,4,'#b5392b');R(534,235,5,550,'#e4ba79');R(661,235,5,550,'#e4ba79');
- for(let b=420;b<760;b+=90){E(600,b,40,18,'#d59a54');E(600,b,26,10,'#a52d23')}
- R(0,0,WIDTH,224,G(0,0,0,224,'#401914','#8e3024'));R(0,205,WIDTH,21,'#d7ac64');
- for(let a=65;a<WIDTH-60;a+=176){box(a,85,122,110,5,'#633124');box(a+8,95,106,90,4,'#d6a856');for(let i=0;i<5;i++)R(a+13+i*20,95,3,90,'#8a4a2a');for(let b=115;b<180;b+=20)R(a+9,b,103,3,'#8a4a2a')}
+ tileFloor('#f6c3a4','#ffd9bd');
+ // Sân gạch, thảm đỏ ở giữa và tường gỗ son
+ V.hop(56,212,1088,556,22,'#d98f6c',2.6);for(let b=0;b<15;b++)for(let a=0;a<20;a++){const q=66+a*54-(b%2)*22,u=Math.max(66,q),v=Math.min(1134,q+50);if(v-u>8){box(u,222+b*36,v-u,32,7,['#ffd2b0','#fbc7a2','#ffdcc0'][(a*2+b)%3]);box(u+6,226+b*36,(v-u)*.4,2.8,1.4,'#ffffff60')}}
+ V.hop(516,232,168,556,12,V.DO,2.8);for(const a of[528,667])R(a,236,5,548,V.VANG);for(let b=300;b<760;b+=84){V.bau(600,b,42,19,V.VANG,2);V.bau(600,b,28,11.5,'#ff6a6a',1.6);V.hoa(600,b,5,'#ffe9b0','#ff8a3d',0)}
+ R(0,0,WIDTH,224,G(0,0,0,224,'#e0606a','#f58a7a'));V.hop(-20,206,WIDTH+40,20,6,V.VANG,2.4);
+ for(let a=65;a<WIDTH-60;a+=176){V.hop(a,85,122,114,12,'#c9714a',2.4);V.hop(a+9,95,104,95,8,'#ffe6a8',1.8);for(let i=1;i<5;i++)L([[a+9+i*20.8,97],[a+9+i*20.8,188]],3.4,'#e0955f');for(let b=118;b<186;b+=23)L([[a+11,b],[a+111,b]],3.4,'#e0955f')}
  roof(22,76,1156,55,'#e6b53f');
- box(375,95,450,65,8,'#58201c');box(381,101,438,53,5,'#a22b20');T('NGỌ MÔN · HOÀNG THÀNH HUẾ',600,136,24,'#ffe5a0');
+ V.bienGo('NGỌ MÔN · HOÀNG THÀNH HUẾ',600,128,458,62,24);
  T('Khu tham quan cung đình',600,197,19,'#fff2c9');
- [75,1125].forEach(a=>{R(a,225,10,530,'#8e382b');for(let b=240;b<750;b+=60)box(a-10,b,30,22,4,'#ddb169')});
+ [70,1120].forEach(a=>{V.hop(a,226,11,536,5,V.DO,2);for(let b=240;b<750;b+=60)V.hop(a-9,b,29,22,7,V.VANG,1.8)});
  T('NGỌ MÔN',600,764,19,'#ffe4a1');exitSign();
 }
-function displayCase(a,b){
- E(a,b,86,9,'#0003');box(a-82,b-72,164,70,6,'#704429');box(a-75,b-130,150,65,6,'#bde0dc');R(a-75,b-130,150,5,'#eafff7');
- for(let i=0;i<3;i++){const x=a-45+i*45;box(x-14,b-94,28,20,5,'#bb742e');box(x-8,b-105,16,10,4,'#9b3825');C(x,b-108,6,'#d4ac54')}
- T('MÔ HÌNH CUNG ĐÌNH',a,b-22,13,'#ffe3ab');
-}
+function displayCase(a,b){V.dan('tukinh',-92,-140,184,152,()=>{V.bong(0,1,88,9);V.hop(-82,-72,164,72,12,V.GO,2.6);V.bienGo('MÔ HÌNH CUNG ĐÌNH',0,-34,148,30,12);for(let i=0;i<3;i++){const x=-46+i*46;V.hop(x-15,-94,30,21,4,'#ffe0a0',1.6);roof(x-13,-93,26,16,'#ea7350');V.bau(x,-113,3,3,V.VANG,1.2)}
+ const p=new Path2D();p.roundRect(-76,-132,152,62,10);g.fillStyle='#bfeaff66';g.fill(p);g.strokeStyle=V.vien('#7fc4e0');g.lineWidth=2.2;g.stroke(p);P([[-60,-72],[-40,-130],[-28,-130],[-48,-72]],'#ffffff60')},a,b)}
 function palaceObjects(t){
  const all=pillars.map(([a,b])=>[b,()=>column(a,b)]);
  [[155,510,'#ffd60a'],[1045,510,'#ff7fae'],[360,750,'#ff7fae'],[840,750,'#ffd60a']].forEach(([a,b,c])=>all.push([b,()=>vase(a,b,c)]));
- benches.forEach(([a,b])=>all.push([b,()=>{E(a,b,60,6,'#0003');box(a-60,b-28,120,18,4,'#7e3827');R(a-52,b-10,10,10,'#4d2a1d');R(a+42,b-10,10,10,'#4d2a1d')}]));
+ benches.forEach(([a,b])=>all.push([b,()=>{V.dan('ghebang',-66,-36,132,44,()=>{V.bong(0,1,62,6);for(const d of[-52,40])V.hop(d,-13,12,14,4,'#b9653f',2);V.hop(-61,-30,122,20,9,'#e8905f',2.4);V.loang(-50,-26,60,4)},a,b)}]));
  all.push([315,()=>displayCase(600,315)]);
  palace.forEach(p=>all.push([p.y,()=>{who(p.x,p.y,p.n,t);T(p.name,p.x,p.y-143,15,'#ffe5a0');C(p.x,p.y-166,9,'#a52d23');T('!',p.x,p.y-161,12,'#fff') }]));
  return all;
 }
 function marketBg(){
- tileFloor('#c9b79b','#e5d4b8');
- R(0,0,WIDTH,226,G(0,0,0,226,'#524f46','#e3d1a7'));R(0,210,WIDTH,16,'#a18d6d');
- for(let a=50;a<WIDTH;a+=140){box(a,94,90,92,[45,45,3,3],'#887d68');box(a+6,100,78,82,[40,40,0,0],'#c9e5ed');R(a+43,99,4,84,'#887d68');R(a+6,142,78,4,'#887d68')}
- for(let a=0;a<WIDTH;a+=200)L([[a,10],[a+100,72],[a+200,10]],6,'#81745e');
- box(380,75,440,60,8,'#fff1d2');T('CHỢ BẾN THÀNH',600,115,35,'#9a342a');T('Chợ xuân Sài Gòn',600,191,21,'#763727');
- box(480,230,240,550,6,'#ead9b7');for(let b=240;b<780;b+=48)R(485,b,230,2,'#b09c7a66');
- for(let a of [440,760]){R(a,236,6,542,'#b79c72');R(a+10,236,2,542,'#fff8')}
- T('CHỢ BẾN THÀNH',600,772,18,'#78512d');exitSign();
+ tileFloor('#ffe0b0','#fff0cf');
+ R(0,0,WIDTH,226,G(0,0,0,226,'#ffd9a0','#fff0c8'));V.hop(-20,206,WIDTH+40,20,6,'#e8a06a',2.4);
+ for(let a=0;a<WIDTH;a+=200)V.que([[a,10],[a+100,66],[a+200,10]],5,'#e8a06a');
+ for(let a=50;a<WIDTH;a+=140){V.hinh(`M${a} 190V${130}A45 40 0 0 1 ${a+90} 130V190Z`,V.GO,88,190,2.4);const p=new Path2D(`M${a+8} 183V130A37 33 0 0 1 ${a+82} 130V183Z`);g.fillStyle=G(0,96,0,184,'#8fd8fa','#f0fbff');g.fill(p);L([[a+45,98],[a+45,182]],4,V.GO);L([[a+9,142],[a+81,142]],4,V.GO)}
+ V.bienGo('CHỢ BẾN THÀNH',600,103,452,64,34);
+T('Chợ xuân Sài Gòn',600,191,21,'#763727');
+ V.loiGach(480,228,240,556,1);
+ T('CHỢ BẾN THÀNH',600,772,18,'#fff');exitSign();
 }
 // Quầy hàng: kệ sau và mặt quầy bày đúng những món đang bán, hai lớp dựng sẵn thành ảnh, người bán đứng giữa
 const KE=[-125,-91,-57,57,91,125];
@@ -149,7 +141,7 @@ const oldSpot=spot;spot=()=>{
 const oldItems=items;items=(t,k)=>{
  const all=oldItems(t,k);
  for(const [id,p] of Object.entries(MAPS))all.push({x:p.city[0],y:p.city[1]-2,d:()=>{
-  const [a,b]=p.city;box(a-102,b-22,204,28,8,'#fff0d9');T(p.label,a,b-3,15,'#8c1420');P([[a-8,b+7],[a+8,b+7],[a,b+16]],'#fff0d9');
+  const [a,b]=p.city;V.dan('bienvao'+id,-112,-28,224,50,()=>{V.hop(-103,-23,206,30,15,'#fff3dc',2);V.hinh('M-9 7H9L0 17Z','#fff3dc',7,17,1.8);R(-8,4,16,4,'#fff0d6');T(p.label,0,-3,15,'#c42a4a')},a,b);
  }});
  return all.sort((a,b)=>(a.y==1290?-1:a.y)-(b.y==1290?-1:b.y));
 };

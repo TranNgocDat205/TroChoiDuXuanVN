@@ -129,9 +129,9 @@ addEventListener('keydown',e=>{if(tl.style.display!='none'){if(e.key!='Tab'&&e.k
 
 // Vẽ chiếu bài ngoài sân quê và nút tương tác
 const villageTL=village;village=t=>{villageTL(t);if(place!='village')return;const[a,b]=MAT;
- P([[a-62,b-26],[a+62,b-26],[a+80,b+30],[a-80,b+30]],'#b3261e');P([[a-52,b-19],[a+52,b-19],[a+66,b+23],[a-66,b+23]],'#e8c673');
- for(let i=-2;i<3;i++){g.save();g.translate(a+i*17,b+2);g.rotate(i*.14);box(-9,-13,18,26,3,'#fffaf0');T(i%2?'♥':'♠',0,5,13,i%2?'#c4101f':'#140c0c');g.restore()}
+ CANHVE.dan('chieubai',-90,-32,180,74,()=>{const V=CANHVE;V.bong(0,32,88,7);V.hinh('M-62 -26H62L80 30H-80Z',V.DO,-26,30,2.4);V.hinh('M-53 -19H53L67 23H-67Z','#ffe0a0',-19,23,1.6);
+  for(let i=-2;i<3;i++){g.save();g.translate(i*17,2);g.rotate(i*.14);V.hop(-10,-14,20,28,4.5,'#ffffff',1.6);T(i%2?'♥':'♠',0,5,13,i%2?V.DO:'#5a3a6a');g.restore()}},a,b);
  who(a+100,b+24,9,t,-1);
- box(a-55,b-82,110,26,8,'#c4101f');T('TIẾN LÊN',a,b-64,15,'#ffd45c')};
+ CANHVE.dan('bientl',-66,-20,132,40,()=>CANHVE.bienGo('TIẾN LÊN',0,0,118,31,16),a,b-69)};
 const spotTL=spot;spot=()=>place=='village'&&Math.hypot(x-MAT[0],Y-MAT[1])<85?['Đánh Tiến Lên',enterMat]:spotTL();
 }

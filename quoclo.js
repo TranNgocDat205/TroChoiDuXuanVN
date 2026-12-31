@@ -4,36 +4,32 @@ NHAN_VAT.npc.vy={ve:'vy',bong:32};
 
 function hanhLy(n){ // đồ buộc sau yên, gốc toạ độ ở giữa xe, mặt đường y=0
  const day=()=>L([[-52,-72],[-30,-38]],1.5,'#333');
- if(n==0){box(-66,-58,36,24,4,'#c99a62');box(-60,-80,30,22,4,'#b9854e');L([[-48,-80],[-48,-34]],3,'#8a5a2a');day()}
- if(n==1){box(-68,-62,40,28,12,'#2456b8');box(-60,-78,28,18,8,'#d0142a');day()}
- if(n==2){L([[-48,-40],[-56,-92]],4,'#6b3f22');[[-70,-88],[-54,-104],[-40,-86],[-62,-72],[-48,-78]].forEach(([a,b],i)=>{L([[-52,-66],[a,b]],2,'#6b3f22');for(let j=0;j<5;j++)C(a+rnd(i*7+j)*14-7,b+rnd(j*3+i)*12-6,3.2,'#ff7fae')});box(-60,-46,28,14,3,'#a2391f')}
- if(n==3){E(-50,-48,20,15,'#d9b045');for(let i=-2;i<3;i++)L([[-50+i*8,-61],[-50+i*7,-36]],1,'#8a6a2a');C(-56,-64,9,'#f59a1b');C(-42,-65,9,'#f59a1b');box(-62,-34,24,14,3,'#7a4a2b')}}
+ const V=CANHVE;
+ if(n==0){V.hop(-68,-60,38,26,6,'#ffb14d',2);V.hop(-61,-81,31,22,6,'#ffd08a',2);L([[-47,-80],[-47,-35]],3,'#a8553c');day()}
+ if(n==1){V.hop(-70,-64,42,30,13,V.LAM,2);V.hop(-61,-81,29,19,8,V.DO,2);V.loang(-65,-58,14,5);day()}
+ if(n==2){V.que([[-48,-40],[-56,-92]],4,'#a8683f');V.tan([[-70,-88,14],[-54,-104,15],[-38,-86,14],[-56,-78,14]],'#ffa3c4',2);for(let i=0;i<9;i++)V.hoa(-72+rnd(i)*36,-104+rnd(i+4)*30,3,i%2?'#fff0f6':'#ff6f9f','#ffb02e',0);V.chau(-46,-32,28,16)}
+ if(n==3){V.hop(-64,-37,28,17,5,V.GO,2);V.bau(-50,-49,20,14,'#ffcf5a',2);for(const [a,b] of[[-60,-62],[-46,-65],[-52,-72]])V.bau(a,b,8,8,'#ff9a2b',1.8)}}
 function xeMay(q,t){
- const banh=a=>{C(a,-14,15,'#181818');C(a,-14,7,'#bbb');for(let i=0;i<3;i++){const r=t/60+i*2.09;L([[a,-14],[a+Math.cos(r)*7,-14+Math.sin(r)*7]],1.2,'#555')}};
+ const V=CANHVE,banh=a=>{g.save();g.translate(a,-14);g.rotate(t/60%6.283);V.dan('banhxe',-18,-18,36,36,V.banhXe);g.restore()};
  E(0,1,62,7,'#0003');hanhLy(q.do);
  if(q.sau!=null)tuong({n:q.sau,face:'s'},-18,-20,.56,t);
  tuong({n:q.lai,face:'s'},8,-18,.62,t);
  banh(-36);banh(40);
- P([[-50,-36],[4,-38],[14,-22],[30,-22],[34,-48],[44,-48],[50,-26],[38,-16],[-30,-14]],q.mau);
- box(-40,-41,44,8,4,'#222');box(10,-20,22,6,3,'#444');L([[40,-18],[32,-56]],5,'#666');L([[32,-56],[22,-58]],4,'#222');C(40,-48,5,'#fff6b0');
- L([[-44,-18],[-64,-16]],4,'#999');for(let i=0;i<3;i++){const p=(t/9+i*18+q.i*11)%50;C(-66-p,-16-p/6,2+p/12,`rgba(230,230,230,${.5-p/110})`)}}
+ V.dan('thanxe'+q.mau,-72,-70,132,66,()=>V.thanXe(q.mau));
+ for(let i=0;i<3;i++){const p=(t/9+i*18+q.i*11)%50;C(-66-p,-16-p/6,2+p/12,`rgba(230,230,230,${.5-p/110})`)}}
 
 // ba làn cùng chạy về một hướng, mỗi làn một tốc độ nên xe không đè lên nhau
 const XE=[];[[372,.09,5],[440,.12,5],[510,.16,4]].forEach(([y,v,n],lan)=>{for(let j=0;j<n;j++){const i=XE.length;
- XE.push({i,y,v,x:j*(QW+300)/n+rnd(i+4)*90,do:(j+lan)%4,lai:[4,9,3,8,6,0,10][i%7],sau:i%3==1?null:[1,7,2,5,11][i%5],mau:['#d0142a','#2456b8','#222a35','#2f8a3c','#e8890c'][i%5]})}});
+ XE.push({i,y,v,x:j*(QW+300)/n+rnd(i+4)*90,do:(j+lan)%4,lai:[4,9,3,8,6,0,10][i%7],sau:i%3==1?null:[1,7,2,5,11][i%5],mau:['#f43b47','#36aef2','#a47cf3','#35c48d','#ff9a3d'][i%5]})}});
 
 function quocLo(t){
- R(-1500,-900,4600,1140,'#bfe9f7');C(1400,90,36,'#ffe36e');
- for(let i=-4;i<9;i++)P([[i*330-60,250],[i*330+150,120+rnd(i+9)*60],[i*330+360,250]],i%2?'#6f9f7a':'#5d8f6c');
- R(-1500,240,4600,1400,'#8fc75a');
- for(let i=-20;i<60;i++){const a=i*64+rnd(i+3)*30;R(a-3,240,6,40,'#6b3f22');E(a,234,22,24,'#2f7a34')}
- R(-1500,296,4600,238,'#55555f');R(-1500,300,4600,4,'#fff');R(-1500,526,4600,4,'#fff');
- for(let a=-1500;a<3100;a+=90){R(a,404,44,4,'#fff9');R(a,472,44,4,'#fff9')}
- R(-1500,534,4600,20,'#c99a62');
- for(let i=0;i<240;i++){const a=rnd(i+31)*3000-700,b=565+rnd(i+77)*140;i%4?tuft(a,b,'#4f8a32'):flowers(a,b,['#ff7fae','#ffd60a','#fff'][i%3])}
+ const V=CANHVE;R(-1500,-900,4600,1050,'#7fd0f7');
+ for(let j=-1;j<2;j++)V.dan('quoclo',0,0,1600,580,()=>{g.save();g.translate(0,120);V.chanTroi(1600,1400);g.restore();R(0,0,1600,121,'#7fd0f7');R(0,250,1600,330,'#a8e07a');for(let i=0;i<23;i++){const a=i*70+20+rnd(i+3)*26;V.hop(a-5,248,10,42,4,'#a8683f',1.8);V.tan([[a-14,240,17],[a+13,238,17],[a,222,18]],i%3?'#5cc068':'#7fd06a',2)}
+  R(0,288,1600,252,'#8f7f9c');R(0,291,1600,244,'#7d7794');for(let i=0;i<120;i++)E(rnd(i)*1600,300+rnd(i+5)*226,3+rnd(i)*4,2,i%2?'#ffffff14':'#3a2a4a1c');R(0,300,1600,5,'#fff');R(0,524,1600,5,'#fff');for(let a=0;a<1600;a+=80)for(const b of[402,470])box(a+12,b,46,6,3,'#ffe9a8');for(let a=0;a<1600;a+=40)box(a,533,38,14,4,(a/40)%2?'#f43b47':'#fff3dc');R(0,546,1600,3,'#8f7f9c')},j*1600,0);
+ R(-1500,549,4600,1100,'#a8e07a');
+ for(let i=0;i<240;i++){const a=rnd(i+31)*3000-700,b=565+rnd(i+77)*140;khuat(a,14)||(i%4?CANHVE.coi(a,b,.8):CANHVE.dan('hoadong'+i%3,-12,-22,24,26,()=>CANHVE.bongHoa(0,0,['#ff86b0','#ffd23c','#ffffff'][i%3]),a,b))}
  // biển báo
- [[300,'QUÊ NHÀ 45 km'],[900,'CHÚC THƯỢNG LỘ BÌNH AN']].forEach(([a,s])=>{R(a-110,250,7,46,'#777');R(a+103,250,7,46,'#777');box(a-135,215,270,42,8,'#1f6fb0');T(s,a,242,17,'#fff')});
- T('Về làng',1530,570,17,'#3a1710');
+ [[300,'QUÊ NHÀ 45 km'],[900,'CHÚC THƯỢNG LỘ BÌNH AN']].forEach(([a,s])=>{V.dan('bienql'+s,-146,-32,292,90,()=>{for(const d of[-106,99])V.hop(d,0,8,54,3,'#c9c3dc',1.8);V.bienGo(s,0,-2,280,46,17,'#2f8fe0')},a,238)});
  XE.forEach(q=>{const x=((q.x+t*q.v)%(QW+300))-150;g.save();g.translate(x,q.y+Math.sin(t/80+q.i)*1.2);xeMay(q,t);g.restore()})}
 
 function beVy(t){const [a,b]=VY,nhay=Math.abs(Math.sin(t/230))*((t%4000<2200)?14:3);
@@ -47,7 +43,7 @@ let vyT=0; // thời điểm khung hình, để vẽ Vy đúng lớp trước ha
 const veQuocLo=village;village=t=>{
  if(place=='highway'){vyT=t;quocLo(t);if(VY[1]<=Y)beVy(t);if(x>=QW-35&&keys.r&&!next)next=veLang;return}
  veQuocLo(t);
- if(place=='village'){T('Ra quốc lộ',85,940,17,'#fff');if(x<=35&&keys.l&&Y>860&&Y<1010&&!next)next=raLo}};
+ if(place=='village'){if(x<=35&&keys.l&&Y>860&&Y<1010&&!next)next=raLo}};
 const raLo=()=>{go('highway');x=QW-90;Y=600;face='s';dir=-1},veLang=()=>{go('village');x=90;Y=936;face='s';dir=1};
 const truocQL=front;front=t=>{if(place!='highway')return truocQL(t);if(VY[1]>Y)beVy(vyT)};
 const chanQL=blocked;blocked=(a,b)=>place=='highway'?b<558||Math.hypot(a-VY[0],(b-VY[1])*2)<34:chanQL(a,b);

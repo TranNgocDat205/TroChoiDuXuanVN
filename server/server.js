@@ -193,6 +193,8 @@ function capNhatKhu(){
  for(const c of o_){send(c,{t:'dancu',list});const k=c.pos.k;
   if(k.startsWith('nha:')){const id=+k.slice(4);if(id!==c.id&&!trongKhu(clients.get(id)))send(c,{t:'nha_dong',id})}}}
 
+// Đua xe máy ở bến xe
+const dua=require('./duaxe.js')({clients,send,ban:id=>!!roomOf(id)});
 function handle(c,m){
  const id=c.id,r=roomOf(id),err=msg=>send(c,{t:'err',msg});
  // Chat is relayed only to authenticated connected players; never trust a client-supplied sender or room.
@@ -222,6 +224,7 @@ function handle(c,m){
  if(m.t=='pos'){if(typeof m.k==='string'&&/^(city(?:\|"(?:Phúc|Lộc|Thọ|An|Khang)")?|station|stage|village|highway|hoi-xuan|dan-cu|nha:\d+|ngo-mon|ben-thanh|cafe(?:#\d+)?)$/.test(m.k)&&(!m.k.includes('#')||(m.k==='cafe#'+id&&cafeOf(id)))&&Number.isFinite(m.x)&&Number.isFinite(m.y)&&Math.abs(m.x)<5000&&Math.abs(m.y)<5000)c.pos={k:String(m.k).slice(0,40),x:m.x,y:m.y,d:m.d<0?-1:1,f:['d','u','s'].includes(m.f)?m.f:'d',w:Number.isFinite(m.w)?Math.max(0,Math.min(m.w,10000)):0,c:Number.isFinite(m.c)?m.c:Date.now(),look:validLook(m.look),task:validTask(m.task)};return}
  if(String(m.t).startsWith('cafe_'))return cafe(c,m);
  if(String(m.t).startsWith('nha_'))return dancu(c,m);
+ if(String(m.t).startsWith('dua_'))return dua.nhan(c,m);
  if(m.t=='mic'){c.mic=!!m.on;const t=cafeOf(id);return t?showCafe(t):r&&show(r)}
  if(m.t=='vong'){const o=clients.get(m.id);if(!o||o==c||!o.mic||!gan(id,o.id))return;(o.nghe??=new Map()).set(id,Date.now()+3000);return send(o,{t:'vong'})}
  if(m.t=='rtc'){const g=cafeOf(id)?.members||r?.seats; // chỉ chuyển tín hiệu giữa người cùng bàn/phòng, hoặc đứng gần nhau khi đi dạo
@@ -266,7 +269,7 @@ const vao=ws=>{
   else if(q('SELECT 1 FROM accounts WHERE key=?').get(khoaTen(name)))return ws.close(4001); // khách không được mượn tên đã đăng ký
   else if(!p){token=crypto.randomUUID();q('INSERT INTO players(token,name) VALUES(?,?)').run(hash(token),name);p=q('SELECT * FROM players WHERE token=?').get(hash(token))}
   else q('UPDATE players SET name=? WHERE id=?').run(name,p.id);
-  clients.get(p.id)?.ws.close(4000);cafeLeave(p.id);
+  clients.get(p.id)?.ws.close(4000);cafeLeave(p.id);dua.roi(p.id);
   clients.set(p.id,c={v2:m.v>=2?new Map():null,id:p.id,acc,sid:crypto.randomUUID().slice(0,8),mic:false,ws,name,gender:m.gender=='nam'?'nam':'nu',pos:null});
   send(c,{t:'me',name,home,id:p.id,token,money:p.money,ice:ICE,thoai:2});
   const r=roomOf(p.id);if(r){r.names[p.id]=name;show(r)}
@@ -276,7 +279,7 @@ const vao=ws=>{
  // giữ kết nối và phát hiện máy đã mất mạng
  ws.song=true;ws.on('pong',()=>ws.song=true);
  const nhip=setInterval(()=>{if(!ws.song)return ws.terminate();ws.song=false;if(ws.readyState==1)ws.ping()},20000);
- ws.on('close',()=>{clearInterval(nhip);clearInterval(reset);if(c&&clients.get(c.id)==c){clients.delete(c.id);const r=roomOf(c.id);cafeLeave(c.id);leave(c.id);if(r&&rooms.has(r.code))show(r)}})};
+ ws.on('close',()=>{clearInterval(nhip);clearInterval(reset);if(c&&clients.get(c.id)==c){clients.delete(c.id);const r=roomOf(c.id);cafeLeave(c.id);dua.roi(c.id);leave(c.id);if(r&&rooms.has(r.code))show(r)}})};
 new WebSocketServer({server,maxPayload:16384}).on('connection',vao);
 const kenh=require('./kenh.js')(vao); // máy không mở được WebSocket (iPhone với chứng chỉ tự ký) thì đi đường này
 setInterval(()=>{capNhatKhu();const all=[...clients.values()].filter(c=>c.pos);

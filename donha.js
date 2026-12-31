@@ -27,5 +27,7 @@ const VE={
 const nho={};
 function anh(id){if(!nho[id]){const c=document.createElement('canvas');c.width=c.height=400;const giu=g;g=c.getContext('2d');g.scale(4,4);try{VE[id]()}finally{g=giu}nho[id]=c}return nho[id]}
 // cửa hàng, khung bày trí và trò lật hình đều dùng hình mới
-for(const id in VE)ITEMS[id][3]=`<image href="${anh(id).toDataURL()}" width="100" height="100"/>`;
+// Chỉ xuất ảnh khi có người mở ra xem, vẽ trên canvas phần mềm: đọc ngược từ card màn hình lúc mở trang từng tốn 1-2 giây.
+const url=id=>{const c=document.createElement('canvas');c.width=c.height=400;const giu=g;g=c.getContext('2d',{willReadFrequently:true});g.scale(4,4);try{VE[id]()}finally{g=giu}return c.toDataURL()};
+for(const id in VE){let kq;Object.defineProperty(ITEMS[id],3,{get:()=>kq??=`<image href="${url(id)}" width="100" height="100"/>`,enumerable:true,configurable:true})}
 return{anh}})();

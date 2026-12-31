@@ -102,7 +102,13 @@ Các bài kiểm thử gồm phân luồng chat, mã ngoại hình gửi qua Web
 
 ## Đăng nhập và khu dân cư
 
-- Đăng nhập bằng tên (tối đa 14 ký tự) và mật khẩu 6 số. Tên chưa có thì tự tạo tài khoản. Chơi qua máy chủ thì tên là duy nhất và mật khẩu được kiểm tra ở máy chủ.
+- Đăng nhập bằng tên (tối đa 14 ký tự) và mật khẩu 6 số. Chưa có tài khoản thì bấm Đăng ký và nhập mật khẩu hai lần. Chơi qua máy chủ thì tên là duy nhất và mật khẩu được kiểm tra ở máy chủ.
 - Tiền lì xì, nhiệm vụ và túi đồ lưu trên trình duyệt, riêng cho từng tài khoản. Đồ trong nhà được lưu thêm trên máy chủ để bạn bè nhìn thấy.
 - Khu dân cư nằm cuối đường phía nam thành phố. Nhà chỉ hiện khi chủ nhà đang ở trong khu; chủ rời khu thì khách được đưa ra đường.
 - Nhớ tắt máy chủ cũ và chạy lại `npm start` sau khi cập nhật.
+
+## Đua xe máy
+
+- Cổng đua nằm ở góc dưới bên phải bến xe. Có mức dễ và mức khó, đua với máy hoặc với người chơi khác, tối đa 6 xe.
+- Đua với người chơi: một người tạo phòng, những người khác vào từ danh sách phòng đang chờ (phải đứng ở bến xe). Chủ phòng chọn mức, bật tắt xe tự chạy rồi bấm Xuất phát. Nút Rủ mọi người gửi lời mời tới ai đang online.
+- Đứng ở bến xe cạnh nhau thì vẫn nói chuyện bằng mic được trong lúc đua.

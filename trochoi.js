@@ -37,7 +37,7 @@ const huong=()=>{let a=(phimGiu.r?1:0)-(phimGiu.l?1:0),b=(phimGiu.d?1:0)-(phimGi
 const bay=(s,a,b,c='#fff',z=26)=>chuBay.push({s,a,b,c,z,t:0});
 const tung=(a,b,n=26,mau=['#ff2e3f','#ffc83d','#fff','#2bb673'],luc=260)=>{for(let i=0;i<n;i++){const u=Math.random()*6.28,z=luc*(.35+Math.random()*.65);hat.push({a,b,x:Math.cos(u)*z,y:Math.sin(u)*z-luc*.6,c:mau[i%mau.length],r:3+Math.random()*4,t:0,l:.9+Math.random()*.7,q:Math.random()*6})}};
 function mo(id){if(open||next)return;tro=TRO[id];tro.id=id;open=true;keys.l=keys.r=keys.u=keys.d=0;v=vy=0;lop.hidden=false;hat=[];chuBay=[];nenKey='';huongDan();cuoi=0;if(!raf3)raf3=requestAnimationFrame(vong)}
-HOIXUAN.choi=mo;HOIXUAN.dangChoi=()=>!lop.hidden;HOIXUAN.nhip=()=>!lop.hidden&&pha=='choi'&&!!tro?.nhip; // trò có nhịp trống riêng thì nhạc nền im
+Object.assign(HOIXUAN,{thuong,keu,conLuot:id=>Math.max(0,LUOT-daChoi(id))});HOIXUAN.choi=mo;HOIXUAN.dangChoi=()=>!lop.hidden;HOIXUAN.nhip=()=>!lop.hidden&&pha=='choi'&&!!tro?.nhip; // trò có nhịp trống riêng thì nhạc nền im
 function dong(){lop.hidden=true;tro=null;pha='';open=false;giu=false;can=null;for(const p in phimGiu)phimGiu[p]=0;keys.l=keys.r=keys.u=keys.d=0}
 function roi(){if(pha!='choi')return dong();askLeave('Lượt đang chơi sẽ bị bỏ, không tính lì xì.',dong)}
 const nutBang=(t,f,chinh)=>{const b=btn(t,f);b.className=chinh?'primary-btn':'subtle-btn';return b};
