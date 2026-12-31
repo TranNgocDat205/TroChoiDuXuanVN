@@ -1,5 +1,5 @@
 const {test}=require('node:test'), assert=require('node:assert/strict');
-const {GEAR_ITEMS,restoreGear,purchaseGear,equipGear,validLook,validTask,avatarAppearance}=require('../../catalog.js');
+const {GEAR_ITEMS,restoreGear,purchaseGear,equipGear,validLook,validTask,avatarAppearance}=require('../../web/js/nhan-vat/catalog.js');
 test('danh mục, mua, trừ tiền, không mua trùng, ba ô trang bị',()=>{
  const g=restoreGear(null);
  const hang=Object.values(GEAR_ITEMS);assert.equal(hang.length,80);

@@ -1,3 +1,4 @@
 server/node_modules/
 server/data.db*
 server/https-cert.json
+cong-cu/dung-canh/node_modules/

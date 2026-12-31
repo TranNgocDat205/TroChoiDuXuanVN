@@ -1,4 +1,4 @@
-const assert=require('node:assert/strict'),{test}=require('node:test'),D=require('../../vung-data.js');
+const assert=require('node:assert/strict'),{test}=require('node:test'),D=require('../../web/js/canh/vung-data.js');
 test('4 thành phố độc lập 1600×1300, 13 địa danh và lối vào hợp lệ',()=>{
  assert.deepEqual(Object.keys(D.cities),['city','hue','hoi-an','ha-noi']);
  assert.deepEqual([D.W,D.H],[1600,1300]);assert.equal(Object.keys(D.landmarks).length,13);
