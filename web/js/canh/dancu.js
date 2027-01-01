@@ -1,5 +1,5 @@
 // Khu dân cư ở phía nam thành phố: mỗi người chơi một căn nhà, vào chơi, mời bạn, chúc Tết.
-// Nhà chỉ hiện khi chủ nhà đang ở trong khu (ngoài đường hoặc trong một căn nhà).
+// 15 lô nhà có sẵn; nhà người chơi đang trực tuyến thay thế nhà hàng xóm ở lô tương ứng.
 globalThis.DANCU=(()=>{
 const W=1600,COT=5,CUA=[140,525];
 let ds=[],toi=0,chu=0,nhaBan=null,daGui='',moiBox=null;
@@ -8,7 +8,8 @@ const online=()=>!!globalThis.NET?.ready?.();
 const cuaToi=()=>chu===toi||!online();
 // Danh sách nhà đang hiện; không có máy chủ thì chỉ có nhà của mình
 const nha=()=>(online()?ds:[{id:toi,name:pname||'Bạn',slot:0}]).map(n=>({...n,x:180+310*(n.slot%COT),y:640+260*Math.floor(n.slot/COT)}));
-const cao=()=>Math.max(1000,...(place=='dan-cu'?nha().map(n=>n.y+140):[]));
+const phoNha=()=>{const real=nha(),taken=new Set(real.map(n=>n.slot)),ten=['Mai','Đào','An','Lộc','Phúc','Khang','Tâm','Xuân','Thọ','Hòa','Bình','Vạn','Như','Ý','Tết'];return [...real,...Array.from({length:15},(_,slot)=>({slot,id:null,name:ten[slot],x:180+310*(slot%COT),y:640+260*Math.floor(slot/COT),nen:true})).filter(n=>!taken.has(n.slot))]};
+const cao=()=>Math.max(1510,...(place=='dan-cu'?nha().map(n=>n.y+140):[]));
 
 // ===== Di chuyển =====
 const vao=()=>{go('dan-cu');x=800;Y=350;face='d';fx=[]},ve=()=>{go('city');x=800;Y=1245;face='u';fx=[]};
@@ -30,10 +31,11 @@ function khu(t){
  const dep=ANHDUNG.nen('dan-cu');if(dep);else if(x<=-9000||g!==main)nen(H);else g.drawImage(cached('dc'+k+'|'+H,0,0,W,H,k,()=>nen(H)),0,0,W,H); // cỏ, đường, biển không đổi: vẽ một lần rồi dùng lại
  if(dep)for(const w of BO_CUC.khu['dan-cu'].vat){if(!w.nen)ANHDUNG.ve(w.hinh,w.x,w.y,w.s||1,'dan-cu')}else [90,400,1200,1510].forEach((a,i)=>{g.save();g.translate(a,-40);tree(0,i%2?'#ff7fae':'#ffd60a',0);g.restore()});
  truoc=[];
- if(x<=-9000)return; // bản đồ chụp cảnh: chỉ lấy đường sá
- for(const n of nha()){const ve=()=>{const m=n.slot%5;CANHVE.dan('nhadan'+m,-140,-226,280,240,()=>{g.translate(-95,-320);house(0,CANHVE.MAUNHA[m],'Tết',CANHVE.MAUMAI[m])},n.x,n.y);
-   const ten=n.id===toi?'Nhà của tôi':'Nhà '+n.name;box(n.x-82,n.y+9,164,29,14.5,'#c98a5e');box(n.x-80,n.y+11,160,25,12.5,'#fff6e2');T(ten,n.x,n.y+28.5,14,'#8c1420')};
-  n.y<=Y?ve():truoc.push(ve)}
+ // Bản đồ chụp cảnh cũng hiển thị các lô nhà.
+ for(const n of phoNha()){const ve=()=>{const m=n.slot%5;g.save();if(x>-9000&&Math.abs(x-n.x)<120&&Y<n.y-10&&Y>n.y-245)g.globalAlpha=.48;
+   CANHVE.dan('nhadan'+m,-140,-226,280,240,()=>{g.translate(-95,-320);house(0,CANHVE.MAUNHA[m],'Tết',CANHVE.MAUMAI[m])},n.x,n.y);g.restore();
+   const ten=n.nen?'Nhà '+n.name:n.id===toi?'Nhà của tôi':'Nhà '+n.name;box(n.x-76,n.y-17,152,27,13.5,'#c98a5e');box(n.x-74,n.y-15,148,23,11.5,'#fff6e2');T(ten,n.x,n.y+2.5,14,'#8c1420')};
+  n.y<=Y||x<=-9000?ve():truoc.push(ve)}
 }
 
 // ===== Trong nhà: phủ kín màn hình; nhà nào cũng giống nhau, khác ở đồ chủ nhà tự sắm =====
@@ -129,13 +131,14 @@ function nhan(m){
 const veCu=village;village=t=>place=='dan-cu'?khu(t):place=='nha'?trong(t):veCu(t);
 const truocCu=front;front=t=>place=='dan-cu'||place=='nha'?truoc.forEach(d=>d()):truocCu(t);
 const chanCu=blocked;blocked=(a,b)=>place=='nha'?a<110||a>co()[0]-30||b<san()+8||b>co()[1]-15
- :place=='dan-cu'?(b<310&&Math.abs(a-800)>55)||nha().some(n=>Math.abs(a-n.x)<100&&b>n.y-90&&b<n.y+4):chanCu(a,b);
+ :place=='dan-cu'?(b<310&&Math.abs(a-800)>55)||phoNha().some(n=>Math.abs(a-n.x)<100&&b>n.y-90&&b<n.y+4):chanCu(a,b);
 const spotCu=spot;spot=()=>{
  if(place=='city'&&!room&&Y>1235&&Math.abs(x-800)<60)return['Vào khu dân cư',()=>next=vao];
  if(place=='nha'){if(x<CUA[0]+60)return['Ra ngoài',()=>next=raDuong];const v=ganVat();return v?[LAM[v.it.id][0],()=>LAM[v.it.id][1](v)]:['Chúc Tết',chuc]}
  if(place!='dan-cu')return spotCu();
  if(Y<345&&Math.abs(x-800)<80)return['Về phố',()=>next=ve];
- const n=nha().find(n=>Math.abs(x-n.x)<55&&Y>=n.y&&Y<n.y+55);
+ const n=phoNha().find(n=>Math.abs(x-n.x)<55&&Y>=n.y&&Y<n.y+55);
+ if(n?.nen)return['Chúc Tết nhà '+n.name,()=>talkBox('Nhà '+n.name,'Chúc bạn năm mới an khang thịnh vượng!')];
  if(n)return[n.id===toi||!online()?'Về nhà mình':'Vào nhà '+n.name,()=>vaoNha(n.id)];
  return['Đi dạo',()=>{}]};
 return{vao,ve,cao,co,nhan,khoa:()=>'nha:'+chu,mat:()=>{ds=[];if(place=='nha'&&chu!==toi){raDuong()}}}})();

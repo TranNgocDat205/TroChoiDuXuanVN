@@ -75,7 +75,17 @@ PHONG['phuc-kien']={bo:SAN9({}),dung(n,d){tuongSan(n,{ten:'HỘI QUÁN PHÚC KI�
 PHONG['o-quan-chuong']={bo:SAN9({}),dung(n,d){tuongSan(n,{ten:'Ô QUAN CHƯỞNG',tuong:'#a8765a',mai:'#86543f'});loiRa(n);dat(d,'o-quan-chuong',[[600,420,g=>{const m=P(g,0,0,0);m.scale.setScalar(.5);DIADANH['o-quan-chuong'](m)}],[225,420,DD.kinh,150,'map'],[975,420,DD.anhTreo],[225,670,DD.soDo],[975,670,DD.trai,{w:134}]])}};
 // cầu gỗ đi giữa hai bên nước (chùa Cầu, Ngọc Sơn)
 const cauDi=(cha0,x0,x1,y0,y1,m,lan)=>{const cha=P(cha0,0,11,0),go=vl(m,'go',1.8),z0=Z(y0/U),z1=Z(y1/U),w=(x1-x0)/U,x=(x0+x1)/2/U;const van=[m,...['#c9955f','#6a4024'].map(c=>'#'+C(m).lerp(C(c),.22).getHexString())].map(c=>vl(c,'go',1.2));for(let z=z0;z<z1;z+=16){hop(cha,van[R()*3|0],x+rr(-.8,.8),-1.5+rr(-.3,.3),z,w,4,14.4)}hop(cha,vl('#3a2416','go'),x,-6,(z0+z1)/2,w-6,3,z1-z0);for(const s of[-1,1]){const lx=x+s*(w/2+3),k=vl(lan,'go',1.3);for(let z=z0;z<=z1;z+=52){hop(cha,k,lx,0,z,7,46,7);msh(new T.SphereGeometry(5,14,10),vl('#d0a040','tron'),lx,50,z,cha)}for(const y of[18,38])hop(cha,k,lx,y,(z0+z1)/2,4,4,z1-z0)}};
-PHONG['ngoc-son']={bo:SAN9({ngang:0,ho:[322,500,238,226],ho2:[[878,500,238,226]],duong:[]}),dung(n,d){tuongSan(n,{ten:'ĐỀN NGỌC SƠN',tuong:'#d0a878',mai:'#8a5142'});cauDi(n,480,720,236,800,'#a5563a','#b3301f');const t=nhom(n,322,474);t.scale.setScalar(.9);DO.thaprua(t);loiRa(n);dat(d,'ngoc-son',[[600,355,g=>{const m=P(g,0,0,0);m.scale.setScalar(.44);DIADANH['ngoc-son'](m)}]])}};
+PHONG['ngoc-son']={bo:SAN9({}),dung(n,d){
+ tuongSan(n,{ten:'ĐỀN NGỌC SƠN',tuong:'#d0a878',mai:'#8a5142'});
+ const a=nhom(n,600,375),m=vl('#a69a88','da',2.2),go=vl('#8e3024','go',1.6);
+ hop(a,m,0,0,-32,420,10,156);
+ for(const x of[-183,-62,62,183]){tru(a,go,x,10,30,7,6.5,108,16);tru(a,m,x,0,30,12,11,10,12)}
+ hop(a,go,0,112,30,398,12,8);bangChu(a,'GIAN THỜ',0,108,36,126,23);
+ for(let i=0;i<3;i++)hop(a,m,0,0,51+i*12,156,9-i*2,12);
+ for(const [x,y] of[[105,330],[1095,330],[130,720],[1070,720]])DD.hoa(nhom(n,x,y),'dao',.85);
+ loiRa(n);
+ dat(d,'ngoc-son',[[600,420,DD.huongAn],[250,410,DD.kinh,156,'sach'],[950,410,DD.kinh,158,'map'],[250,650,DD.kinh,158,'sach'],[950,650,DD.gheDai]]);
+}};
 PHONG['chua-cau']={bo:{...SAN9({ho:[600,522,262,282]}),duong:[{r:40,p:[[-400,540],[100,536],[250,540]]},{r:40,p:[[950,540],[1100,536],[1600,540]]},{r:46,p:[[600,800],[600,980]]},{r:46,p:[[-300,262],[600,256],[1500,262]]}]},dung(n,d){tuongSan(n,{ten:'CHÙA CẦU',tuong:'#d9a441',cong:'#c56a4e',mai:'#86604c'});cauDi(n,474,726,232,800,'#a8754a','#93301f');loiRa(n);dat(d,'chua-cau',[[220,365,DD.den,'#c4281f'],[980,365,DD.den,'#dca338'],[220,670,DD.hoaDang],[980,670,DD.kinh,142,'map']])}};
 PHONG['ben-thanh']={bo:BO({anhSang:TRONG}),dung(n,d){san(n,gachBong('#ecdcb8','#d8bc88','#a5563a'));const g=tuongNha(n,{ten:'CHỢ BẾN THÀNH',tuong:'#e0c080',dam:'#7a5036',cua:[100,250,950,1100]});tham(n,600,250,790,230,'#8f5a3a','#e0b870');loiRa(n);
  [['Bánh & mứt','#b5463a'],['Trái cây','#4f8a5a'],['Vải & áo dài','#3f7fa8'],['Quà lưu niệm','#c98a3a'],['Hoa Tết','#b8608a'],['Ẩm thực','#c4643a']].forEach(([ten,m],i)=>{const go=vl('#8a5a3a','go',1.5),go2=vl('#b0804f','go',1.4);

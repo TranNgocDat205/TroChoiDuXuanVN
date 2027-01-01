@@ -84,10 +84,9 @@ globalThis.DIADANH=(()=>{
    extras:[[225,485,'Xem gian sách','Gian sách gợi nhắc truyền thống học hành và hiếu học.'],[975,485,'Tìm hiểu bia đá','Các bia đá là nguồn tư liệu gợi nhắc truyền thống khoa cử và tôn vinh người hiền tài.']]
   },
   'ngoc-son':{
-   props:[[600,355,64,42,(x,y)=>{g.save();g.translate(x,y);g.scale(.84,.84);bong(0,3,96,8);hop(-88,-10,176,13,5,'#efe4f2',2);K.vach(-78,-100,156,92,'#ffe0a6');for(const a of[-66,32])K.cuaGo(a,-78,34,68);cuaVom(-22,-80,44,70);for(const a of[-74,-28,28,74])K.cotSon(a,-6,84,9);V.chung.roof(-88,-94,176,42,NGOI);hop(-40,-152,80,24,4,'#f0705f',1.8);V.chung.roof(-54,-146,108,32,NGOI);for(const q of[-1,1]){K.dao(q*32,-175,q,.75);den(q*52,-54,.85)}bau(0,-182,7,7,VANG,1.8);g.restore()}]],
-   action:'Ngắm Hồ Gươm',title:'Vãn cảnh Hồ Gươm',copy:'Dừng chân trên lối cầu đỏ, ngắm mặt nước và cảnh đền cách điệu ngày xuân.',choices:['Lưu bưu ảnh Hồ Gươm'],
-   extras:[[600,415,'Tìm hiểu đền','Đền Ngọc Sơn và cầu Thê Húc tạo nên không gian văn hóa đặc trưng của hồ Hoàn Kiếm.']],
-   waterMain:true
+   props:[[600,420,112,75,altar],[250,410,91,52,(x,y)=>display(x,y,170,'book')],[950,410,91,52,(x,y)=>display(x,y,170,'map')],[250,650,91,52,(x,y)=>display(x,y,170,'book')],[950,650,62,27,(x,y)=>{g.save();g.translate(x,y);K.ghe();g.restore()}]],
+   action:'Dâng lời chúc bình an',title:'Viếng Đền Ngọc Sơn',copy:'Đứng trước gian thờ và gửi lời chúc đầu năm. Giữ trật tự, không chạm vào đồ thờ.',choices:['Gia đình bình an','Học hành tiến tới','Một năm thuận lợi'],
+   extras:[[250,475,'Tìm hiểu gian thờ','Đền thờ Đức Thánh Trần, Văn Xương và các bậc hiền tài.'],[950,475,'Tìm hiểu Hồ Hoàn Kiếm','Cầu Thê Húc nối bờ hồ với đảo Ngọc, nơi đặt đền.'],[250,720,'Tìm hiểu rùa Hồ Gươm','Rùa Hồ Gươm gắn với truyền thuyết hoàn kiếm và cảnh quan của hồ.'],[950,710,'Nghỉ chân','Mời bạn ngồi nghỉ trong sân đền.']]
   },
   'o-quan-chuong':{
    props:[[600,420,106,61,(x,y)=>{bong(x,y+2,112,8);K.vach(x-104,y-92,208,92,'#f09a78',7,3);for(let q=-104;q<100;q+=30)hop(x+q,y-106,22,18,3,'#ffb090',1.8);for(const q of[-68,68])cuaVom(x+q-16,y-54,32,54);cuaVom(x-26,y-72,52,72);hop(x-42,y-134,84,38,4,'#ffe0a6',2);for(const q of[-30,10])cuaSo(x+q,y-124,20,24,0);V.chung.roof(x-50,y-130,100,28,NGOI);for(const q of[-1,1]){den(x+q*42,y-52,.8);quat(x+q*98,y+3,.8)}}],[225,420,95,72,(x,y)=>display(x,y,180,'map')],[975,420,95,72,(x,y)=>{desk(x,y,180);for(let i=0;i<3;i++){const a=x-79+i*54;hop(a,y-122,50,42,4,'#ffffff',1.8);const p=hop(a+4,y-118,42,27,3,['#bfeaff','#ffd9c4','#d9f5c0'][i],1);trong(p,()=>{E(a+25,y-90,28,9,'#8ad66e');if(i===0)cuaVom(a+18,y-110,14,20);else if(i===1)V.chung.roof(a+11,y-98,28,12,NGOI);else hoa(a+25,y-104,9,HONG,VANG)});R(a+8,y-87,22,2,'#c98a7a90')}}],[225,670,92,48,(x,y)=>hangingMap(x,y)],[975,670,80,48,(x,y)=>{desk(x,y,160);bau(x-38,y-79,24,6,'#ffe0a0',1.7);for(const [a,b,m] of[[-50,-88,CAM],[-38,-90,DO],[-26,-88,LUC],[-38,-100,VANG]])bau(x+a,y+b,8,7.6,m,1.5);hop(x+14,y-104,20,26,3,DO,1.6);hoa(x+24,y-91,5,VANG,'#fff0b0',0);hop(x+40,y-98,18,20,3,LUC,1.6)}]],
@@ -98,7 +97,7 @@ globalThis.DIADANH=(()=>{
  function ground(id){K.PHONG[id]();K.loiRa()}
  function objects(id,t){const p=plans[id],a=p.props.map(([x,y,w,h,draw])=>({x,y:y+(id==='dinh-doc-lap'&&x===600?20:0),d:()=>V.dan('diadanh-'+id+'-'+x+'-'+y+(id==='phuc-kien'?heritageMemory[id]||'':''),-200,-190,400,240,()=>{g.save();g.translate(-x,-y);draw(x,y);g.restore()},x,y)}));
   // Người thư ký động, hoa đăng trôi, màu đèn và chữ đã chọn hiển thị ngay trong phòng.
-  if(id==='buu-dien')a.push({x:600,y:308,d:()=>personAt(600,308,10,t)});
+  for(const [a9,b9,n,ten] of D.npcs[id]||[])a.push({x:a9,y:b9,d:()=>{personAt(a9,b9,n,t);if(Math.hypot(x-a9,Y-b9)<125){V.hop(a9-62,b9+6,124,21,10,'#fff3dc',1.4);T(ten,a9,b9+20,11,'#8a2f3a')}}});
   if(id==='chua-cau'&&heritageMemory[id])a.push({x:450,y:480,d:()=>{const yy=290+(t/45)%450,col={Đỏ:'#d9524b',Vàng:'#eeb242',Hồng:'#f08cae'}[heritageMemory[id]]||'#eeb242';for(const x of[448,752]){E(x,yy,13,5,'#f8e1a366');V.hoa(x,yy-3,7,col)}}});
   if(id==='van-mieu'&&heritageMemory[id])a.push({x:600,y:468,d:()=>{V.hop(528,346,130,48,5,'#ffffff',1.8);V.hop(534,351,118,38,3,'#ff5a5a',1.3);T(heritageMemory[id],593,380,27,'#ffe9a8','Lobster')}});
   if(id==='tan-ky'&&heritageMemory[id])a.push({x:600,y:482,d:()=>{for(let i=0;i<5;i++){const u=(t/1200+i/5)%1;E(601+Math.sin(u*7+i)*9,432-u*35,3+u*4,3+u*4,`rgba(255,255,255,${.48*(1-u)})`)}}});
@@ -106,14 +105,26 @@ globalThis.DIADANH=(()=>{
   if(id==='nha-hat'&&!phim)a.push({x:600,y:365,d:()=>{const night=isNight();T(night?'SẴN SÀNG BIỂU DIỄN':'HẸN BẠN LÚC 18:00',600,210,27,'#ffe0a2');T(night?'Đến lối giữa để xem chương trình':'Bấm đồng hồ trong Menu để đổi giờ',600,244,16,'#e8cfb0')}});
   return a
  }
- function blocked(id,x,y){const p=plans[id];if(x<55||x>1145||(id==='nha-hat'&&y<425))return true;if(p.water&&((x-p.water[0])/p.water[2])**2+((y-p.water[1])/p.water[3])**2<1)return true;if(p.river&&((x-600)/274)**2+((y-522)/290)**2<1&&(x<476||x>724))return true;if(p.waterMain&&y>260&&y<736&&(x<467||x>733))return true;return p.props.some(([a,b,w,h])=>Math.abs(x-a)<w&&y>b-h&&y<b+4)}
+ function blocked(id,x,y){const p=plans[id];if(x<55||x>1145||(id==='nha-hat'&&y<425))return true;if(p.water&&((x-p.water[0])/p.water[2])**2+((y-p.water[1])/p.water[3])**2<1)return true;if(p.river&&((x-600)/274)**2+((y-522)/290)**2<1&&(x<476||x>724))return true;return p.props.some(([a,b,w,h])=>Math.abs(x-a)<w&&y>b-h&&y<b+4)}
  function video(){MAN.splice(0,4,320,51,560,315);datPhim()}
+ let clueAccount='',clues=new Set();
+ function dinhClues(){const key=SAVE_KEY||'';if(key!==clueAccount){clueAccount=key;clues=new Set();try{for(const i of JSON.parse(localStorage.getItem('tet-dinh-clues:'+key)||'[]'))if(Number.isInteger(i)&&i>=0&&i<3)clues.add(i)}catch{}}return clues}
+ function clueDinh(i){const [ten,question,options,correct,item]=D.choiDinh[i];show(ten,question,options.map((a,j)=>[a,()=>{
+  if(j===correct){const c=dinhClues();c.add(i);try{localStorage.setItem('tet-dinh-clues:'+clueAccount,JSON.stringify([...c]))}catch{}show('Tìm thấy hiện vật',item+' · '+c.size+'/3 dấu khám phá.',[['Tiếp tục khám phá',close]])}
+  else show('Chưa đúng','Hãy xem lại hiện vật và thử một lần nữa.',[['Thử lại',()=>clueDinh(i)],['Đóng',close]])
+ }]).concat([['Đóng',close]]))}
+ function thuThachDinh(record){const c=dinhClues();const missing=D.choiDinh.filter((_,i)=>!c.has(i)).map(a=>a[0]);
+  show('Sưu tập hiện vật Dinh Độc Lập',c.size+'/3 dấu khám phá. '+(missing.length?'Hãy tới: '+missing.join(', ')+'.':'Bạn đã khám phá đủ ba khu trưng bày.'),missing.length?[['Đi khám phá',close]]:[['Nhận dấu nhà khám phá',()=>{close();record('Nhà khám phá Dinh Độc Lập')}],['Đóng',close]])
+ }
  function spot(id,record){const p=plans[id],near=(a,b,r=78)=>Math.hypot(x-a,Y-b)<=r,at=D.landmarks[id].target;
+  if(id==='dinh-doc-lap'&&near(...at,65))return['Thử thách khám phá Dinh',()=>thuThachDinh(record)];
   if(near(...at,65))return[p.action,()=>show(p.title,p.copy,[...p.choices.map(v=>[v,()=>{close();record(v)}]),['Đóng',close]])];
-  for(const [a,b,caption,copy] of p.extras||[])if(near(a,b,67))return[caption,()=>{
+  for(const [i,[a,b,caption,copy]] of (p.extras||[]).entries())if(near(a,b,67))return[caption,()=>{
+   if(id==='dinh-doc-lap')return clueDinh(i);
    if(id==='nha-hat'&&caption==='Xem chương trình'){if(phim){tatPhim();return}if(isNight())moPhim();else talkBox('Nhà hát','Chương trình mở từ 18 giờ. Bạn có thể tua giờ ở Menu.');return}
    if(id==='nha-hat'&&caption.startsWith('Ngồi')){x=a;Y=b;face='u'}talkBox(caption,copy)
   }];
+  const n=D.npcs[id]?.find(n=>near(n[0],n[1],55));if(n)return globalThis.VUNGMIEN.npcTalkAt(n);
   return['Đi dạo',()=>{}]
  }
  return{ground,objects,blocked,spot,video,plans}
