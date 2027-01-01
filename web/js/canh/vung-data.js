@@ -4,9 +4,9 @@
  const W=1600,H=1300,IW=1200,IH=900;
  const cities={
   city:{name:'Sài Gòn',color:'#f4d8ac',flower:'#ffd23c',host:[800,750],guide:'Cô hướng dẫn du xuân',n:2,station:'station',stationName:'Bến xe Miền Đông',gate:[800,190],arrival:[800,240]},
-  hue:{name:'Huế',color:'#e8d2bb',flower:'#ff8fb8',host:[800,800],guide:'Chị hướng dẫn cố đô',n:3,station:'station-hue',stationName:'Bến xe Huế',gate:[800,1215],arrival:[800,1230]},
-  'hoi-an':{name:'Hội An',color:'#efd3a1',flower:'#ffd23c',host:[800,800],guide:'Chú hướng dẫn phố Hội',n:4,station:'station-hoi-an',stationName:'Bến xe Hội An',gate:[800,1215],arrival:[800,1230]},
-  'ha-noi':{name:'Hà Nội',color:'#e8d6b7',flower:'#ff7fae',host:[800,800],guide:'Cô hướng dẫn Hà Nội',n:2,station:'station-ha-noi',stationName:'Bến xe Hà Nội',gate:[800,1215],arrival:[800,1230]}
+  hue:{name:'Huế',color:'#e8d2bb',flower:'#ff8fb8',host:[800,800],guide:'Chị hướng dẫn cố đô',n:3,station:'station-hue',stationName:'Bến xe Huế',gate:[800,190],arrival:[800,240]},
+  'hoi-an':{name:'Hội An',color:'#efd3a1',flower:'#ffd23c',host:[800,800],guide:'Chú hướng dẫn phố Hội',n:4,station:'station-hoi-an',stationName:'Bến xe Hội An',gate:[800,190],arrival:[800,240]},
+  'ha-noi':{name:'Hà Nội',color:'#e8d6b7',flower:'#ff7fae',host:[800,800],guide:'Cô hướng dẫn Hà Nội',n:2,station:'station-ha-noi',stationName:'Bến xe Hà Nội',gate:[800,190],arrival:[800,240]}
  };
  // Tâm chân công trình, điểm tương tác trước cửa, điểm hoạt động nội thất.
  const landmarks={
@@ -17,13 +17,37 @@
   'ngo-mon':{city:'hue',name:'Ngọ Môn',at:[360,340],door:[360,398],kind:'ngo',target:[600,475],desc:'Khám phá cổng chính Hoàng thành và khu trưng bày cung đình.'},
   'thai-hoa':{city:'hue',name:'Điện Thái Hòa',at:[1240,340],door:[1240,398],kind:'palace',target:[600,530],desc:'Tìm hiểu nghi lễ và kiến trúc điện chính.'},
   'thien-mu':{city:'hue',name:'Chùa Thiên Mụ',at:[360,1030],door:[360,1088],kind:'pagoda',target:[600,515],desc:'Vãn cảnh, ngắm sân chùa và gửi lời chúc bình an.'},
-  'chua-cau':{city:'hoi-an',name:'Chùa Cầu',at:[360,350],door:[360,408],kind:'bridge',target:[600,505],desc:'Qua cầu có mái che, thả hoa đăng trên dòng nước.'},
+  'chua-cau':{city:'hoi-an',name:'Chùa Cầu',at:[360,350],door:[360,430],kind:'bridge',target:[600,505],desc:'Qua cầu có mái che, thả hoa đăng trên dòng nước.'},
   'tan-ky':{city:'hoi-an',name:'Nhà cổ Tấn Ký',at:[1240,350],door:[1240,408],kind:'oldhouse',target:[600,545],desc:'Thăm gian nhà cổ, thưởng trà và khám phá nếp nhà phố Hội.'},
   'phuc-kien':{city:'hoi-an',name:'Hội quán Phúc Kiến',at:[1240,1030],door:[1240,1088],kind:'hall',target:[600,520],desc:'Chọn đèn lồng, trang trí sân hội quán và ngắm mái ngói.'},
   'van-mieu':{city:'ha-noi',name:'Văn Miếu',at:[360,340],door:[360,398],kind:'scholar',target:[600,535],desc:'Xin chữ đầu năm tại gian thư pháp.'},
-  'ngoc-son':{city:'ha-noi',name:'Hồ Gươm – Đền Ngọc Sơn',at:[1240,1030],door:[1240,1088],kind:'lake',target:[600,510],desc:'Qua cầu đỏ, dạo sân đền và ngắm mặt hồ.'},
+  'ngoc-son':{city:'ha-noi',name:'Hồ Gươm – Đền Ngọc Sơn',at:[1240,924],door:[1240,981],kind:'lake',target:[600,510],desc:'Qua cầu Thê Húc bên ngoài, vào sân đền, tìm hiểu gian thờ và rùa Hồ Gươm.'},
   'o-quan-chuong':{city:'ha-noi',name:'Ô Quan Chưởng',at:[1240,340],door:[1240,398],kind:'gate',target:[600,510],desc:'Khám phá cổng ô, tìm hiểu tuyến phố cổ và sưu tầm bưu ảnh.'}
  };
+ // NPC Tết: giữ bộ nhân vật nguyên bản, thêm vai trò và lời thoại phù hợp từng khu.
+ const npcs={
+  city:[[295,785,0,'Cô gói bánh','Bánh chưng đã gói xong. Chúc cả nhà Tết vui!'],[560,800,6,'Út bán mai','Mai vàng nở báo xuân về; nhớ ghé chợ Bến Thành chọn hoa.'],[1160,475,10,'Anh đưa thư','Gửi một tấm thiệp đầu năm ở Bưu điện Thành phố nhé.'],[470,1190,5,'Cu Tèo','Tối nay Nhà hát có văn nghệ. Hẹn gặp bạn!']],
+  hue:[[250,470,3,'Cô Nhật Bình','Ghé Ngọ Môn và Điện Thái Hòa để khám phá kiến trúc cung đình.'],[530,805,0,'Cô làm mứt','Mứt gừng và trà nóng là món đãi khách đầu năm.'],[1060,805,11,'Bé đi hội','Đầu năm con chúc cả nhà mạnh khỏe!'],[460,1190,7,'Chú hướng dẫn','Hãy giữ yên tĩnh khi vãn cảnh Chùa Thiên Mụ.'],[1130,1190,6,'Chị bán hoa','Chọn một cành hoa mang về chúc Tết nào.']],
+  'hoi-an':[[265,465,4,'Anh chụp ảnh','Đèn lồng lên màu rực rỡ khi phố Hội về đêm.'],[515,810,0,'Cô làm bánh','Mời bạn thưởng thức bánh Tết phố Hội!'],[1060,810,6,'Chị bán đèn','Chọn màu đèn ở Hội quán Phúc Kiến.'],[500,1200,11,'Bé thả hoa đăng','Con mong một năm mới bình an.'],[1370,1180,2,'Cô dạo phố','Nhà cổ là nơi để thưởng trà và tìm hiểu nếp sống.']],
+  'ha-noi':[[250,470,2,'Nữ sinh xin chữ','Đầu năm xin chữ Phúc, Lộc, Thọ tại Văn Miếu.'],[525,805,9,'Anh bán phở','Trời xuân se lạnh, chúc bạn một ngày ấm áp!'],[1010,475,7,'Chú phố cổ','Qua Ô Quan Chưởng nhớ tìm hiểu cổng ô xưa.'],[520,1190,0,'Cô gói bánh','Mời bạn ngắm đào và chuẩn bị mâm cỗ Tết.'],[1130,1190,11,'Bé ngắm hồ','Muốn vào đền thì đi qua cầu Thê Húc đỏ nhé.']],
+  'dinh-doc-lap':[[445,575,7,'Hướng dẫn viên','Mời bạn quan sát ba khu trưng bày rồi thử thách sưu tầm hiện vật ở bàn giữa.'],[820,705,10,'Nhân viên bảo tàng','Tìm hiểu công dụng hiện vật thay vì chỉ đi qua các phòng.']],
+  'buu-dien':[[600,308,10,'Nhân viên bưu điện','Hãy viết thiệp ở quầy gửi thư.'],[760,740,2,'Khách gửi thư','Mình đang gửi lời chúc cho gia đình ở xa.']],
+  'nha-hat':[[520,755,5,'Bé xem văn nghệ','Chương trình xuân bắt đầu từ 18 giờ.'],[685,755,2,'Khán giả','Mình chọn chỗ ngồi ở hàng ghế bên cạnh.']],
+  'thai-hoa':[[460,690,3,'Cô Nhật Bình','Sắc son và vàng là nét trang trí trang trọng của điện chính.'],[735,760,7,'Người thuyết minh','Xin hãy quan sát, không chạm vào hiện vật.']],
+  'thien-mu':[[405,650,2,'Khách viếng chùa','Đầu năm mình cầu bình an cho gia đình.'],[745,745,7,'Người trông sân','Mời bạn dạo sân và ngắm hồ sen.']],
+  'chua-cau':[[150,550,4,'Anh phố Hội','Thả hoa đăng rồi nhớ giữ dòng nước sạch nhé.'],[1050,550,6,'Chị bán đèn','Mỗi chiếc hoa đăng là một lời chúc.']],
+  'tan-ky':[[410,670,0,'Chủ nhà','Mời bạn thưởng trà và ngắm gian gỗ cổ.'],[790,720,2,'Khách du xuân','Mình thích không gian giếng trời và đồ gỗ cổ.']],
+  'phuc-kien':[[400,620,6,'Chị bán đèn','Thử chọn màu đèn lồng ở sân hội quán.'],[790,735,4,'Khách chụp ảnh','Chúc bạn có những kỷ niệm đẹp ở phố Hội.']],
+  'van-mieu':[[430,680,2,'Nữ sinh thư pháp','Chọn một chữ đẹp cho năm mới!'],[790,700,7,'Người hướng dẫn','Bia Tiến sĩ gợi nhắc truyền thống hiếu học.']],
+  'ngoc-son':[[430,570,7,'Người trông đền','Đây là không gian thờ Đức Thánh Trần và các bậc hiền tài. Hãy giữ sự trang nghiêm.'],[790,680,2,'Khách vãn cảnh','Mình cầu một năm mới bình an, học hành thuận lợi.']],
+  'o-quan-chuong':[[420,610,9,'Anh phố cổ','Cổng ô gắn với những lối vào kinh thành xưa.'],[770,750,11,'Bé dạo Tết','Em đang sưu tầm bưu ảnh phố cổ.']]
+ };
+ const choiDinh=[
+  ['Phòng thông tin','Hiện vật nào dùng để tiếp nhận và truyền tin?',['Máy vô tuyến','Bình trà','Tủ sách'],0,'Máy vô tuyến'],
+  ['Kiến trúc Dinh','Đặc điểm mặt đứng Dinh được mô phỏng bằng gì?',['Mái tranh','Dải lam và nhịp cột','Cầu gỗ'],1,'Mô hình kiến trúc'],
+  ['Sơ đồ tham quan','Khi tham quan di tích, bạn nên làm gì?',['Chạm mọi hiện vật','Đi vào khu cấm','Theo lối tham quan, giữ trật tự'],2,'Sơ đồ tham quan']
+ ];
+ const festivalReturn=[100,760],firecracker=[710,950];
  const stations=Object.fromEntries(Object.entries(cities).map(([id,c])=>[c.station,{city:id,name:c.stationName}]));
  const terminal={counter:[450,292],exit:[450,660],bays:[[150,468],[450,468],[750,468]],village:[165,640]};
  const prices={'city|hue':15000,'city|hoi-an':12000,'city|ha-noi':20000,'hoi-an|hue':8000,'ha-noi|hue':15000,'ha-noi|hoi-an':17000};
@@ -59,5 +83,5 @@
   if(action==='claim'&&p&&!p.complete&&p.step===q.steps.length){p.complete=true;return{state,ok:true,changed:true,msg:'Hoàn thành! Nhận '+q.reward+'.'}}
   return{state,ok:false,msg:p?.complete?'Bạn đã nhận dấu rồi.':p?'Hãy hoàn thành các chặng theo thứ tự.':'Hãy nhận nhiệm vụ trước.'};
  }
- return{W,H,IW,IH,cities,landmarks,stations,terminal,price,destinations,validTicket,buyTicket,boardTicket,legacy,exit,bus,quests,validMap,nearby,visit,clean,advance,own};
+ return{W,H,IW,IH,cities,landmarks,npcs,choiDinh,festivalReturn,firecracker,stations,terminal,price,destinations,validTicket,buyTicket,boardTicket,legacy,exit,bus,quests,validMap,nearby,visit,clean,advance,own};
 });

@@ -4,7 +4,7 @@ globalThis.duBanDo=(()=>{
 const make=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e};
 // o: ô của khu trên bản đồ toàn cảnh [x, y, rộng], diem: chỗ đáng ghé [x, y, tên], mo: gợi ý
 const KHU={
- city:{ten:'Thành phố',o:[350,232,260],diem:[[1200,250,'Ngọ Môn'],[1260,950,'Chợ Bến Thành'],[200,1165,'Chùa Cầu'],[800,60,'Bến xe'],[1530,665,'Sân khấu'],[70,665,'Hội xuân'],[800,1255,'Khu dân cư']],mo:['Gặp người có dấu “!” để trò chuyện và nhận lì xì.','Lên bắc ra bến xe, sang đông tới sân khấu, sang tây vào Hội xuân.','Huế có Ngọ Môn, Sài Gòn có chợ Bến Thành để mua đồ.']},
+ city:{ten:'Thành phố',o:[350,232,260],diem:[[1200,250,'Ngọ Môn'],[1260,950,'Chợ Bến Thành'],[200,1165,'Chùa Cầu'],[800,60,'Bến xe'],[1530,665,'Sân khấu'],[...VUNG_DATA.festivalReturn,'Hội xuân'],[800,1255,'Khu dân cư']],mo:['Gặp người có dấu “!” để trò chuyện và nhận lì xì.','Lên bắc ra bến xe, sang đông tới sân khấu, sang tây vào Hội xuân.','Huế có Ngọ Môn, Sài Gòn có chợ Bến Thành để mua đồ.']},
  station:{ten:'Bến xe Miền Đông',o:[398,42,166],diem:[[250,255,'Quầy vé'],[640,425,'Xe về quê'],[785,630,'Đua xe máy']],mo:['Mua vé ở quầy rồi ra xe đỏ để về quê.','Đua xe máy ở góc dưới bên phải. Lối về phố ở giữa mép dưới.']},
  highway:{ten:'Quốc lộ',o:[600,62,128],diem:[[1250,560,'Bé Vy']],mo:['Gặp bé Vy đứng xem xe bên đường.','Đi về mép phải để vào làng.']},
  village:{ten:'Làng quê',o:[752,38,180],diem:[[1180,380,'Đình làng'],[1250,770,'Bầu Cua'],[430,600,'Sới gà'],[335,330,'Cô chú'],[1610,770,'Cây đa'],[937,1150,'Bến đò']],mo:['Chào cô chú, thắp hương ở đình để nhận lì xì.','Cafe Quê ở bên phải dãy sạp.','Đường dưới đi hết sang trái là ra quốc lộ.']},
@@ -18,7 +18,7 @@ KHU['dan-cu']={ten:'Khu dân cư',o:[352,474,190],diem:[[800,260,'Lối về ph�
 // Thành phố, ga xe và địa danh riêng; vị trí đồng bộ với dữ liệu thế giới.
 for(const [id,c] of Object.entries(VUNG_DATA.cities)){
  const prev=KHU[id]||{};
- KHU[id]={...prev,ten:c.name,diem:[...Object.values(VUNG_DATA.landmarks).filter(m=>m.city===id).map(m=>[...m.door,m.name]),[...c.host,'Hướng dẫn viên'],[...c.gate,c.stationName],...(id==='city'?[[70,665,'Hội xuân'],[800,1255,'Khu dân cư']]:[])],mo:['Đến '+c.stationName+' để mua vé liên tỉnh.','Bấm E trước cửa địa danh; gặp hướng dẫn viên nhận nhiệm vụ (J).']};
+ KHU[id]={...prev,ten:c.name,diem:[...Object.values(VUNG_DATA.landmarks).filter(m=>m.city===id).map(m=>[...m.door,m.name]),[...c.host,'Hướng dẫn viên'],[...c.gate,c.stationName],...(id==='city'?[[...VUNG_DATA.firecracker,'Pháo hoa']]:[]),...(id==='city'?[[...VUNG_DATA.festivalReturn,'Hội xuân'],[800,1255,'Khu dân cư']]:[])],mo:['Đến '+c.stationName+' để mua vé liên tỉnh.','Bấm E trước cửa địa danh; gặp hướng dẫn viên nhận nhiệm vụ (J).']};
 }
 for(const [id,l] of Object.entries(VUNG_DATA.landmarks)){
  const prev=KHU[id]||{};

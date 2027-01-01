@@ -51,7 +51,18 @@ function nhaOng(g,o){const w=112,d=118,t=74,n=o.tang||3,h=t*n+10,v=vl(o.tuong,'v
  const p=new T.PlaneGeometry(w+4,34,28,6),q=p.attributes.position;for(let i=0;i<q.count;i++){const x=q.getX(i),k=(q.getY(i)+17)/34;q.setXYZ(i,x,61+k*13+Math.sin(x*.45)*(1-k)*1.4,34-k*32)}p.computeVertexNormals();const c=document.createElement('canvas');c.width=224;c.height=32;const z=c.getContext('2d');for(let i=0;i<14;i++){z.fillStyle=i%2?'#efe3c8':o.hien;z.fillRect(i*16,0,16,32)}const tx=new T.CanvasTexture(c);tx.colorSpace=T.SRGBColorSpace;msh(p,new T.MeshLambertMaterial({map:tx,side:T.DoubleSide}),0,0,0,a);bangChu(a,o.ten,22,50,30,42,16);denLong(a,-44,60,32,.95);
  if(o.maiBang){hop(a,tr,0,h,-d/2,w+4,14,d+4);const ds=[];for(let k=0;k<5;k++)chumLa(ds,V(-40+k*20,h+22,-14-rr(0,30)),13,110,['#5c7d2c','#72923a','#486624']);nhieu(a,laG,laM,ds)}else maiBon(a,w,d,h,34,o.mai,{kieu:'v',nho:9});quat(g,-w/2+8,40,.95);quat(g,w/2-6,36,.85)}
 // Nhà ga ngoài phố của từng bến xe
-function nhaGa(g,o){const w=178,d=82,h=84,v=vl('#ead9b4','vua',1.8),t=vl(o.mau,'vua',1.4),k=vl('#4a5a60','go');hop(g,vl('#948a7c','da',2.2),0,0,-d/2+8,w+18,8,d+30);const a=new T.Group();a.position.y=8;g.add(a);const cd={x:0,y:0,w:58,h:62,vom:1};tuong(a,v,w,h,8,[cd,{x:-60,y:24,w:36,h:36},{x:60,y:24,w:36,h:36}]);for(const s of[-1,1])hop(a,v,s*(w/2-4),0,-d/2,8,h,d-8);hop(a,v,0,0,-d+4,w,h,8);cuaSo(a,{x:-60,y:24,w:36,h:36},k);cuaSo(a,{x:60,y:24,w:36,h:36},k);cuaDi(a,cd,vl('#5d8a92','go'),.7);tuongVien(a,t,cd,5);hop(a,t,0,0,-d/2,w+3,14,d+3);hop(a,t,0,h-8,-d/2,w+5,9,d+5);maiBon(a,w,d,h,38,'#8f5d4a',{kieu:'v',nho:13});bangChu(a,o.ten,0,h-1,24,o.ten.length*8.4+22,22);for(const s of[-1,1]){denLong(a,s*46,h-8,14,1);quat(g,s*78,26,1)}}
+function nhaGa(g,o){
+ const w=246,d=94,h=74,da=vl('#a69a88','da',2),v=vl('#e6d5b6','vua',1.8),t=vl(o.mau,'vua',1.4),go=vl('#754b32','go'),kinh=vl('#55777a','go');
+ hop(g,da,0,0,-d/2+12,w+20,6,d+44);
+ const a=new T.Group();a.position.y=6;g.add(a);
+ const cs=[{x:0,y:0,w:76,h:58},{x:-82,y:20,w:42,h:35},{x:82,y:20,w:42,h:35}];
+ tuong(a,v,w,h,8,cs);for(const q of cs.slice(1))cuaSo(a,q,kinh);
+ for(const z of[-d])hop(a,v,0,0,z,w,h,8);for(const k of[-1,1]){hop(a,v,k*(w/2-4),0,-d/2,8,h,d);tru(a,go,k*111,0,36,4,4,h-4,10);quat(g,k*115,32,.85)}
+ hop(a,t,0,h-7,-d/2,w+10,12,d+10);
+ matMai(a,V(-w/2-10,h+4,-d-6),V(1,0,0),w+20,V(0,-12,d+45).normalize(),d+48,'#7e5141',{reu:.5});
+ hop(a,go,0,h-8,37,w+8,7,7);bangChu(a,o.ten,0,h+5,45,Math.min(w-20,o.ten.length*9.5+46),24);
+ for(const k of[-1,1])denLong(a,k*87,h-6,38,.85);
+}
 // Đình làng, nhà ga lớn trong bến xe
 function dinhLang(g){const w=250,d=100,h=78,s=vl('#93301f','go',1.4),da=vl('#a69a88','da',2.2);hop(g,da,0,0,-d/2+8,w+36,14,d+50);for(let i=0;i<3;i++)hop(g,da,0,0,34+i*7,90,14*(3-i)/4,8);const a=new T.Group();a.position.y=14;g.add(a);const c=[-1,0,1].map(i=>({x:i*66,y:0,w:42,h:62}));tuong(a,vl('#d8b98a','vua',2.4),w-14,h,7,c);for(const q of c)cuaDi(a,q,s,q.x?.1:.9);for(const k of[-1,1])hop(a,vl('#d8b98a','vua',2.4),k*(w/2-11),0,-d/2,8,h,d-8);for(let i=0;i<6;i++){const x=-w/2+7+(w-14)*i/5;tru(a,s,x,0,24,4.6,4.2,h-3,14);tru(a,da,x,0,24,7.4,6.6,5,14)}hop(a,s,0,h-13,24,w,7,6);maiHai(a,w,d+22,h,60,'#8a4f3e',{nho:18,ngang:18,vong:22,reu:1.5});for(const k of[-1,1]){const y=h+74,z=-(d+22)/2,q=new T.CatmullRomCurve3([V(k*18,y,z),V(k*30,y+9,z),V(k*44,y+3,z),V(k*54,y+14,z),V(k*60,y+24,z)]);msh(new T.TubeGeometry(q,20,3,8),vl('#4f8a76','da',2),0,0,0,a);denLong(a,k*96,h-14,30,1.1);quat(g,k*72,58,1.3)}msh(new T.SphereGeometry(6.5,16,12),vl('#e0a23a','tron'),0,h+82,-(d+22)/2,a);bangChu(a,'ĐÌNH LÀNG',0,h-22,31,86,18)}
 export const NHA={'dinh-lang':dinhLang,'nha-pho':nhaPho,'nha-la':nhaTranh,'nha-vuon':nhaVuon,'pho-co':phoCo,'nha-ong':nhaOng,'nha-ga':nhaGa,'quan-pho':g=>quanPho(g)};

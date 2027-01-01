@@ -32,9 +32,38 @@ globalThis.VUNGMIEN=(()=>{
  const pond={hue:B.hue.ho,'hoi-an':B['hoi-an'].ho,'ha-noi':B['ha-noi'].ho};
  const TENKHU={city:'KHU PHỐ TẾT',hue:'PHỐ NHÀ VƯỜN','hoi-an':'PHỐ ĐÈN LỒNG','ha-noi':'PHỐ CỔ'};
  const gateFoot=id=>[cities[id].gate[0],cities[id].gate[1]-48];
+ const npcAt=(id,a,b)=>D.npcs[id]?.filter(n=>Math.hypot(a-n[0],b-n[1])<56).sort((n,m)=>Math.hypot(a-n[0],b-n[1])-Math.hypot(a-m[0],b-m[1]))[0];
+ // Công việc của NPC phụ thuộc vai trò từng địa phương, không phụ thuộc mẫu trang phục.
+ const taskFor=n=>{
+  const ten=n[3].toLocaleLowerCase('vi');
+  if(/gói bánh|làm bánh|làm mứt/.test(ten))return ['bánh','Chuẩn bị mâm Tết','Chọn nguyên liệu hoặc món làm từ gạo nếp.',['Bánh chưng, bánh tét','Bột mì và nước ngọt'],0];
+  if(/xin chữ|thư pháp/.test(ten))return ['chữ','Xin chữ đầu năm','Chọn một chữ đầu xuân.',['Phúc','An','Lộc'],-1];
+  if(/hoa đăng/.test(ten))return ['đăng','Thả hoa đăng','Chọn lời ước gửi theo hoa đăng.',['Gia đình bình an','Một năm may mắn'],-1];
+  if(/bán đèn/.test(ten))return ['đèn','Chọn đèn lồng','Chọn màu đèn bạn thích.',['Đỏ','Vàng','Hồng'],-1];
+  if(/cu tèo/.test(ten))return ['lân','Mừng lân','Chọn nhịp trống hội.',['Tùng — cắc — tùng','Tùng tùng — cắc'],-1];
+  if(/bán mai|bán hoa/.test(ten))return ['hoa','Chọn hoa Tết','Chọn một loài hoa mang về chúc Tết.',['Mai vàng','Đào hồng','Cúc vàng'],-1];
+  if(/bán phở/.test(ten))return ['bếp','Mời khách đầu năm','Chọn cách thưởng thức bát phở nóng.',['Thêm hành','Thêm chút chanh'],-1];
+  if(/bé |khách|cô dạo/.test(ten))return ['chúc','Chúc Tết','Chọn lời chúc đầu năm.',['An khang thịnh vượng','Gia đình mạnh khỏe'],-1];
+  return null
+ };
+ const npcTalkAt=n=>['Gặp '+n[3],()=>{const activity=taskFor(n);
+ if(!activity)return talkBox(n[3],n[4]);const [,ten,q,answers,ok]=activity;
+ show(n[3],n[4],[[ten,()=>show(ten,q,[...answers.map((a,i)=>[a,()=>talkBox(n[3],ok<0||ok===i?'Cảm ơn bạn! '+a+'. Chúc mừng năm mới!':'Thử lại nhé!')]),['Đóng',close]])],['Đóng',close]])
+ }];
+ // Dùng lại vật dụng đã dựng trên GitHub: hoa, đèn, nồi bánh; thêm hơi nước và ánh đèn chuyển động.
+ function npcActivity(n,t){const [a,b]=n,job=taskFor(n)?.[0],px=a+40;
+  if(job==='bánh'||job==='bếp'){V.dan('noibanh',-40,-76,80,82,V.noiBanh,px,b);for(let i=0;i<4;i++){const u=(t/1500+i/4)%1;E(px+Math.sin(u*7+i)*7,b-55-u*35,2+u*5,3+u*6,`rgba(255,255,245,${.55*(1-u)})`)}}
+  else if(job==='hoa')A.ve('mai-0',px+4,b,.46);
+  else if(job==='đèn')A.ve('long-den',px,b-8,.60);
+  else if(job==='đăng'){A.ve('hoadang0',px,b-4,.75);E(px,b-15,10+Math.sin(t/170)*2,5,'#ffd78c55')}
+  else if(job==='chữ'){A.ve('bannho',px,b,.72);g.save();g.translate(px,b-22);g.rotate(-.08);R(-13,-8,26,14,'#d7352d');T('Phúc',0,2,9,'#ffdfa1');g.restore()}
+ }
  // Hình 2D dự phòng cho cây, ghế, đèn khi ảnh chưa tải xong
  function veTam(w,id,c){const {x:px,y:py}=w;if(['me','cau','mai','dao'].includes(w.k))V.dan('vung-cay-'+id,-80,-170,160,184,()=>treeP(0,0,c.flower,.77),px,py);else if(w.k==='ghe')V.dan('vung-ghe',-56,-44,112,54,K.ghe,px,py);else if(w.k==='den'){const i=['den-do','den-vang','den-luc'].indexOf(w.hinh);V.dan('vung-den'+i,-22,-104,66,114,()=>K.cotDen([V.DO,V.VANG,V.LUC][i]),px,py)}}
- const outsideGround=id=>K.matDat(id,places(id).map(([,l])=>l.at),homes[id],pond[id],cities[id].flower);
+ const outsideGround=id=>{K.matDat(id,places(id).map(([,l])=>l.at),homes[id],pond[id],cities[id].flower);
+  for(const [a,b,rx,ry] of B[id].dao||[]){E(a,b,rx,ry,'#b0a28c');E(a,b,rx-7,ry-6,'#c7b6a0')}
+  for(const [a,b,c,d] of B[id].cau||[]){R(a,c,b-a,d-c,'#ad6041');for(let y=c;y<d;y+=12)R(a+3,y,b-a-6,2,'#e1a878');for(const x of[a,b]){L([[x,c],[x,d]],5,'#a83127');for(let y=c;y<=d;y+=25){R(x-3,y-19,6,21,'#a83127')}}}
+ };
  globalThis.ground=()=>outsideGround('city');objs={};
  function actor(a,b,n,t,label,marked=false,z=.7){
   tuong({n},a,b,z,t,x<a?-1:1);
@@ -49,7 +78,7 @@ globalThis.VUNGMIEN=(()=>{
   for(const [key,l] of places(id)){const [px,py]=l.at;push(px,py,()=>occlusion(px,py,215,260,()=>A.ve('do-thi-'+key,px,py,1,id)||V.dan('do-thi-'+key,-250,-330,500,380,()=>kienTruc(key,0,0),px,py)))}
   homes[id].forEach((h,i)=>push(h.x,h.y,()=>occlusion(h.x,h.y,102,id==='ha-noi'?230:180,()=>A.ve('nha-'+h.name,h.x,h.y,1,id)||V.dan('nha-pho-'+id+'-'+h.name,-108,-262,216,276,()=>K.nhaDan(id,h.name,i,h.color),h.x,h.y))));
   for(const w of B[id].vat)if(!w.ma)push(w.x,w.y,()=>cheMo(w,()=>A.ve(w.hinh,w.x,w.y,w.s||1,id)||veTam(w,id,c)));
-  if(pond[id])a.push({x:pond[id][0],y:pond[id][1]-pond[id][3],to:1,d:()=>K.matNuoc(pond[id],id,t)});
+  if(pond[id]&&id!=='ha-noi')a.push({x:pond[id][0],y:pond[id][1]-pond[id][3],to:1,d:()=>K.matNuoc(pond[id],id,t)});
   // Cổng chào đầu trục phố mang tên khu
   push(800,398,()=>occlusion(800,398,95,125,()=>A.ve('cong-chao',800,398,1,id)||V.dan('cong-chao-'+id,-135,-205,270,215,()=>K.congChao(TENKHU[id]),800,398)));
   const [hx,hy]=c.host;push(hx,hy,()=>actor(hx,hy,c.n,t,'Hướng dẫn viên',true));
@@ -61,18 +90,16 @@ globalThis.VUNGMIEN=(()=>{
    const [px,py]=TM;push(px,py,()=>{V.dan('cayxoai',-92,-212,184,222,V.cayXoai,px,py);mango.forEach(m=>{if(m.off<=0)V.xoai(px+m.a,py+m.b-320)})});
    push(dog.x,dog.y,()=>CHO.ve(t));push(hen.x,hen.y,()=>GA.vePho(t));
    for(const [a,b,txt,dir_] of[[80,760,'Hội xuân','l'],[910,1250,'Khu dân cư','d']])push(a,b,()=>V.veBang(txt,dir_,a,b,22,.75));
-  }else{
-   // Người dạo xuân đi dọc hè (không đi xuyên tòa nhà).
-   for(let i=0;i<4;i++){const px=130+i*410+Math.sin(t/4000+i)*35,py=i%2?760:455;push(px,py,()=>tuong({n:(i+5)%12},px,py,.59,t,Math.cos(t/4000+i)<0?-1:1))}
   }
+  for(const npc of D.npcs[id]||[]){const [px,py,n,ten]=npc;push(px,py,()=>{npcActivity(npc,t);actor(px,py,n,t,Math.hypot(x-px,Y-py)<125?ten:'',false,.68)})}
   return a
  }
  const rect=(a,b,x,y,w,h)=>Math.abs(a-x)<w&&b>y-h&&b<y+3;
  function outdoorBlocked(id,a,b){
   if(BO_CUC.moi(B[id]).some(w=>BO_CUC.chan(w,a,b)))return true;
-  if(rect(a,b,...gateFoot(id),92,65))return true;
+  if(rect(a,b,...gateFoot(id),148,64))return true;
   if(id==='city'&&(OBJ.some(([px,py],i)=>Math.hypot(a-px,b-py)<[28,21,27,26,12][i])||Math.hypot(a-TM[0],b-TM[1])<27))return true;
-  return[B[id].ho,...(B[id].ho2||[])].some(p=>p&&((a-p[0])/(p[2]+8))**2+((b-p[1])/(p[3]+8))**2<1)
+  return BO_CUC.trongHo(B[id],a,b)
  }
  const chanThanhPho=(a,b)=>outdoorBlocked('city',a,b);
  // Màn hình rộng hơn phòng: nối tiếp tường, sân, vách gỗ ra hai bên thay vì để màu trơn
@@ -100,14 +127,17 @@ globalThis.VUNGMIEN=(()=>{
  const busColors={city:V.CAM,hue:'#a070dc','hoi-an':'#2fbf83','ha-noi':V.LAM};
  function drawBus(px,py,col,label){V.chung.newBus(px-106,py-26,col,label)}
  function terminalBg(id){const from=D.stations[id].city;K.benXe(from,cities[from].stationName,D.destinations(from).map(to=>[cities[to].name,D.price(from,to)/1000+'k',busColors[to]]),from==='city')}
- function terminal(id){const from=D.stations[id].city;R(-1500,-900,3900,900,'#7fd0f7');R(-1500,0,3900,1600,'#c9c3dc');if(A.nen('ben-xe')){A.ve('ten-ben-'+from,450,262,1,'ben-xe');D.destinations(from).forEach((to,i)=>{T('Bến '+(i+1),163,166+i*21,11,'#ffd98a');T(cities[to].name,213,166+i*21,11.5,'#fff6e0');T(D.price(from,to)/1000+'k',258,166+i*21,11,'#a8f0c0')});T('CHUYẾN XE XUÂN',212,146,11,'#ffe9a8')}else background(id,2100,700,()=>terminalBg(id),-600);actor(450,204,10,last,'',false,.55);
+ function terminal(id){const from=D.stations[id].city;R(-1500,-900,3900,900,'#7fd0f7');R(-1500,0,3900,1600,'#c9c3dc');if(A.nen('ben-xe')){A.ve('ten-ben-'+from,450,262,1,'ben-xe');D.destinations(from).forEach((to,i)=>{T('Bến '+(i+1),163,166+i*21,11,'#ffd98a');T(cities[to].name,213,166+i*21,11.5,'#fff6e0');T(D.price(from,to)/1000+'k',258,166+i*21,11,'#a8f0c0')});T('CHUYẾN XE XUÂN',212,146,11,'#ffe9a8')}else background(id,2100,700,()=>terminalBg(id),-600);g.save();g.beginPath();g.rect(372,112,156,79);g.clip();actor(450,238,10,last,'',false,.65);g.restore();
   D.destinations(from).forEach((to,i)=>{const [px,py]=D.terminal.bays[i];V.dan('bien-ben'+i,-20,-136,40,142,()=>K.bienBen(i+1),px-127,py-6);drawBus(px,py,busColors[to],cities[to].name);if(tripTicket?.from===from&&tripTicket?.to===to)V.dan('ve-cua-ban',-66,-14,132,30,()=>V.bienGo('Vé của bạn',0,0,122,24,13,V.LUC),px,py+4)});
   if(from==='city')drawBus(165,640,V.DO,'Về quê');
+  else{for(const px of[100,760]){A.ve('ghe-0',px,602,.95);A.ve('mai-0',px+42,625,.7)}}
+  for(const [px,py,n] of[[52,540,0],[320,546,6],[585,548,4],[851,548,11]])actor(px,py,n,last,'',false,.63);
+
   V.veBang('Về thành phố','d',566,672,10,.7)
  }
  function arrive(id,a){close();next=()=>{room=null;go(id);[x,Y]=a;face='u';fx=[]}}
  function enterStation(cityId){arrive(cities[cityId].station,[450,640])}
- function leaveStation(){const from=D.stations[place]?.city;if(!from)return;travelCity=from;save();room=null;go(from);[x,Y]=cities[from].arrival;face=from==='city'?'d':'u';fx=[]}
+ function leaveStation(){const from=D.stations[place]?.city;if(!from)return;travelCity=from;save();room=null;go(from);[x,Y]=cities[from].arrival;face='d';fx=[]}
  function enterLand(id){arrive(id,[600,778])}
  function exitLand(){const l=landmarks[place];tatPhim();arrive(l.city,l.door)}
  const fmt=n=>n.toLocaleString('vi-VN')+'đ';
@@ -119,8 +149,23 @@ globalThis.VUNGMIEN=(()=>{
   show('Quầy vé · '+cities[from].name,'Chọn tuyến. Số dư: '+fmt(money)+'. Vé chỉ dùng một lượt.',[...D.destinations(from).map(to=>[cities[to].name+' · '+fmt(D.price(from,to)),()=>confirmBuy(from,to)]),...(from==='city'?[['Vé xe về quê',buy]]:[]),['Đóng',close]])
  }
  function confirmBuy(from,to){const cost=D.price(from,to);show('Mua vé xe',cities[from].name+' → '+cities[to].name+' · '+fmt(cost)+'. Bạn sẽ thanh toán bằng lì xì.',[['Thanh toán',()=>{if(place!==cities[from].station||!near(D.terminal.counter,92))return close();const r=D.buyTicket(money,tripTicket,from,to);if(!r.ok)return show('Quầy vé',r.msg,[['Quay lại',routes]]);money=r.wallet;tripTicket=r.ticket;hud();save();show('Mua vé thành công','Vé '+cities[from].name+' → '+cities[to].name+'. Đến bến '+(D.destinations(from).indexOf(to)+1)+' để lên đúng xe.',[['Đi tới xe',close]])}],['Quay lại',routes]])}
+ function rideIntercity(from,to,complete){
+  close();open=true;keys.l=keys.r=keys.u=keys.d=0;v=vy=0;
+  const screen=document.createElement('div');screen.className='ride-overlay';screen.setAttribute('role','dialog');screen.setAttribute('aria-label','Hành trình xe khách');
+  const canvas=document.createElement('canvas'),panel=document.createElement('div'),title=document.createElement('strong'),caption=document.createElement('span'),skip=document.createElement('button'),meter=document.createElement('progress');
+  title.textContent=cities[from].name+' — '+cities[to].name;caption.textContent='Đang rời bến…';skip.textContent='Bỏ qua';meter.max=1;meter.value=0;panel.append(title,caption,meter,skip);screen.append(canvas,panel);document.body.append(screen);const ctx=canvas.getContext('2d');ANHDUNG.tai('highway');let zero,done=false;
+  const end=()=>{if(done)return;done=true;screen.remove();close();complete()};skip.onclick=end;
+  function frameRide(t){if(done)return;zero??=t;const p=Math.min(1,(t-zero)/8000);meter.value=p;caption.textContent=p<.25?'Rời '+cities[from].name+'…':p<.8?'Trên đường du xuân…':'Sắp đến '+cities[to].name+'…';
+   if(p===1){end();return}
+   const w=canvas.clientWidth,h=canvas.clientHeight;if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}const old=g;
+   try{g=ctx;const z=Math.max(w/1050,h/700);g.setTransform(z,0,0,z,(w-1050*z)/2,(h-700*z)/2);R(-2000,-2000,5000,5000,'#9ebe82');
+    const dx=(t-zero)*.14%1600;for(const a of[-dx,1600-dx]){g.save();g.translate(a,0);if(!ANHDUNG.nen('highway')){R(0,0,1600,700,'#8ba66a');R(0,276,1600,280,'#77736d');for(let i=0;i<18;i++)R(i*100,421,52,6,'#f6ead5')}g.restore()}
+    g.save();g.translate(525,480+Math.sin(t/110)*1.7);g.scale(1.75,1.75);V.chung.newBus(-106,-26,busColors[to],cities[to].name);g.restore();
+   }finally{g=old}requestAnimationFrame(frameRide)
+  }requestAnimationFrame(frameRide)
+ }
  function board(from,to){const r=D.boardTicket(tripTicket,from,to);if(!r.ok)return show('Lơ xe',r.msg+' Mua vé ở quầy trước nhé.',[['Đóng',close]]);
-  show('Lên xe',cities[from].name+' → '+cities[to].name+'. Vé sẽ được sử dụng khi khởi hành.',[['Khởi hành',()=>{const check=D.boardTicket(tripTicket,from,to);if(place!==cities[from].station||!near(D.terminal.bays[D.destinations(from).indexOf(to)],65)||!check.ok)return close();tripTicket=null;travelCity=to;save();arrive(check.destination,[450,640]);window.duToast?.('Đã sử dụng vé đến '+cities[to].name,'location',3000)}],['Ở lại',close]])
+  show('Lên xe',cities[from].name+' → '+cities[to].name+'. Vé sẽ được sử dụng khi khởi hành.',[['Khởi hành',()=>{const check=D.boardTicket(tripTicket,from,to);if(place!==cities[from].station||!near(D.terminal.bays[D.destinations(from).indexOf(to)],65)||!check.ok)return close();tripTicket=null;travelCity=to;save();rideIntercity(from,to,()=>{arrive(check.destination,[450,640]);window.duToast?.('Đã đến '+cities[to].name,'location',3000)})}],['Ở lại',close]])
  }
  const oldSpot=spot;spot=()=>{
   if(D.own(D.stations,place)&&!room){
@@ -130,6 +175,7 @@ globalThis.VUNGMIEN=(()=>{
    const i=D.terminal.bays.findIndex(p=>near(p,62));if(i>=0){const to=D.destinations(from)[i];return['Lên xe đi '+cities[to].name,()=>board(from,to)]}
    if(from==='city'&&near(D.terminal.village,66))return['Lên xe về quê',()=>ticket?ride():show('Lơ xe','Bạn chưa có vé xe về quê.',[['Đóng',close]])];
    if(from==='city'&&Math.abs(x-DUA.SAN[0])<125&&Math.abs(Y-DUA.SAN[1]-20)<62)return['Đua xe máy',DUA.mo];
+   if(near([320,546],54)||near([585,548],54))return['Hỏi khách chờ xe',()=>talkBox('Khách đi xe','Mua vé ở quầy, rồi tìm đúng ô xe theo điểm đến. Chúc bạn thượng lộ bình an!')];
    return['Đi dạo',()=>{}]
   }
   if(!room&&city(place)){
@@ -137,6 +183,8 @@ globalThis.VUNGMIEN=(()=>{
    if(near(cities[place].host,82))return['Nhận nhiệm vụ',()=>host(place)];
    const o=D.legacy[place];if(o&&near(o.at,65))return['Trò chuyện',()=>{const old=x;x=N[o.i].x;npcTalk();x=old}];
    for(const [id,l] of places(place))if(near(l.door,72))return['Vào '+l.name,()=>enterLand(id)];
+   if(place==='city'&&near(D.firecracker,65))return['Đốt pháo hoa',()=>{crackT=now()+4000;fwEnd=now()+10000;fwNext=0;window.duToast?.('Chúc mừng năm mới!','',3000)}];
+   const npc=npcAt(place,x,Y);if(npc)return npcTalkAt(npc);
    if(region(place)){
     const h=homes[place].find(h=>near([h.x,h.y+36],60));if(h)return['Chúc Tết nhà '+h.name,()=>{const k=place+'-nha-'+h.name;const first=!visited.has(k);if(first){visited.add(k);money+=10000;hud();save();mungLiXi(10000)}talkBox('Nhà '+h.name,first?'Chúc bạn năm mới bình an! Nhận 10.000đ lì xì lấy lộc.':'Mời bạn dạo phố vui xuân!')}];
     return['Đi dạo',()=>{}]
@@ -175,20 +223,24 @@ globalThis.VUNGMIEN=(()=>{
   show(cities[id].guide,'Mỗi hành trình có các chặng khám phá, hãy ghi dấu đúng thứ tự rồi quay lại đây để nhận dấu xuân.',[...buttons,['Sổ nhiệm vụ',()=>{close();openJournal()}],['Đóng',close]])
  }
  const journal=document.createElement('section');journal.id='quest-journal';journal.className='festival-overlay';journal.hidden=true;journal.setAttribute('role','dialog');journal.setAttribute('aria-modal','true');journal.setAttribute('aria-labelledby','quest-title');
- journal.innerHTML='<div class="festival-window quest-window"><div class="festival-heading"><div><small>Sổ tay du xuân</small><h2 id="quest-title">Nhiệm vụ</h2></div><button type="button" class="subtle-btn" id="quest-close">Đóng</button></div><div class="quest-body"><div id="quest-summary"></div><div id="quest-list"></div><section id="souvenir-list"></section></div></div>';
+ journal.innerHTML='<div class="festival-window quest-window"><div class="festival-heading"><div><small>Sổ tay du xuân</small><h2 id="quest-title">Nhiệm vụ</h2></div><button type="button" class="subtle-btn" id="quest-close">Đóng</button></div><div class="quest-body"><div id="quest-summary"></div><div id="quest-filters" aria-label="Lọc nhiệm vụ"></div><div id="quest-list"></div><section id="souvenir-list"></section></div></div>';
  document.body.append(journal);
  const make=(tag,cls,txt)=>{const a=document.createElement(tag);a.className=cls;if(txt!=null)a.textContent=txt;return a};
+ let questFilter='accepted';
  function renderJournal(){
   const st=getState(),list=$('quest-list'),complete=Object.values(st).filter(a=>a.complete).length;
   $('quest-summary').textContent=(!offline()&&!onlineLoaded?'Chưa đồng bộ · ':'')+complete+'/'+Object.keys(D.quests).length+' dấu xuân đã nhận';
+  const selected=Object.keys(st).filter(id=>!st[id].complete).length,filters=$('quest-filters');filters.replaceChildren();
+  for(const [key,label] of [['accepted','Đã nhận ('+selected+')'],['complete','Hoàn thành ('+complete+')'],['all','Tất cả']]){const button=make('button','quest-filter',label);button.type='button';button.setAttribute('aria-pressed',String(key===questFilter));button.onclick=()=>{questFilter=key;renderJournal()};filters.append(button)}
   list.replaceChildren();
-  for(const [id,q] of Object.entries(D.quests)){const p=st[id],card=make('article','quest-card'),head=make('div','quest-card-head');
+  for(const [id,q] of Object.entries(D.quests)){const p=st[id];if(questFilter==='accepted'&&(!p||p.complete)||questFilter==='complete'&&!p?.complete)continue;const card=make('article','quest-card'),head=make('div','quest-card-head');
    head.append(make('strong','',q.name),make('span','quest-state',p?.complete?'Hoàn thành':p?p.step===q.steps.length?'Chờ trả nhiệm vụ':'Đang thực hiện':'Chưa nhận'));card.append(head,make('div','quest-copy',q.desc));
    const bar=make('div','quest-meter');const fill=make('div','');fill.style.width=(p?p.step/q.steps.length*100:0)+'%';bar.append(fill);card.append(bar);
    const ol=make('ol','quest-steps');q.steps.forEach((id,i)=>{const li=make('li',p&&i<p.step?'step-done':p&&i===p.step?'step-next':'',landmarks[id].name+' · '+cities[landmarks[id].city].name);ol.append(li)});card.append(ol);
    const tip=p?.complete?'Đã nhận '+q.reward+'.':!p?'Nhận từ '+cities[q.city].guide+' tại '+cities[q.city].name+'.':p.step===q.steps.length?'Quay lại hướng dẫn viên tại '+cities[q.city].name+'.':'Tiếp theo: '+landmarks[q.steps[p.step]].name+'.';
    card.append(make('div','quest-tip',tip));list.append(card)
   }
+  if(!list.childElementCount)list.append(make('p','quest-empty',questFilter==='accepted'?'Chưa có nhiệm vụ đang thực hiện. Gặp hướng dẫn viên ở thành phố để nhận nhiệm vụ.':'Chưa hoàn thành nhiệm vụ nào.'));
   const souvenirs=$('souvenir-list');souvenirs.replaceChildren();const memories=Object.entries(heritageMemory);
   if(memories.length){souvenirs.append(make('h3','','Kỷ niệm chuyến đi'));for(const [id,value] of memories){if(!landmarks[id])continue;const item=make('div','souvenir-card');item.append(make('strong','',landmarks[id].name),make('span','',value));souvenirs.append(item)}}
  }
@@ -198,10 +250,12 @@ globalThis.VUNGMIEN=(()=>{
  $('quest-close').onclick=closeJournal;journal.addEventListener('click',e=>{if(e.target===journal)closeJournal()});
  addEventListener('keydown',e=>{if(!journal.hidden&&(e.key==='Escape'||phimBam(e)==='j')){e.preventDefault();e.stopImmediatePropagation();closeJournal();return}
   if(!e.repeat&&!e.ctrlKey&&!e.altKey&&!e.metaKey&&!['INPUT','TEXTAREA','SELECT'].includes(e.target?.tagName)&&phimBam(e)==='j'&&!open){e.preventDefault();e.stopImmediatePropagation();openJournal()}},true);
+ const toolbar=document.querySelector('.hud-actions')||document.querySelector('header');
+ const direct=make('button','subtle-btn quest-toolbar','Nhiệm vụ');direct.type='button';direct.id='quest-toolbar';direct.title='Sổ nhiệm vụ (J)';direct.onclick=openJournal;toolbar?.append(direct);
  const questButton=make('button','menu-action','Sổ nhiệm vụ (J)');questButton.type='button';questButton.onclick=()=>{const menu=$('game-menu');if(menu)menu.hidden=true;open=false;openJournal()};$('menu-actions')?.append(questButton);
  // Hiển thị nhiệm vụ đang theo dõi dưới tên khu vực; không thay đổi HUD ví gốc.
  const track=make('div','quest-track-label','');track.hidden=true;document.querySelector('.hud-identity')?.append(track);
- setInterval(()=>{const st=getState(),q=Object.entries(st).find(([,a])=>!a.complete);if(!q||login.style.display!=='none'){track.hidden=true;return}
+ setInterval(()=>{const st=getState();direct.textContent='Nhiệm vụ'+(Object.values(st).filter(a=>!a.complete).length?' ('+Object.values(st).filter(a=>!a.complete).length+')':'');const q=Object.entries(st).find(([,a])=>!a.complete);if(!q||login.style.display!=='none'){track.hidden=true;return}
  const [id,a]=q,m=D.quests[id];track.hidden=false;track.textContent=a.step<m.steps.length?'Nhiệm vụ: '+landmarks[m.steps[a.step]].name:'Trả nhiệm vụ: '+cities[m.city].name},400);
- return{kienTruc,trongKhung,chanThanhPho,terminal,leaveStation,homes,gateFoot,blocked:outdoorBlocked,sync,disconnected,receive,openJournal};
+ return{npcTalkAt,kienTruc,trongKhung,chanThanhPho,terminal,leaveStation,homes,gateFoot,blocked:outdoorBlocked,sync,disconnected,receive,openJournal};
 })();

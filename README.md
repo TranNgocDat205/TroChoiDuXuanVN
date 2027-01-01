@@ -2,6 +2,10 @@
 
 Trò chơi dạo phố Tết chạy trên trình duyệt: bốn thành phố, làng quê, hội xuân, khu dân cư, các trò chơi nhỏ, trò chuyện bằng chữ và mic. Bản đang chạy: <https://trochoiduxuanvietnam.onrender.com/>
 
+## Cập nhật bản đồ và NPC
+
+Xem [hướng dẫn cập nhật, kiểm thử và đưa lên nhánh riêng](tai-lieu/HUONG-DAN-CAP-NHAT-MAP.md).
+
 ## Chạy thử
 
 ```

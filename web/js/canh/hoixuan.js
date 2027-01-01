@@ -88,7 +88,7 @@ function canh(t){T0=t;const k=Math.min(s*Math.min(devicePixelRatio||1,1.5),1.8),
  ds.sort((a,b)=>a[0]-b[0]);ds.forEach(([y,d])=>y<=Y&&d())}
 
 // ===== Nối vào game =====
-const vao=()=>{go('hoi-xuan');x=RA[0]-60;Y=RA[1];face='s';dir=-1;fx=[]},ve=()=>{go('city');x=70;Y=665;face='s';dir=1;fx=[]};
+const vao=()=>{go('hoi-xuan');x=RA[0]-60;Y=RA[1];face='s';dir=-1;fx=[]},ve=()=>{go('city');[x,Y]=VUNG_DATA.festivalReturn;face='s';dir=1;fx=[]};
 const veCu=village;village=t=>{if(place!='hoi-xuan')return veCu(t);canh(t);if(x>=HW-35&&keys.r&&Y>560&&Y<700&&!next)next=ve};
 const truocCu=front;front=t=>{if(place!='hoi-xuan')return truocCu(t);ds.forEach(([y,d])=>y>Y&&d())};
 const chanCu=blocked;blocked=(a,b)=>place!='hoi-xuan'?chanCu(a,b):BO_CUC.khu['hoi-xuan'].vat.some(w=>!w.nen&&!w.ma&&BO_CUC.chan(w,a,b))||b<285||b>965||Math.hypot(a-700,(b-600)*2)<26||Math.hypot(a-TRUM[0],(b-TRUM[1])*2)<32||Math.hypot(a-642,(b-380)*2)<22||[1303,1487].some(p=>Math.hypot(a-p,(b-560)*2)<20)
