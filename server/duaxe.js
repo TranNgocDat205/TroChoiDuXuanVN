@@ -1,6 +1,6 @@
 // Phòng đua xe máy ở bến xe. Máy chủ giữ danh sách phòng, phát số "hat" (sinh ra đường đua) và giờ xuất phát,
 // chuyển vị trí giữa những người cùng phòng và chốt giờ về đích. Xe tự chạy do từng máy tính ra từ "hat" nên không cần gửi.
-const LUAT=require('../luat-dua.js'),DEM=+process.env.DUA_DEM||4000,CHO_MUON=+process.env.DUA_CHO||30000,TOI_DA=240000;
+const LUAT=require('../web/js/tro-choi/luat-dua.js'),DEM=+process.env.DUA_DEM||4000,CHO_MUON=+process.env.DUA_CHO||30000,TOI_DA=240000;
 module.exports=({clients,send,ban})=>{
 const phong=new Map();let so=0; // mã -> {ma,chu,muc,bot,nguoi:Map(id->{cho,z,tg}),chay,van,hat,luc}
 const cua=id=>[...phong.values()].find(p=>p.nguoi.has(id));

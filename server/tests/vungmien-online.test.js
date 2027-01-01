@@ -1,5 +1,5 @@
 const {test}=require('node:test'),assert=require('node:assert/strict'),{spawn}=require('node:child_process');
-const fs=require('node:fs'),os=require('node:os'),path=require('node:path'),net=require('node:net'),{WebSocket}=require('ws'),D=require('../../vung-data.js');
+const fs=require('node:fs'),os=require('node:os'),path=require('node:path'),net=require('node:net'),{WebSocket}=require('ws'),D=require('../../web/js/canh/vung-data.js');
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 test('nhiệm vụ SQLite, chat và vị trí tách riêng ở các thành phố',async t=>{
  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'duxuan-vung-')),probe=net.createServer();

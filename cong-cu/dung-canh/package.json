@@ -1,0 +1,1 @@
+{"name":"dung-canh","private":true,"type":"module","description":"Dựng cảnh 3D rồi xuất thành ảnh cho game. Chỉ dùng lúc làm game, người chơi không tải.","scripts":{"dung":"node chay.mjs"},"dependencies":{"three":"^0.188.0"}}

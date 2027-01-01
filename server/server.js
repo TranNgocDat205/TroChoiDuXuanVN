@@ -1,11 +1,11 @@
 // Du xuân online: web tĩnh + WebSocket (gặp nhau trong game, phòng Tiến Lên 4 người) + SQLite
 const http=require('http'),fs=require('fs'),path=require('path'),vm=require('vm'),crypto=require('crypto');
-const {validLook,validTask}=require('../catalog.js');
-const VUNG_DATA=require('../vung-data.js');
+const {validLook,validTask}=require('../web/js/nhan-vat/catalog.js');
+const VUNG_DATA=require('../web/js/canh/vung-data.js');
 const {DatabaseSync}=require('node:sqlite'),{WebSocketServer}=require('ws');
-const ROOT=path.join(__dirname,'..'),STAKE=5000,MIN_STAKE=1000,MAX_STAKE=1000000,TURN=+process.env.TURN_MS||30000;
+const ROOT=path.join(__dirname,'../web'),STAKE=5000,MIN_STAKE=1000,MAX_STAKE=1000000,TURN=+process.env.TURN_MS||30000;
 // Dùng chung luật bài với bản chơi máy
-const {comboOf,beats}=vm.runInNewContext(fs.readFileSync(path.join(ROOT,'tienlen.js'),'utf8')+';({comboOf,beats})');
+const {comboOf,beats}=vm.runInNewContext(fs.readFileSync(path.join(ROOT,'js/tro-choi/tienlen.js'),'utf8')+';({comboOf,beats})');
 const db=new DatabaseSync(process.env.DB||path.join(__dirname,'data.db'));
 db.exec(`CREATE TABLE IF NOT EXISTS players(id INTEGER PRIMARY KEY,token TEXT UNIQUE,name TEXT,money INTEGER NOT NULL DEFAULT 50000,wins INTEGER NOT NULL DEFAULT 0);
 CREATE TABLE IF NOT EXISTS accounts(key TEXT PRIMARY KEY,player INTEGER UNIQUE,name TEXT,salt TEXT,pin TEXT,home TEXT);
@@ -73,7 +73,7 @@ function cafe(c,m){
 const ICE=[{urls:['stun:stun.l.google.com:19302','stun:stun.cloudflare.com:3478']}];
 if(process.env.TURN_URL)ICE.push({urls:process.env.TURN_URL.split(','),username:process.env.TURN_USER,credential:process.env.TURN_PASS});
 
-const TYPES={'.html':'text/html','.js':'text/javascript','.css':'text/css'},NHAC={'.mp3':'audio/mpeg','.m4a':'audio/mp4','.ogg':'audio/ogg'};
+const TYPES={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.webp':'image/webp'},NHAC={'.mp3':'audio/mpeg','.m4a':'audio/mp4','.ogg':'audio/ogg'};
 // Nhạc của người dùng trong thư mục nhac/; Safari đòi tải từng đoạn (Range)
 function guiNhac(req,res,ten){const f=path.join(ROOT,'nhac',ten);
  fs.stat(f,(e,st)=>{if(e||!st.isFile()||!st.size)return res.writeHead(404).end();
@@ -88,9 +88,9 @@ const traLoi=(req,res)=>{
  if(p=='/mic-https')return res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store'}).end(JSON.stringify({cong:congHttps})); // trang mở bằng http://<IP> hỏi địa chỉ dùng được mic
  if(p.startsWith('/nhac/')&&p!='/nhac/danh-sach.js'){let ten='';try{ten=decodeURIComponent(p.slice(6))}catch(e){}
   return /^[^\/\\:\0]+\.(mp3|m4a|ogg)$/i.test(ten)?guiNhac(req,res,ten):res.writeHead(404).end()}
- if(p!='/nhac/danh-sach.js'&&!/^\/[\w-]+\.(html|js|css)$/.test(p))return res.writeHead(404).end(); // chỉ phát file game ở thư mục gốc
+ if(p!='/nhac/danh-sach.js'&&!/^\/([\w-]+\.html|css\/[\w-]+\.css|js\/[\w-]+\/[\w-]+\.js|hinh\/[\w-]+\/[\w-]+\.webp)$/.test(p))return res.writeHead(404).end(); // chỉ phát file game trong thư mục web/
  // file không đổi từ lần trước thì trả lời 304, trình duyệt dùng lại bản đã có, khỏi tải lại
- fs.readFile(path.join(ROOT,p),(e,d)=>{if(e)return res.writeHead(404).end();const dau={'Content-Type':TYPES[path.extname(p)]+'; charset=utf-8','Cache-Control':'no-cache',ETag:'W/"'+hash(d).slice(0,20)+'"'};
+ fs.readFile(path.join(ROOT,p),(e,d)=>{if(e)return res.writeHead(404).end();const dau={'Content-Type':TYPES[path.extname(p)],'Cache-Control':p.endsWith('.webp')&&/[?&]v=\w/.test(req.url)?'public, max-age=31536000, immutable':'no-cache',ETag:'W/"'+hash(d).slice(0,20)+'"'};
   if(String(req.headers['if-none-match']||'').replace(/^W\//,'')==dau.ETag.slice(2))return res.writeHead(304,dau).end();res.writeHead(200,dau).end(d)})};
 const server=http.createServer((q,s)=>kenh(q,s)||traLoi(q,s));
 

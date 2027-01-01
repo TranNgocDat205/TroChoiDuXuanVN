@@ -1,6 +1,6 @@
 // Đua xe máy: luật đua giống nhau trên mọi máy, đường luôn đi được, và phòng đua trên máy chủ thật.
 const assert=require('node:assert/strict'),{test}=require('node:test'),{spawn}=require('node:child_process'),path=require('node:path'),fs=require('node:fs'),os=require('node:os'),net=require('node:net');const WebSocket=require('ws');
-const LUAT=require('../../luat-dua.js'),nghi=ms=>new Promise(r=>setTimeout(r,ms));
+const LUAT=require('../../web/js/tro-choi/luat-dua.js'),nghi=ms=>new Promise(r=>setTimeout(r,ms));
 test('cùng một số thì ra cùng đường đua và cùng xe tự chạy',()=>{for(const m of ['de','kho']){const a=LUAT.duong(777,m),b=LUAT.duong(777,m);assert.deepEqual(a.vat,b.vat);assert.deepEqual(a.cong,b.cong);assert.deepEqual(LUAT.bot(a,1,3),LUAT.bot(b,1,3));assert.notDeepEqual(a.vat,LUAT.duong(778,m).vat)}});
 test('hàng chướng ngại vật nào cũng có chỗ lách, xe tự chạy nào cũng về đích',()=>{for(const m of ['de','kho'])for(let h=1;h<=60;h++){const D=LUAT.duong(h*7919,m),hang=new Map();
  for(const o of D.vat){assert.ok(o.z<D.dai);if(o.loai!='lixi')hang.set(o.z,[...(hang.get(o.z)||[]),o])}

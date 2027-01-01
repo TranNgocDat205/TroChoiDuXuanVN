@@ -1,5 +1,5 @@
 // Đường đi của người chơi khác phải đều dù mạng chập chờn (muot.js).
-const assert=require('node:assert/strict'),{test}=require('node:test');require('../../muot.js');
+const assert=require('node:assert/strict'),{test}=require('node:test');require('../../web/js/mang/muot.js');
 let hat=5;const rnd=()=>(hat=hat*16807%2147483647)/2147483647;
 // di(t) trả về vị trí thật ở giây t; tin gửi mỗi 100 ms, tới theo thứ tự với độ trễ chập chờn; vẽ 60 khung/giây
 function chay(di,ms,tre=()=>80+rnd()*rnd()*160){const o={},khung=[],tin=[];let den=0,cu='';

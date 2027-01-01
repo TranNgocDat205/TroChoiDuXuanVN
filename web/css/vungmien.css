@@ -1,0 +1,21 @@
+/* Dùng bố cục và bảng màu giao diện gốc, không phụ thuộc vào CSS của các bản ZIP cũ. */
+.quest-window{width:min(840px,95%);max-height:92%;display:flex;flex-direction:column}
+.quest-body{padding:12px 16px 18px;overflow:auto;min-height:0;color:#593326;text-align:left}
+#quest-summary{margin-bottom:12px;font-weight:700;color:#975333}
+#quest-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:12px}
+.quest-card{position:relative;background:linear-gradient(#fffdf4,#ffefcf);border:2.5px solid #d98a4e;border-radius:18px;box-shadow:inset 0 0 0 3px #ffe3a6,0 4px 0 #c97a4a55;padding:14px;display:flex;flex-direction:column;gap:8px}
+.quest-card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.quest-card-head strong{font-size:16px;color:#c8303c}
+.quest-card-head strong::before{content:'';display:inline-block;width:15px;height:15px;margin:0 7px -2px 0;border-radius:50%;background:radial-gradient(circle at 50% 50%,#ff9f2e 0 23%,#0000 25%),radial-gradient(circle at 50% 18%,#ffc933 0 24%,#0000 26%),radial-gradient(circle at 82% 41%,#ffc933 0 24%,#0000 26%),radial-gradient(circle at 70% 80%,#ffc933 0 24%,#0000 26%),radial-gradient(circle at 30% 80%,#ffc933 0 24%,#0000 26%),radial-gradient(circle at 18% 41%,#ffc933 0 24%,#0000 26%)}
+.quest-state{font-size:11px;font-weight:700;background:linear-gradient(#ff6a6a,#e2323e);color:#fff3c4;border:1.5px solid #ffc933;border-radius:10px;padding:3px 8px;white-space:nowrap}
+.quest-copy,.quest-tip{font-size:13px;line-height:1.45}
+.quest-meter{height:11px;background:#f3d6a8;border:1.5px solid #d98a4e;border-radius:9px;overflow:hidden}
+.quest-meter>div{height:100%;background:linear-gradient(#ffffff70,#ffffff00 55%),repeating-linear-gradient(115deg,#35c48d 0 10px,#58d6a4 10px 20px);border-radius:9px;transition:width .2s}
+.quest-steps{padding:0 0 0 23px;margin:0;font-size:13px;line-height:1.65;color:#805c45}
+.quest-steps .step-done{color:#46783f;text-decoration:line-through}
+.quest-steps .step-next{color:#b32e29;font-weight:700}
+.quest-tip{background:#ffe3b8;color:#7a3a2a;padding:8px 10px;border-radius:11px;margin-top:auto}
+.quest-track-label{font-size:10px;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#ffdba1}
+@media(max-height:470px){.quest-window{max-height:96%}.quest-body{padding:8px}.quest-card{gap:5px;padding:8px}.quest-card-head strong{font-size:14px}.quest-track-label{max-width:120px;font-size:9px}}
+
+#souvenir-list{margin-top:16px;display:grid;gap:6px}#souvenir-list h3{font-size:17px;color:#8b2e27;margin:5px 0}.souvenir-card{display:flex;justify-content:space-between;gap:12px;padding:9px 12px;background:linear-gradient(#fffdf4,#ffefcf);border:2px solid #eacb91;border-radius:12px;font-size:13px}.souvenir-card span{text-align:right;color:#805c45}

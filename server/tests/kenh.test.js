@@ -2,7 +2,7 @@
 const assert=require('node:assert/strict'),{test}=require('node:test');
 const {spawn}=require('node:child_process'),{mkdtempSync,rmSync}=require('node:fs');
 const {tmpdir}=require('node:os'),path=require('node:path'),net=require('node:net'),{WebSocket}=require('ws');
-require('../../kenh.js');
+require('../../web/js/mang/kenh.js');
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 async function congTrong(){const s=net.createServer();await new Promise(r=>s.listen(0,'127.0.0.1',r));const p=s.address().port;await new Promise(r=>s.close(r));return p}
 async function nguoi(ws,name){
