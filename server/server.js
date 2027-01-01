@@ -2,6 +2,7 @@
 const http=require('http'),fs=require('fs'),path=require('path'),vm=require('vm'),crypto=require('crypto');
 const {validLook,validTask}=require('../web/js/nhan-vat/catalog.js');
 const VUNG_DATA=require('../web/js/canh/vung-data.js');
+const {lo:LO_DAN_CU}=require('../web/js/canh/bo-cuc.js').khu['dan-cu'];
 const {DatabaseSync}=require('node:sqlite'),{WebSocketServer}=require('ws');
 const ROOT=path.join(__dirname,'../web'),STAKE=5000,MIN_STAKE=1000,MAX_STAKE=1000000,TURN=+process.env.TURN_MS||30000;
 // Dùng chung luật bài với bản chơi máy
@@ -10,6 +11,7 @@ const db=new DatabaseSync(process.env.DB||path.join(__dirname,'data.db'));
 db.exec(`CREATE TABLE IF NOT EXISTS players(id INTEGER PRIMARY KEY,token TEXT UNIQUE,name TEXT,money INTEGER NOT NULL DEFAULT 50000,wins INTEGER NOT NULL DEFAULT 0);
 CREATE TABLE IF NOT EXISTS accounts(key TEXT PRIMARY KEY,player INTEGER UNIQUE,name TEXT,salt TEXT,pin TEXT,home TEXT);
 CREATE TABLE IF NOT EXISTS quests(player INTEGER PRIMARY KEY,state TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS ghe_reward(player INTEGER NOT NULL, match TEXT NOT NULL, at INTEGER NOT NULL, amount INTEGER NOT NULL, PRIMARY KEY(player,match));
 CREATE TABLE IF NOT EXISTS games(id INTEGER PRIMARY KEY,room TEXT,players TEXT,winner INTEGER,at TEXT DEFAULT CURRENT_TIMESTAMP)`);
 try{db.exec('ALTER TABLE accounts ADD COLUMN nick TEXT')}catch(e){} // tên nhân vật, thêm cho cả dữ liệu cũ
 // DATABASE_URL trỏ tới Postgres thì tài khoản còn nguyên khi máy chủ khởi động lại (kho.js)
@@ -33,6 +35,7 @@ function cafe(c,m){
  const id=c.id,t=cafeOf(id),err=msg=>send(c,{t:'cafe_err',msg});
  if(m.t=='cafe_look')return send(c,{t:'cafe_look',tables:cafes.map(nguoiNgoi)});
  if(m.t=='cafe_join'){
+  if(ghe?.busy(id))return err('Hãy rời phòng đua ghe trước');
   if(roomOf(id))return err('Hãy rời phòng Tiến Lên trước rồi mới vào bàn cafe');
   const to=Number.isInteger(m.ban)?cafes[m.ban]:null;if(!to)return;
   if(to==t)return showCafe(t);
@@ -193,13 +196,25 @@ function dancu(c,m){
 function capNhatKhu(){
  const all=[...clients.values()],o_=all.filter(trongKhu),dung=new Set(o_.filter(o=>o.slot!=null).map(o=>o.slot));
  for(const c of all)if(!trongKhu(c))c.slot=null;
+ // Khi có lô trống trong hai dãy, ưu tiên cư dân đang ở danh sách ngoài lô.
+ const max=LO_DAN_CU.cot*LO_DAN_CU.hang;
+ for(const c of o_.filter(o=>o.slot>=max).sort((a,b)=>a.slot-b.slot)){let i=0;while(i<max&&dung.has(i))i++;if(i>=max)break;dung.delete(c.slot);dung.add(i);c.slot=i}
  for(const c of o_)if(c.slot==null){let i=0;while(dung.has(i))i++;dung.add(i);c.slot=i}
  const list=o_.map(o=>({id:o.id,name:o.name,slot:o.slot}));
  for(const c of o_){send(c,{t:'dancu',list});const k=c.pos.k;
   if(k.startsWith('nha:')){const id=+k.slice(4);if(id!==c.id&&!trongKhu(clients.get(id)))send(c,{t:'nha_dong',id})}}}
 
 // Đua xe máy ở bến xe
-const dua=require('./duaxe.js')({clients,send,ban:id=>!!roomOf(id)});
+let ghe;
+const dua=require('./duaxe.js')({clients,send,ban:id=>!!roomOf(id)||!!cafeOf(id)||!!ghe?.busy(id)});
+function gheAward(id,base,match){
+ const prev=q('SELECT amount FROM ghe_reward WHERE player=? AND match=?').get(id,match);if(prev)return{amount:0,balance:money(id)};
+ const now=Date.now(),start=q('SELECT count(*) AS n FROM ghe_reward WHERE player=? AND at>? AND amount>0').get(id,now-240000).n;
+ const reduced=start>=3&&base>0,amount=base?(reduced?Math.max(1000,Math.floor(base*.2/1000)*1000):base):0;
+ db.exec('BEGIN');try{q('INSERT INTO ghe_reward(player,match,at,amount) VALUES(?,?,?,?)').run(id,match,now,amount);if(amount)addMoney(id,amount);db.exec('COMMIT')}catch(e){db.exec('ROLLBACK');throw e}
+ if(amount)luuKho();return{amount,balance:money(id),reduced}
+}
+ghe=require('./ghe.js')({clients,send,ban:id=>!!roomOf(id)||!!cafeOf(id)||dua.busy(id),award:gheAward});
 // Sổ nhiệm vụ lưu theo player đã xác thực. Chỉ tiến một chặng tại đúng điểm ghi dấu, trả đúng NPC.
 function mission(c,m){
  let old={};try{old=JSON.parse(q('SELECT state FROM quests WHERE player=?').get(c.id)?.state||'{}')}catch{}
@@ -242,11 +257,13 @@ function handle(c,m){
  if(String(m.t).startsWith('cafe_'))return cafe(c,m);
  if(String(m.t).startsWith('nha_'))return dancu(c,m);
  if(String(m.t).startsWith('dua_'))return dua.nhan(c,m);
+ if(String(m.t).startsWith('ghe_'))return ghe.receive(c,m);
  if(m.t=='mic'){c.mic=!!m.on;const t=cafeOf(id);return t?showCafe(t):r&&show(r)}
  if(m.t=='vong'){const o=clients.get(m.id);if(!o||o==c||!o.mic||!gan(id,o.id))return;(o.nghe??=new Map()).set(id,Date.now()+3000);return send(o,{t:'vong'})}
  if(m.t=='rtc'){const g=cafeOf(id)?.members||r?.seats; // chỉ chuyển tín hiệu giữa người cùng bàn/phòng, hoặc đứng gần nhau khi đi dạo
   if(Number.isInteger(m.to)&&m.to!=id&&(g?g.includes(m.to):cap.has(khoa(id,m.to))))send(clients.get(m.to),{t:'rtc',from:id,sid:c.sid,data:m.data});return}
  if(m.t=='join'){
+  if(ghe.busy(id))return err('Hãy rời phòng đua ghe trước');
   if(cafeOf(id))return err('Hãy rời bàn cafe trước');
   if(r)return show(r);
   if(money(id)<STAKE)addMoney(id,20000-money(id)); // hết tiền ảo thì được tiếp vốn
@@ -290,7 +307,7 @@ const vao=ws=>{
   else if(q('SELECT 1 FROM accounts WHERE key=?').get(khoaTen(name)))return ws.close(4001); // khách không được mượn tên đã đăng ký
   else if(!p){token=crypto.randomUUID();q('INSERT INTO players(token,name) VALUES(?,?)').run(hash(token),name);p=q('SELECT * FROM players WHERE token=?').get(hash(token))}
   else q('UPDATE players SET name=? WHERE id=?').run(name,p.id);
-  clients.get(p.id)?.ws.close(4000);cafeLeave(p.id);dua.roi(p.id);
+  clients.get(p.id)?.ws.close(4000);cafeLeave(p.id);dua.roi(p.id);ghe.leave(p.id);
   clients.set(p.id,c={v2:m.v>=2?new Map():null,id:p.id,acc,sid:crypto.randomUUID().slice(0,8),mic:false,ws,name,gender:m.gender=='nam'?'nam':'nu',pos:null});
   send(c,{t:'me',name,home,id:p.id,token,money:p.money,ice:ICE,thoai:2});
   const r=roomOf(p.id);if(r){r.names[p.id]=name;show(r)}
@@ -300,7 +317,7 @@ const vao=ws=>{
  // giữ kết nối và phát hiện máy đã mất mạng
  ws.song=true;ws.on('pong',()=>ws.song=true);
  const nhip=setInterval(()=>{if(!ws.song)return ws.terminate();ws.song=false;if(ws.readyState==1)ws.ping()},20000);
- ws.on('close',()=>{clearInterval(nhip);clearInterval(reset);if(c&&clients.get(c.id)==c){clients.delete(c.id);const r=roomOf(c.id);cafeLeave(c.id);dua.roi(c.id);leave(c.id);if(r&&rooms.has(r.code))show(r)}})};
+ ws.on('close',()=>{clearInterval(nhip);clearInterval(reset);if(c&&clients.get(c.id)==c){clients.delete(c.id);const r=roomOf(c.id);cafeLeave(c.id);dua.roi(c.id);ghe.leave(c.id);leave(c.id);if(r&&rooms.has(r.code))show(r)}})};
 new WebSocketServer({server,maxPayload:16384}).on('connection',vao);
 const kenh=require('./kenh.js')(vao); // máy không mở được WebSocket (iPhone với chứng chỉ tự ký) thì đi đường này
 setInterval(()=>{capNhatKhu();const all=[...clients.values()].filter(c=>c.pos);

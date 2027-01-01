@@ -27,6 +27,7 @@ function connect(){
   if(m.t=='room'){if(!ban?.game||!m.game||String(m.game.hand)!=String(ban.game.hand))sel.clear();ban=m;ban.at=Date.now();myMoney=m.money;note='';syncVoice();chatStatus()}
   if(m.t=='rtc')return signal(m);
   if(m.t=='map')return duBanDo.nhan(m.list);
+  if(String(m.t).startsWith('ghe_')){if(m.t==='ghe_result'&&Number.isFinite(m.balance))myMoney=m.balance;return globalThis.DUA_GHE?.receive(m)}
   if(String(m.t).startsWith('dua'))return DUA.nhan(m);
   if(m.t=='vong'){vongDen=now()+4000;return guiVong()}
   if(m.t=='cafe'){myMoney=m.tien;CAFE.state(m);return syncVoice()}
@@ -37,7 +38,7 @@ function connect(){
   if(m.t=='left'){ban=null;roiNhom();chatStatus()}
   if(m.t=='err')note=m.msg;
   if(shown)draw()};
- ws.onclose=e=>{biThay=e.code==4000;if(login.style.display=='none'){if(biThay)baoNhanh(TRUNG,9000);else if(mic)baoNhanh('Mất kết nối, mic đã tắt',4000)}window.duPresence={connected:false,count:0,near:0};others=[];duBanDo.mat();globalThis.VUNGMIEN?.disconnected();DANCU.mat();DUA.mat();ban=null;myId=null;endVoice();CAFE.left();chatError('Mất kết nối, hãy đợi kết nối lại.');note=e.code==4000?'Tài khoản đang mở ở nơi khác':'Mất kết nối, đang thử lại...';if(shown)draw();if(!daMo)duPhong=!duPhong;if(e.code!=4000)setTimeout(connect,!daMo&&duPhong?50:2000)}}
+ ws.onclose=e=>{biThay=e.code==4000;if(login.style.display=='none'){if(biThay)baoNhanh(TRUNG,9000);else if(mic)baoNhanh('Mất kết nối, mic đã tắt',4000)}window.duPresence={connected:false,count:0,near:0};others=[];duBanDo.mat();globalThis.VUNGMIEN?.disconnected();DANCU.mat();DUA.mat();globalThis.DUA_GHE?.mat();ban=null;myId=null;endVoice();CAFE.left();chatError('Mất kết nối, hãy đợi kết nối lại.');note=e.code==4000?'Tài khoản đang mở ở nơi khác':'Mất kết nối, đang thử lại...';if(shown)draw();if(!daMo)duPhong=!duPhong;if(e.code!=4000)setTimeout(connect,!daMo&&duPhong?50:2000)}}
 // Hồ sơ (tên, đồ mặc, mic) chỉ gửi khi đổi; mỗi nhịp chỉ còn vị trí. Người cũ giữ nguyên đối tượng để đường đi liền mạch
 const hoSo=new Map();
 function nhanNguoi(ds){const luc=performance.now(),cu=new Map(others.map(o=>[o.id,o]));

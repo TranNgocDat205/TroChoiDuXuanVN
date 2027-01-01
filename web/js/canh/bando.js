@@ -14,11 +14,11 @@ const KHU={
  'ben-thanh':{ten:'Chợ Bến Thành',o:[566,470,130],diem:[[260,315,'Bánh mứt'],[940,315,'Trái cây'],[260,525,'Áo dài'],[940,525,'Quà'],[260,735,'Hoa Tết'],[940,735,'Ẩm thực'],[600,835,'Lối ra']],mo:['Đứng trước quầy để mua đồ mặc, đồ cầm tay.','Bấm I để mở túi đồ.']},
  'hoi-xuan':{ten:'Hội xuân',o:[46,262,236],diem:[[255,236,'Đập niêu'],[525,380,'Ném còn'],[1090,288,'Nhảy sạp'],[330,740,'Kéo co'],[905,800,'Gói bánh chưng'],[700,790,'Trùm hội']],mo:['Chơi năm trò dân gian để nhận lì xì.','Thắng đủ năm trò thì gặp ông trùm hội nhận quà lớn.']}
 };
-KHU['dan-cu']={ten:'Khu dân cư',o:[352,474,190],diem:[[800,260,'Lối về phố']],mo:['Mỗi người một căn nhà, chỉ hiện khi chủ nhà đang ở trong khu.','Đi lên đầu đường để về phố.']};
+KHU['dan-cu']={ten:'Khu dân cư',o:[352,474,190],diem:[[800,260,'Lối về phố'],[800,370,'Danh sách nhà']],mo:['Hai dãy nhà, mỗi dãy năm lô. Gặp danh sách nhà ở đầu đường để thăm mọi cư dân.','Đi lên đầu đường để về phố.']};
 // Thành phố, ga xe và địa danh riêng; vị trí đồng bộ với dữ liệu thế giới.
 for(const [id,c] of Object.entries(VUNG_DATA.cities)){
  const prev=KHU[id]||{};
- KHU[id]={...prev,ten:c.name,diem:[...Object.values(VUNG_DATA.landmarks).filter(m=>m.city===id).map(m=>[...m.door,m.name]),[...c.host,'Hướng dẫn viên'],[...c.gate,c.stationName],...(id==='city'?[[...VUNG_DATA.firecracker,'Pháo hoa']]:[]),...(id==='city'?[[...VUNG_DATA.festivalReturn,'Hội xuân'],[800,1255,'Khu dân cư']]:[])],mo:['Đến '+c.stationName+' để mua vé liên tỉnh.','Bấm E trước cửa địa danh; gặp hướng dẫn viên nhận nhiệm vụ (J).']};
+ KHU[id]={...prev,ten:c.name,diem:[...Object.values(VUNG_DATA.landmarks).filter(m=>m.city===id).map(m=>[...m.door,m.name]),[...c.host,'Hướng dẫn viên'],[...c.gate,c.stationName],...(id==='city'?[[...VUNG_DATA.firecracker,'Pháo hoa']]:[]),...(id==='city'?[[...VUNG_DATA.festivalReturn,'Hội xuân'],[800,1255,'Khu dân cư']]:[]),...(id==='hue'?[[...LUAT_GHE.ENTRANCE,'Đua ghe đầm phá']]:[])],mo:['Đến '+c.stationName+' để mua vé liên tỉnh.','Bấm E trước cửa địa danh; gặp hướng dẫn viên nhận nhiệm vụ (J).']};
 }
 for(const [id,l] of Object.entries(VUNG_DATA.landmarks)){
  const prev=KHU[id]||{};

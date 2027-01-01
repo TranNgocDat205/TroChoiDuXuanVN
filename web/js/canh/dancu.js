@@ -1,15 +1,24 @@
 // Khu dân cư ở phía nam thành phố: mỗi người chơi một căn nhà, vào chơi, mời bạn, chúc Tết.
-// 15 lô nhà có sẵn; nhà người chơi đang trực tuyến thay thế nhà hàng xóm ở lô tương ứng.
+// Hai dãy, mỗi dãy 5 nhà; người chơi vượt quá 10 lô vẫn vào nhà từ danh sách cư dân.
 globalThis.DANCU=(()=>{
-const W=1600,COT=5,CUA=[140,525];
+const BO=BO_CUC.khu['dan-cu'],W=BO.W,COT=BO.lo.cot,LO=BO.lo.cot*BO.lo.hang,CUA=[140,525];
 let ds=[],toi=0,chu=0,nhaBan=null,daGui='',moiBox=null;
 const gui=m=>globalThis.NET?.send?.(m),noi=(s,ms=3500)=>window.duToast?window.duToast(s,'',ms):bubble(s,ms);
 const online=()=>!!globalThis.NET?.ready?.();
 const cuaToi=()=>chu===toi||!online();
 // Danh sách nhà đang hiện; không có máy chủ thì chỉ có nhà của mình
-const nha=()=>(online()?ds:[{id:toi,name:pname||'Bạn',slot:0}]).map(n=>({...n,x:180+310*(n.slot%COT),y:640+260*Math.floor(n.slot/COT)}));
-const phoNha=()=>{const real=nha(),taken=new Set(real.map(n=>n.slot)),ten=['Mai','Đào','An','Lộc','Phúc','Khang','Tâm','Xuân','Thọ','Hòa','Bình','Vạn','Như','Ý','Tết'];return [...real,...Array.from({length:15},(_,slot)=>({slot,id:null,name:ten[slot],x:180+310*(slot%COT),y:640+260*Math.floor(slot/COT),nen:true})).filter(n=>!taken.has(n.slot))]};
-const cao=()=>Math.max(1510,...(place=='dan-cu'?nha().map(n=>n.y+140):[]));
+const cuDan=()=>online()?ds:[{id:toi,name:pname||'Bạn',slot:0}];
+const toaDo=slot=>({x:BO.lo.x+BO.lo.dx*(slot%COT),y:BO.lo.y+BO.lo.dy*Math.floor(slot/COT)});
+const nha=()=>cuDan().filter(n=>Number.isInteger(n.slot)&&n.slot>=0&&n.slot<LO).map(n=>({...n,...toaDo(n.slot)}));
+const phoNha=()=>{const real=nha(),taken=new Set(real.map(n=>n.slot)),ten=['Mai','Đào','An','Lộc','Phúc','Khang','Tâm','Xuân','Thọ','Hòa'];return [...real,...Array.from({length:LO},(_,slot)=>({slot,id:null,name:ten[slot],...toaDo(slot),nen:true})).filter(n=>!taken.has(n.slot))]};
+const cao=()=>BO.H;
+// Danh sách cư dân: khi hơn 10 người, mọi nhà vẫn truy cập được mà không kéo dài bản đồ.
+function danhSachNha(page=0){
+ const ds9=[...cuDan()].filter(n=>n.id!==toi).sort((a,b)=>a.slot-b.slot),size=8,last=Math.max(0,Math.ceil(ds9.length/size)-1);page=Math.min(last,Math.max(0,page));
+ const links=[['Nhà của tôi',()=>{close();vaoNha(toi)}],...ds9.slice(page*size,(page+1)*size).map(n=>['Nhà '+n.name,()=>{close();vaoNha(n.id)}])];
+ if(page>0)links.push(['Trang trước',()=>danhSachNha(page-1)]);if(page<last)links.push(['Trang sau',()=>danhSachNha(page+1)]);
+ links.push(['Đóng',close]);show('Danh sách nhà','Hai dãy phố có 10 lô. Nhà của mọi cư dân đang có mặt đều vào được tại đây.'+(ds9.length>size?' Trang '+(page+1)+'/'+(last+1)+'.':''),links)
+}
 
 // ===== Di chuyển =====
 const vao=()=>{go('dan-cu');x=800;Y=350;face='d';fx=[]},ve=()=>{go('city');x=800;Y=1245;face='u';fx=[]};
@@ -23,13 +32,17 @@ function moNha(id,du){room=null;chu=id;nhaBan=du;go('nha');x=230;Y=san()+60;face
 // ===== Vẽ khu dân cư =====
 let truoc=[];
 function nen(H){const V=CANHVE;R(0,0,W,H,G(0,0,0,H,'#a8e07a','#8ad266'));V.thamCo(0,0,W,H,90,17);
- V.duongGach([[747,-20,106,332],[-20,310,W+40,104]]);
+ V.duongGach([[747,-20,106,332],[-20,310,W+40,104],[-20,678,W+40,44],[-20,938,W+40,44],...[335,645,955,1265].map(a=>[a-16,390,32,600])]);
  for(let i=0;i<150;i++){const a=rnd(i)*W,b=30+rnd(i+7)*(H-60);if((b>290&&b<425)||(Math.abs(a-800)<190&&b<320))continue;i%3?V.coi(a,b,.75):V.bongHoa(a,b,['#ff86b0','#ffd23c','#ffffff','#b98af0'][i%4])}
  V.hangRao(14,298,560);V.hangRao(1026,298,560);for(const d of[632,968])V.que([[d,132],[d,246]],8,V.GO);V.bienGo('KHU DÂN CƯ',800,176,372,62,31);for(const d of[632,968])V.den(d,236,1);}
 function khu(t){
  const H=cao(),k=Math.min(s*Math.min(devicePixelRatio||1,1.5),1.5);
  const dep=ANHDUNG.nen('dan-cu');if(dep);else if(x<=-9000||g!==main)nen(H);else g.drawImage(cached('dc'+k+'|'+H,0,0,W,H,k,()=>nen(H)),0,0,W,H); // cỏ, đường, biển không đổi: vẽ một lần rồi dùng lại
  if(dep)for(const w of BO_CUC.khu['dan-cu'].vat){if(!w.nen)ANHDUNG.ve(w.hinh,w.x,w.y,w.s||1,'dan-cu')}else [90,400,1200,1510].forEach((a,i)=>{g.save();g.translate(a,-40);tree(0,i%2?'#ff7fae':'#ffd60a',0);g.restore()});
+ // Biển chỉ dẫn nhỏ cạnh lối vào: mọi cư dân, kể cả nhà ngoài mười lô, đều truy cập ở đây.
+ CANHVE.veBang('Danh sách nhà','l',935,368,0,.68);
+ // Tương thích ảnh nền cũ trong bộ nhớ đệm: thêm đường viền xanh ở cuối khu mới.
+ if(dep&&HINH_DUNG['dan-cu']?.nen?.[3]>H)for(let a=60;a<W;a+=190)ANHDUNG.ve('bui-0',a,H-45,.85,'chung');
  truoc=[];
  // Bản đồ chụp cảnh cũng hiển thị các lô nhà.
  for(const n of phoNha()){const ve=()=>{const m=n.slot%5;g.save();if(x>-9000&&Math.abs(x-n.x)<120&&Y<n.y-10&&Y>n.y-245)g.globalAlpha=.48;
@@ -137,6 +150,7 @@ const spotCu=spot;spot=()=>{
  if(place=='nha'){if(x<CUA[0]+60)return['Ra ngoài',()=>next=raDuong];const v=ganVat();return v?[LAM[v.it.id][0],()=>LAM[v.it.id][1](v)]:['Chúc Tết',chuc]}
  if(place!='dan-cu')return spotCu();
  if(Y<345&&Math.abs(x-800)<80)return['Về phố',()=>next=ve];
+ if(Y>=345&&Y<440&&Math.abs(x-800)<100)return['Danh sách nhà',()=>danhSachNha()];
  const n=phoNha().find(n=>Math.abs(x-n.x)<55&&Y>=n.y&&Y<n.y+55);
  if(n?.nen)return['Chúc Tết nhà '+n.name,()=>talkBox('Nhà '+n.name,'Chúc bạn năm mới an khang thịnh vượng!')];
  if(n)return[n.id===toi||!online()?'Về nhà mình':'Vào nhà '+n.name,()=>vaoNha(n.id)];
