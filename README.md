@@ -75,3 +75,6 @@ Số ở cuối là số lượt rọi nắng: càng nhiều bóng càng mềm, 
 Kiểu chữ: Lobster cho lời chúc và tiêu đề, Alegreya cho biển hiệu, Alegreya Sans cho nút và lời thoại, tải từ Google Fonts. Quy tắc chọn nằm ở `phong9` trong `web/js/chung/game.js`. Chữ trên biển đã khắc vào ảnh, muốn đổi thì sửa mẫu rồi dựng lại; lúc dựng cần có mạng để lấy phông.
 
 Thêm một cái cây hay một ngôi nhà: thêm vị trí vào `bo-cuc.js`, dựng lại khu đó.
+
+## Đua ghe ở Huế
+Đến bến đua ghe cạnh hồ ở Huế, chơi với máy hoặc tạo phòng online tối đa sáu ghe. Nút Nhiệm vụ ở ngay trên thanh công cụ, trước Menu. Khu dân cư thu gọn còn hai dãy nhà; có danh sách cư dân để vào nhà ngoài mười lô. Xem [hướng dẫn đua ghe và cập nhật](tai-lieu/HUONG-DAN-DUA-GHE.md).

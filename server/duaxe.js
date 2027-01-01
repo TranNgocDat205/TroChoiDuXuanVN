@@ -33,4 +33,4 @@ function nhan(c,m){
  if(m.t=='dua_vt'){toi.z=kep(la(m.z),0,Math.max(0,qua+1.5)*nhanh);const tin={t:'dua_vt',id,tm:la(m.tm),z:toi.z,x:kep(la(m.x),-2,2),v:kep(la(m.v),0,nhanh),n:kep(la(m.n),0,LUAT.NGA),b:kep(la(m.b),0,9)};for(const i of p.nguoi.keys())if(i!=id)send(clients.get(i),tin);return}
  if(m.t=='dua_dich'){if(!p.chay||toi.tg||!(m.tg>=p.dai/nhanh)||m.tg>qua+1.5||toi.z<p.dai-nhanh*2)return;
   const dau=![...p.nguoi.values()].some(n=>n.tg);toi.tg=m.tg;if(dau){clearTimeout(p.hen);p.hen=setTimeout(()=>{dong(p);hien(p)},CHO_MUON)}xongChua(p);return hien(p)}}
-return{nhan,roi}};
+return{nhan,roi,busy:id=>!!cua(id)}};

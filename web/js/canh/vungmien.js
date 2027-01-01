@@ -92,6 +92,7 @@ globalThis.VUNGMIEN=(()=>{
    for(const [a,b,txt,dir_] of[[80,760,'Hội xuân','l'],[910,1250,'Khu dân cư','d']])push(a,b,()=>V.veBang(txt,dir_,a,b,22,.75));
   }
   for(const npc of D.npcs[id]||[]){const [px,py,n,ten]=npc;push(px,py,()=>{npcActivity(npc,t);actor(px,py,n,t,Math.hypot(x-px,Y-py)<125?ten:'',false,.68)})}
+  if(id==='hue'&&globalThis.DUA_GHE){const [px,py]=LUAT_GHE.ENTRANCE;push(px,py,()=>DUA_GHE.drawGate(t));push(px,py+100,()=>DUA_GHE.drawDock(t));}
   return a
  }
  const rect=(a,b,x,y,w,h)=>Math.abs(a-x)<w&&b>y-h&&b<y+3;
@@ -179,6 +180,7 @@ globalThis.VUNGMIEN=(()=>{
    return['Đi dạo',()=>{}]
   }
   if(!room&&city(place)){
+   if(place==='hue'&&LUAT_GHE.near({k:place,x,y:Y})&&globalThis.DUA_GHE)return['Đua ghe đầm phá',DUA_GHE.mo];
    if(near(cities[place].gate,76))return['Vào '+cities[place].stationName,()=>enterStation(place)];
    if(near(cities[place].host,82))return['Nhận nhiệm vụ',()=>host(place)];
    const o=D.legacy[place];if(o&&near(o.at,65))return['Trò chuyện',()=>{const old=x;x=N[o.i].x;npcTalk();x=old}];
@@ -251,8 +253,7 @@ globalThis.VUNGMIEN=(()=>{
  addEventListener('keydown',e=>{if(!journal.hidden&&(e.key==='Escape'||phimBam(e)==='j')){e.preventDefault();e.stopImmediatePropagation();closeJournal();return}
   if(!e.repeat&&!e.ctrlKey&&!e.altKey&&!e.metaKey&&!['INPUT','TEXTAREA','SELECT'].includes(e.target?.tagName)&&phimBam(e)==='j'&&!open){e.preventDefault();e.stopImmediatePropagation();openJournal()}},true);
  const toolbar=document.querySelector('.hud-actions')||document.querySelector('header');
- const direct=make('button','subtle-btn quest-toolbar','Nhiệm vụ');direct.type='button';direct.id='quest-toolbar';direct.title='Sổ nhiệm vụ (J)';direct.onclick=openJournal;toolbar?.append(direct);
- const questButton=make('button','menu-action','Sổ nhiệm vụ (J)');questButton.type='button';questButton.onclick=()=>{const menu=$('game-menu');if(menu)menu.hidden=true;open=false;openJournal()};$('menu-actions')?.append(questButton);
+ const direct=make('button','subtle-btn quest-toolbar','Nhiệm vụ');direct.type='button';direct.id='quest-toolbar';direct.title='Sổ nhiệm vụ (J)';direct.onclick=openJournal;if(toolbar)toolbar.insertBefore(direct,$('menu-btn')||null);
  // Hiển thị nhiệm vụ đang theo dõi dưới tên khu vực; không thay đổi HUD ví gốc.
  const track=make('div','quest-track-label','');track.hidden=true;document.querySelector('.hud-identity')?.append(track);
  setInterval(()=>{const st=getState();direct.textContent='Nhiệm vụ'+(Object.values(st).filter(a=>!a.complete).length?' ('+Object.values(st).filter(a=>!a.complete).length+')':'');const q=Object.entries(st).find(([,a])=>!a.complete);if(!q||login.style.display!=='none'){track.hidden=true;return}

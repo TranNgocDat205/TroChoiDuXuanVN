@@ -22,3 +22,9 @@ test('Nội thất: lối từ cửa đến tất cả điểm nhiệm vụ, ho�
   for(const target of [D.landmarks[id].target,...(p.extras||[]),...(D.npcs[id]||[]),D.exit])assert(reachable(target),id+' '+target.slice(0,2))
  }
 });
+test('Khu dân cư có đúng hai dãy, 10 lô và giới hạn đường đi theo chiều cao mới',()=>{
+ const o=B.khu['dan-cu'],l=o.lo;assert.equal(l.hang,2);assert.equal(l.cot,5);assert.equal(o.H,1080);assert.equal(o.nen[3],o.H);
+ const slots=Array.from({length:l.hang*l.cot},(_,i)=>[l.x+l.dx*(i%l.cot),l.y+l.dy*Math.floor(i/l.cot)]);
+ assert.equal(new Set(slots.map(n=>n[1])).size,2);assert(slots.every(([x,y])=>x>=30&&x<=o.W-30&&y+55<o.H-30));
+ assert(o.duong.every(d=>d.p.every(([x,y])=>y<=o.H)));assert(o.vat.every(v=>v.y<=o.H));
+});

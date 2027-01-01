@@ -47,7 +47,7 @@
   ['Kiến trúc Dinh','Đặc điểm mặt đứng Dinh được mô phỏng bằng gì?',['Mái tranh','Dải lam và nhịp cột','Cầu gỗ'],1,'Mô hình kiến trúc'],
   ['Sơ đồ tham quan','Khi tham quan di tích, bạn nên làm gì?',['Chạm mọi hiện vật','Đi vào khu cấm','Theo lối tham quan, giữ trật tự'],2,'Sơ đồ tham quan']
  ];
- const festivalReturn=[100,760],firecracker=[710,950];
+ const festivalReturn=[100,740],firecracker=[710,950];
  const stations=Object.fromEntries(Object.entries(cities).map(([id,c])=>[c.station,{city:id,name:c.stationName}]));
  const terminal={counter:[450,292],exit:[450,660],bays:[[150,468],[450,468],[750,468]],village:[165,640]};
  const prices={'city|hue':15000,'city|hoi-an':12000,'city|ha-noi':20000,'hoi-an|hue':8000,'ha-noi|hue':15000,'ha-noi|hoi-an':17000};
