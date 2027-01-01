@@ -238,7 +238,7 @@ function memory(){const info=arcScreen(' Lật hình Tết'),g4=el('div','displa
 addEventListener('keydown',e=>{if(arc.style.display!='block')return;if(e.key=='Escape')return quit();const k={ArrowLeft:'L',ArrowRight:'R',ArrowUp:'U',ArrowDown:'D'}[e.key];if(k&&ctl){e.preventDefault();ctl(k)}});
 const oldInside=inside;inside=(t,c)=>{oldInside(t,c);if(!KIDS.includes(room))return;
  box(c+84,244,44,78,6,'#5b3fb0');box(c+89,252,34,26,3,Math.sin(t/200)>0?'#7ff5e0':'#b8ff8a');T('GAME',c+106,294,11,'#ffd45c');C(c+97,304,4,'#ff4060');C(c+115,304,4,'#ffd45c');
- person(c+68,'',1,0,{n:1,sc:.75},t);T('Chơi game đi!',c+82,226+Math.sin(t/250)*3,11,'#fff')};
+ person(c+68,'',1,0,{n:1},t);T('Chơi game đi!',c+82,226+Math.sin(t/250)*3,11,'#fff')};
 const spotBefore=spot;spot=()=>{const d=rx-vw/2;if(room&&KIDS.includes(room)&&d>45&&d<130)return['Chơi máy game',()=>{open=true;keys.l=keys.r=0;arc.style.display='block';menu()}];return spotBefore()};
 const MW=1600,MH=1300;let Y=680,vy=0,objs={},okey='';x=800;cam=0;let camy=0;
 const POS=[[648,388],[800,570],[980,490],[1200,390],[380,1110],[970,680],[1360,1235]];
@@ -348,7 +348,7 @@ const sp=(d,f,w=3)=>`<path d="${d}" fill="${f}" ${K} stroke-width="${w}"/>`,sc=(
 const svg=(vb,w,h,b)=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}" width="${w}" height="${h}">${b}</svg>`;
 // người du xuân đi dạo: [x, y, biên độ, kiểu]
 const WALK=[[520,660,240,1],[1150,680,220,3],[800,430,0,9],[300,580,90,8],[1130,1070,170,6],[520,1190,160,0],[1300,460,90,7]];
-const baseItems=items;items=(t,k)=>{const a=baseItems(t,k);WALK.forEach(([px,py,r,n],i)=>{const q=t/(4000+i*300)+i,X=px+Math.sin(q)*r,d=Math.cos(q)<0?-1:1,yy=r?py:py+Math.sin(q)*90;a.push({x:X,y:yy,d:()=>{g.save();g.translate(0,yy-322);person(X,'',d,t/90+i,{n,sc:.85},t);g.restore()}})});
+const baseItems=items;items=(t,k)=>{const a=baseItems(t,k);WALK.forEach(([px,py,r,n],i)=>{const q=t/(4000+i*300)+i,X=px+Math.sin(q)*r,d=Math.cos(q)<0?-1:1,yy=r?py:py+Math.sin(q)*90;a.push({x:X,y:yy,d:()=>{g.save();g.translate(0,yy-322);person(X,'',d,t/90+i,{n},t);g.restore()}})});
  [[560,570,'#e0182d'],[980,590,'#1f6fb0'],[1450,790,'#e8890c'],[620,850,'#2f8a3c']].forEach(([px,py,c],i)=>a.push({x:px,y:py,d:()=>g.drawImage(cached('stall'+i,-60,-100,120,105,k,()=>stall(c,i)),px-60,py-100,120,105)}));return a.sort((p,q)=>p.y-q.y)};
 const bricks=(a,b,w,h,c='#0002')=>{for(let j=0;j<h;j+=9){L([[a,b+j],[a+w,b+j]],.8,c);for(let i=(j/9%2)*9;i<w;i+=18)L([[a+i,b+j],[a+i,b+Math.min(h,j+9)]],.8,c)}};
 // bụi cỏ, bông hoa: gộp các nét cùng màu vào một lần tô, ngoài màn hình thì bỏ qua

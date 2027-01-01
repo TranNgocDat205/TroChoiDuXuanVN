@@ -51,7 +51,7 @@ globalThis.VUNGMIEN=(()=>{
  show(n[3],n[4],[[ten,()=>show(ten,q,[...answers.map((a,i)=>[a,()=>talkBox(n[3],ok<0||ok===i?'Cảm ơn bạn! '+a+'. Chúc mừng năm mới!':'Thử lại nhé!')]),['Đóng',close]])],['Đóng',close]])
  }];
  // Dùng lại vật dụng đã dựng trên GitHub: hoa, đèn, nồi bánh; thêm hơi nước và ánh đèn chuyển động.
- function npcActivity(n,t){const [a,b]=n,job=taskFor(n)?.[0],px=a+40;
+ function npcActivity(n,t){const [a,b]=n,job=taskFor(n)?.[0],px=a+52;
   if(job==='bánh'||job==='bếp'){V.dan('noibanh',-40,-76,80,82,V.noiBanh,px,b);for(let i=0;i<4;i++){const u=(t/1500+i/4)%1;E(px+Math.sin(u*7+i)*7,b-55-u*35,2+u*5,3+u*6,`rgba(255,255,245,${.55*(1-u)})`)}}
   else if(job==='hoa')A.ve('mai-0',px+4,b,.46);
   else if(job==='đèn')A.ve('long-den',px,b-8,.60);
@@ -65,9 +65,9 @@ globalThis.VUNGMIEN=(()=>{
   for(const [a,b,c,d] of B[id].cau||[]){R(a,c,b-a,d-c,'#ad6041');for(let y=c;y<d;y+=12)R(a+3,y,b-a-6,2,'#e1a878');for(const x of[a,b]){L([[x,c],[x,d]],5,'#a83127');for(let y=c;y<=d;y+=25){R(x-3,y-19,6,21,'#a83127')}}}
  };
  globalThis.ground=()=>outsideGround('city');objs={};
- function actor(a,b,n,t,label,marked=false,z=.7){
+ function actor(a,b,n,t,label,marked=false,z=1){
   tuong({n},a,b,z,t,x<a?-1:1);
-  if(marked)V.dan('dau-hoi',-16,-18,32,40,()=>{V.hinh('M-5 9L0 17L5 9Z',V.DO,9,17,1.6);V.bau(0,0,12,12,V.DO,2);V.bau(0,0,8.6,8.6,'#fff3c4',1.2);T('!',0,5.6,15,V.DO)},a,b-128+Math.sin(t/300)*3);
+  if(marked)V.dan('dau-hoi',-16,-18,32,40,()=>{V.hinh('M-5 9L0 17L5 9Z',V.DO,9,17,1.6);V.bau(0,0,12,12,V.DO,2);V.bau(0,0,8.6,8.6,'#fff3c4',1.2);T('!',0,5.6,15,V.DO)},a,b-z*160+Math.sin(t/300)*3);
   if(label){const w=Math.min(182,Math.max(70,label.length*7+22));V.dan('nhan-'+label,-w/2-3,-3,w+6,30,()=>{V.hop(-w/2,0,w,21,10.5,'#fff3dc',1.7);T(label,0,14.6,11.5,'#8a2f3a')},a,b+7)}
  }
  function plaque(a,b,label){V.dan('plaque',-62,-92,124,104,()=>{V.bong(0,0,32,7);V.hop(-7,-46,14,44,5,V.GO,2);V.hop(-20,-8,40,11,5,'#cfc3d6',1.9);V.bienGo(label,0,-60,104,38,15,V.DO);V.hoa(-46,-78,6,V.HONG,'#ffb02e');V.hoa(46,-78,6,V.VANG,'#e8621f')},a,b)}
@@ -85,13 +85,13 @@ globalThis.VUNGMIEN=(()=>{
   const old=D.legacy[id];if(old)push(...old.at,()=>actor(...old.at,old.i,t,id==='hoi-an'?'Thả hoa đăng':id==='ha-noi'?'Xin chữ':'Công chúa',!done.has(old.i)));
   const [gx,gy]=gateFoot(id);push(gx,gy,()=>A.ve('cong-ben',gx,gy,1,id)||V.dan('cong-ben-'+id,-145,-165,290,180,()=>K.nhaGa(id,c.stationName),gx,gy));
   if(id==='city'){
-   for(const i of[0,1,5,6]){const [px,py]=POS[i];push(px,py,()=>{if(i===5){g.save();g.translate(px+45,py);g.scale(.65,.65);g.translate(0,-322);lion(0,t,done.has(i)?Math.abs(Math.sin(t/300))*20:0);g.restore();actor(px-35,py,i,t,N[i].n,!done.has(i),.65)}else actor(px,py,i,t,N[i].n,!done.has(i),.7)})}
+   for(const i of[0,1,5,6]){const [px,py]=POS[i];push(px,py,()=>{if(i===5){g.save();g.translate(px+45,py);g.scale(.65,.65);g.translate(0,-322);lion(0,t,done.has(i)?Math.abs(Math.sin(t/300))*20:0);g.restore();actor(px-50,py,i,t,N[i].n,!done.has(i))}else actor(px,py,i,t,N[i].n,!done.has(i))})}
    OBJ.forEach(([px,py],i)=>push(px,py,()=>{g.save();g.translate(px,py);thing(i,t);g.restore()}));
    const [px,py]=TM;push(px,py,()=>{V.dan('cayxoai',-92,-212,184,222,V.cayXoai,px,py);mango.forEach(m=>{if(m.off<=0)V.xoai(px+m.a,py+m.b-320)})});
    push(dog.x,dog.y,()=>CHO.ve(t));push(hen.x,hen.y,()=>GA.vePho(t));
    for(const [a,b,txt,dir_] of[[80,760,'Hội xuân','l'],[910,1250,'Khu dân cư','d']])push(a,b,()=>V.veBang(txt,dir_,a,b,22,.75));
   }
-  for(const npc of D.npcs[id]||[]){const [px,py,n,ten]=npc;push(px,py,()=>{npcActivity(npc,t);actor(px,py,n,t,Math.hypot(x-px,Y-py)<125?ten:'',false,.68)})}
+  for(const npc of D.npcs[id]||[]){const [px,py,n,ten]=npc;push(px,py,()=>{npcActivity(npc,t);actor(px,py,n,t,Math.hypot(x-px,Y-py)<125?ten:'')})}
   if(id==='hue'&&globalThis.DUA_GHE){const [px,py]=LUAT_GHE.ENTRANCE;push(px,py,()=>DUA_GHE.drawGate(t));push(px,py+100,()=>DUA_GHE.drawDock(t));}
   return a
  }
@@ -132,7 +132,7 @@ globalThis.VUNGMIEN=(()=>{
   D.destinations(from).forEach((to,i)=>{const [px,py]=D.terminal.bays[i];V.dan('bien-ben'+i,-20,-136,40,142,()=>K.bienBen(i+1),px-127,py-6);drawBus(px,py,busColors[to],cities[to].name);if(tripTicket?.from===from&&tripTicket?.to===to)V.dan('ve-cua-ban',-66,-14,132,30,()=>V.bienGo('Vé của bạn',0,0,122,24,13,V.LUC),px,py+4)});
   if(from==='city')drawBus(165,640,V.DO,'Về quê');
   else{for(const px of[100,760]){A.ve('ghe-0',px,602,.95);A.ve('mai-0',px+42,625,.7)}}
-  for(const [px,py,n] of[[52,540,0],[320,546,6],[585,548,4],[851,548,11]])actor(px,py,n,last,'',false,.63);
+  for(const [px,py,n] of[[52,540,0],[320,546,6],[585,548,4],[851,548,11]])actor(px,py,n,last,'');
 
   V.veBang('Về thành phố','d',566,672,10,.7)
  }

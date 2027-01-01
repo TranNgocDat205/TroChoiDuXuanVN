@@ -60,11 +60,11 @@ function gianCon(t){const {x:a,y:b}=GIAN[1];g.save();g.translate(a,b-30);CANHVE.
 function gianSap(t){const {x:a,y:b}=GIAN[2],ph=t/620%1,h=.5+.5*Math.cos(ph*6.283),gap=8+17*mem(.2,.75,h);
  for(let i=0;i<3;i++){const X=a-92+i*92;for(const d of [-1,1]){L([[X+d*gap-8,b-66],[X+d*gap+8,b+18]],6,'#5f8f2a');L([[X+d*gap-8,b-66],[X+d*gap+8,b+18]],3,'#a3c95c')}}
  const lan=t/1240,n=Math.floor(lan),u=mem(.1,.9,lan-n),vt=k=>{const m=((k%4)+4)%4;return m<3?m:1},nh=Math.sin(Math.min(1,u)*Math.PI)*16;
- for(const [d,o,e] of [[0,3,-34],[2,11,-8]]){const p=a-92+92*(vt(n+d)+(vt(n+d+1)-vt(n+d))*u);E(p,b+e,17,4,'#0003');veNguoi({n:o},p,b+e-nh,.66,t,vt(n+d+1)<vt(n+d)?-1:1)}}
-const sauSap=t=>{const {x:a,y:b}=GIAN[2];[4,6].forEach((n,i)=>veNguoi({n},a-160+i*320,b-16,.72,t,i?-1:1,0,(i?-1:1)*(.05+.04*Math.cos(t/620*6.283))))};
-function gianKeo(t){const {x:a,y:b}=GIAN[3],p=Math.sin(t/1500)*12+Math.sin(t/640)*6,y=b-34;for(let i=0;i<3;i++){const l=.2+Math.sin(t/320+i)*.035;E(a-166+i*46+p,b+2,18,4,'#0003');E(a+166-i*46+p,b+2,18,4,'#0003');veNguoi({n:[11,5,6][i]},a-166+i*46+p,b,.72,t,1,0,-l);veNguoi({n:[1,4,8][i]},a+166-i*46+p,b,.72,t,-1,0,l)}
+ for(const [d,o,e] of [[0,3,-34],[2,11,-8]]){const p=a-92+92*(vt(n+d)+(vt(n+d+1)-vt(n+d))*u);E(p,b+e,17,4,'#0003');veNguoi({n:o},p,b+e-nh,1,t,vt(n+d+1)<vt(n+d)?-1:1)}}
+const sauSap=t=>{const {x:a,y:b}=GIAN[2];[4,6].forEach((n,i)=>veNguoi({n},a-160+i*320,b-16,1,t,i?-1:1,0,(i?-1:1)*(.05+.04*Math.cos(t/620*6.283))))};
+function gianKeo(t){const {x:a,y:b}=GIAN[3],p=Math.sin(t/1500)*12+Math.sin(t/640)*6,y=b-34;for(let i=0;i<3;i++){const l=.2+Math.sin(t/320+i)*.035;E(a-166+i*46+p,b+2,18,4,'#0003');E(a+166-i*46+p,b+2,18,4,'#0003');veNguoi({n:[11,5,6][i]},a-166+i*46+p,b,1,t,1,0,-l);veNguoi({n:[1,4,8][i]},a+166-i*46+p,b,1,t,-1,0,l)}
  const pts=[];for(let i=0;i<=16;i++)pts.push([a-176+i*22+p,y+Math.sin(i/16*Math.PI)*4+Math.sin(t/110+i)*.8]);L(pts,6,'#8a5a2a');L(pts,2,'#d9b06a');P([[a+p-4,y+2],[a+p+4,y+2],[a+p+7+Math.sin(t/200)*3,y+30],[a+p-5+Math.sin(t/200)*3,y+26]],'#e0182d');L([[a,b-6],[a,b+12]],3,'#fff')}
-function gianBanh(t){const {x:a,y:b}=GIAN[4];CANHVE.dan('chieubanh',-154,-58,308,100,chieuBanh,a,b);veNguoi({n:0},a-52,b-46,.72,t,1,0,Math.sin(t/700)*.03);veNguoi({n:9},a+44,b-46,.72,t,-1,0,Math.sin(t/760+1)*.03);
+function gianBanh(t){const {x:a,y:b}=GIAN[4];CANHVE.dan('chieubanh',-154,-58,308,100,chieuBanh,a,b);veNguoi({n:0},a-52,b-46,1,t,1,0,Math.sin(t/700)*.03);veNguoi({n:9},a+44,b-46,1,t,-1,0,Math.sin(t/760+1)*.03);
  const p=a+206,q=b-4;for(let i=-3;i<4;i++){const h=15+Math.sin(t/90+i*1.9)*5+Math.sin(t/53+i)*3;P([[p+i*8-6,q],[p+i*8,q-h],[p+i*8+6,q]],i%2?'#ffc41f':'#ff5a1a')}CANHVE.dan('noibanh',-46,-72,92,76,CANHVE.noiBanh,p,q);
  for(let i=0;i<7;i++){const u=(t/2600+i/7)%1;C(p+Math.sin(u*5+i)*13*u,q-72-u*74,5+u*11,`rgba(255,255,255,${.42*(1-u)*Math.min(1,u*6)})`)}}
 function neu(t){CANHVE.dan('neuhoi',-42,-320,150,334,()=>{g.scale(1.3,1.3);cayNeu()},700,600);
@@ -79,11 +79,11 @@ function canh(t){T0=t;const k=Math.min(s*Math.min(devicePixelRatio||1,1.5),1.8),
  for(let i=0;i<8;i++){const a=[60,430,520,800,880,1230,1330,1440][i],b=[330,262,262,262,262,300,262,300][i];v(b,()=>co(a,b,t,CO5[i%5],i))}
  if(dep)for(const w of BO_CUC.khu['hoi-xuan'].vat)if(!w.nen&&!w.ma)v(w.y,()=>cheMo(w,()=>ANHDUNG.ve(w.hinh,w.x,w.y,w.s||1,'hoi-xuan')));
  v(560,()=>{if(ANHDUNG.ve('cong-hoi',1395,560,1,'hoi-xuan'))return;g.save();g.translate(1395,560);g.drawImage(cached('hxcong'+k,-125,-180,250,190,k,cong),-125,-180,250,190);g.restore()});
- v(601,()=>neu(t));v(TRUM[1],()=>{const [a,b]=TRUM;E(a,b,24,6,'#0003');veNguoi({n:7},a,b,.95,t);const z=b-128+Math.sin(t/300)*3,q=HOIXUAN.quaLon?.();C(a,z,q?14:10,q?'#e0182d':'#177a3c');T(q?'!':'☺',a,z+5,14,'#fff')});
+ v(601,()=>neu(t));v(TRUM[1],()=>{const [a,b]=TRUM;E(a,b,24,6,'#0003');veNguoi({n:7},a,b,1,t);const z=b-160+Math.sin(t/300)*3,q=HOIXUAN.quaLon?.();C(a,z,q?14:10,q?'#e0182d':'#177a3c');T(q?'!':'☺',a,z+5,14,'#fff')});
  v(GIAN[0].y-42,()=>gianNieu(t));v(GIAN[1].y-30,()=>gianCon(t));v(GIAN[2].y-60,()=>gianSap(t));v(GIAN[2].y-16,()=>sauSap(t));v(GIAN[3].y,()=>gianKeo(t));v(GIAN[4].y-30,()=>gianBanh(t));
  const BG=[[255,248],[525,392],[1090,300],[330,752],[905,812]];GIAN.forEach((d,i)=>v(BG[i][1]+32,()=>{bang(d.ten,...BG[i]);if(HOIXUAN.daThang?.(d.id)){C(BG[i][0]+Math.max(104,d.ten.length*11+26)/2,BG[i][1]-28,11,'#177a3c');T('✓',BG[i][0]+Math.max(104,d.ten.length*11+26)/2,BG[i][1]-23,14,'#fff')}}));
- [[980,335,1],[905,330,11]].forEach(([a,b,n],i)=>v(b,()=>{E(a,b,16,4,'#0003');veNguoi({n},a,b,.68,t,1)}));v(9999,()=>[0,1].forEach(i=>dieu(i,t)));
- khach.forEach(c=>v(c.y,()=>{E(c.x,c.y,19,5,'#0003');veNguoi({n:c.n},c.x,c.y,.85,t,c.d,c.toc>6?c.di:0)}));
+ [[980,335,1],[905,330,11]].forEach(([a,b,n],i)=>v(b,()=>{E(a,b,16,4,'#0003');veNguoi({n},a,b,1,t,1)}));v(9999,()=>[0,1].forEach(i=>dieu(i,t)));
+ khach.forEach(c=>v(c.y,()=>{E(c.x,c.y,19,5,'#0003');veNguoi({n:c.n},c.x,c.y,1,t,c.d,c.toc>6?c.di:0)}));
  for(let i=0;i<6;i++){const a=(rnd(i+4)*HW+t*.018)%HW,b=300+rnd(i+8)*600+Math.sin(t/420+i)*22,w=2+Math.abs(Math.sin(t/85+i))*5;v(b+40,()=>{E(a-w,b,w,4,'#ffd60a');E(a+w,b,w,4,'#ff9dbf')})}
  ds.sort((a,b)=>a[0]-b[0]);ds.forEach(([y,d])=>y<=Y&&d())}
 

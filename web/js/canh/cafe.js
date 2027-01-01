@@ -96,7 +96,7 @@ function loi(s){if(tb){msg=s;ve()}else talkBox('Quán cafe',s)}
 // Vẽ cảnh
 function ly([a,b],i){const V=CANHVE;V.dan('ly'+i,-14,-38,30,42,()=>{L([[2,-18],[8,-34]],3,V.DO);V.hinh('M-9 -23H9L6.6 0H-6.6Z','#ffffff',-23,0,1.7);V.hinh('M-7 -17H7L5.4 -2H-5.4Z',MAU[i].slice(0,7),-17,-2,0);V.loang(-5,-15,2.4,10,'90')},a,b)}
 function banGo(a,b){CANHVE.dan('banquan',-88,-32,176,96,CANHVE.banGo,a,b)}
-function phucVu(a,b,t,bung){tuong({n:'phucvu'},a,b,.85,t);if(bung!=null){box(a+8,b-36,34,5,2,'#8a5a2a');ly([a+25,b-36],bung)}}
+function phucVu(a,b,t,bung){tuong({n:'phucvu'},a,b,1,t);if(bung!=null){box(a+8,b-36,34,5,2,'#8a5a2a');ly([a+25,b-36],bung)}}
 function nguoi(p,a,b,d,t){
  const cu=gender;gender=p.gender;veGhe=true;box(a-22,b-22,44,8,3,'#c4101f');R(a-18,b-14,6,26,'#8a4a24');R(a+12,b-14,6,26,'#8a4a24');
  tuong({me:1,face:'s'},a,b,.72,t,d);gender=cu;veGhe=false}
@@ -162,7 +162,7 @@ function canh(t){
  for(let a=-20,i=0;a<1220;a+=42,i++)P([[a,14],[a+34,14],[a+17,44]],['#d0142a','#ffc83d','#2f8a3c','#ff7fae'][i%4]);
  [60,330,500,700,870,1140].forEach(a=>lantern(a,52,t))}crackers(28,60,t);crackers(1172,60,t);
  // quầy, nhân viên, mứt Tết và bánh chưng
- tuong({n:'phucvu'},1052,240,.8,t);V.dan('quaycafe',960,190,232,120,()=>{V.bong(1075,303,108,6);V.hop(982,230,186,72,12,'#d9824f',2.6);V.bienGo('Mứt · Trà · Cafe',1075,267,166,34,16);V.hop(968,218,214,17,8,'#ffcf8a',2.4);[0,1].forEach(i=>{V.hop(990+i*34,195,29,26,6,'#5cb85a',2);R(1002.5+i*34,196,4,24,'#ffeaa0');R(991+i*34,206,27,4,'#ffeaa0')})});(dep?[[1152,250],[1168,255]]:[[1125,220],[1150,220]]).forEach((p,i)=>ly(p,[0,3][i]));
+ tuong({n:'phucvu'},1052,240,1,t);V.dan('quaycafe',960,190,232,120,()=>{V.bong(1075,303,108,6);V.hop(982,230,186,72,12,'#d9824f',2.6);V.bienGo('Mứt · Trà · Cafe',1075,267,166,34,16);V.hop(968,218,214,17,8,'#ffcf8a',2.4);[0,1].forEach(i=>{V.hop(990+i*34,195,29,26,6,'#5cb85a',2);R(1002.5+i*34,196,4,24,'#ffeaa0');R(991+i*34,206,27,4,'#ffeaa0')})});(dep?[[1152,250],[1168,255]]:[[1125,220],[1150,220]]).forEach((p,i)=>ly(p,[0,3][i]));
  cay(55,300,'#ff7fae',t);cay(205,270,'#ffd60a',t);cay(945,286,'#ff7fae',t);cay(1185,500,'#ffd60a',t);
  for(let i=0;i<34;i++){const a=(rnd(i)*1200+Math.sin(t/900+i)*30)%1200,b=(rnd(i+50)*800+t*(.015+rnd(i+9)*.02))%800;E(a,b,5,3,i%2?'#ff9dbf':'#ffd60a',t/500+i)}
  BAN.forEach(([,by],i)=>{if(!(by>Y))cumBan(i,t)})}

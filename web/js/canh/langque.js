@@ -31,7 +31,7 @@ function dynamicThings(t){const k=Math.min(s*Math.min(devicePixelRatio||1,1.5),1
  const a=LANG.map(([id,px,py,ox,oy,w,h,fn])=>[py,()=>veVatLang(id,px,py)||g.drawImage(cached('q'+id+k,ox,oy,w,h,k,fn),px+ox,py+oy,w,h)]);
  if(ANHDUNG.san('village'))for(const w of BO_CUC.khu.village.vat)if(!w.nen&&(!w.ma||w.ma=='lang-nhaque'))a.push([w.y,()=>w.ma?veVatLang('nhaque',w.x,w.y):cheMo(w,()=>ANHDUNG.ve(w.hinh,w.x,w.y,w.s||1,'village'))]);
  NGUOI.forEach(([px,py,n])=>a.push([py,()=>who(px,py,n,t,x<px?-1:1)]));
- DAO.forEach(([px,py,r,n],i)=>{const q=t/(4200+i*500)+i,X=px+Math.sin(q)*r;a.push([py,()=>{g.save();g.translate(0,py-322);person(X,'',Math.cos(q)<0?-1:1,t/90+i,{n,sc:.85},t);g.restore()}])});
+ DAO.forEach(([px,py,r,n],i)=>{const q=t/(4200+i*500)+i,X=px+Math.sin(q)*r;a.push([py,()=>{g.save();g.translate(0,py-322);person(X,'',Math.cos(q)<0?-1:1,t/90+i,{n},t);g.restore()}])});
  a.push([BC[1]-34,()=>who(BC[0],BC[1]-34,4,t)],[BC[1],()=>{g.save();g.translate(...BC);g.drawImage(cached('bc'+k,-120,-210,240,250,k,chieuBauCua),-120,-210,240,250);g.restore()}],[BC[1]+30,()=>who(BC[0]-128,BC[1]+30,1,t,1)],[BC[1]+32,()=>who(BC[0]+128,BC[1]+32,5,t,-1)]);
  return a.sort((p,q)=>p[0]-q[0])}
 let things=[];
